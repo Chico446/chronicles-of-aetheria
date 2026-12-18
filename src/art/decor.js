@@ -51,6 +51,28 @@
     else if (r > .78) { const fx = x + 6 + h2(tx, 8) * 20; g.strokeStyle = '#4fae5c'; g.beginPath(); g.moveTo(fx, y); g.lineTo(fx, y - 8); g.stroke(); g.fillStyle = r > .84 ? '#b48cff' : '#e8e2ff'; for (let a = 0; a < 5; a++) { g.beginPath(); g.arc(fx + Math.cos(a * 1.26) * 2.4, y - 9 + Math.sin(a * 1.26) * 2.4, 1.6, 0, 7); g.fill(); } g.fillStyle = '#ffd36e'; g.beginPath(); g.arc(fx, y - 9, 1.3, 0, 7); g.fill(); }
   }
 
+  // ---------- Tuiles pixel art (src/art/ennemis-decor-sprites.js) ----------
+  // Autotile : terre (4 variantes) + couches posées selon les voisins (herbe, bords, dessous, racines).
+  const SOMBRE = [0, 70, 120, 155, 175];
+  function tuile(g, img, i, tx, ty) { g.drawImage(img, (i % 8) * T, (i / 8 | 0) * T, T, T, tx * T, ty * T, T, T); }
+  function pxSolid(g, img, at, tx, ty, fausse) {
+    const vis = v => v === 1 || v === 4;
+    const up = vis(at(tx, ty - 1)), dn = vis(at(tx, ty + 1)), lf = vis(at(tx - 1, ty)), rt = vis(at(tx + 1, ty));
+    let d = 0; while (d < 4 && vis(at(tx, ty - d - 1))) d++;
+    tuile(g, img, h2(tx, ty) * 4 | 0, tx, ty);
+    if (d) { const a0 = SOMBRE[d - 1], a1 = SOMBRE[d]; for (let b = 0; b < 8; b++) { g.fillStyle = 'rgba(8,6,10,' + ((a0 + (a1 - a0) * (b + 1) / 8) / 255).toFixed(3) + ')'; g.fillRect(tx * T, ty * T + b * 4, T, 4); } }
+    if (!lf) tuile(g, img, 8, tx, ty);
+    if (!rt) tuile(g, img, 9, tx, ty);
+    if (!dn) { tuile(g, img, 10, tx, ty); if (at(tx, ty + 1) === 0) tuile(g, img, 11, tx, ty + 1); }
+    if (!up) tuile(g, img, [4, 5, 6, 7][(lf ? 0 : 1) + (rt ? 0 : 2)], tx, ty);
+    if (fausse) { g.globalAlpha = 0.45; tuile(g, img, 21, tx, ty); g.globalAlpha = 1; }
+  }
+  function pxPlat(g, img, at, tx, ty) { const l = at(tx - 1, ty) !== 2, r = at(tx + 1, ty) !== 2; tuile(g, img, l && r ? 15 : l ? 12 : r ? 14 : 13, tx, ty); }
+  function pxDecor(g, img, tx, ty) { const r = h2(tx * 3, (ty + 1) * 5); if (r > .86) tuile(g, img, 19, tx, ty); else if (r > .7) tuile(g, img, 20, tx, ty); else if (r > .35) tuile(g, img, 18, tx, ty); }
+  // Image des tuiles si elle est chargée (sinon : ancien décor dessiné par code)
+  function imgTuiles(scene) { return scene.textures.exists('px-tuiles') ? scene.textures.get('px-tuiles').getSourceImage() : null; }
+  const net = (scene, key) => scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+
   /* Dessine tout le terrain du niveau en « tranches » de 640 px de large.
      Renvoie la liste des tranches à poser dans la scène. */
   COA.construireTerrain = function (scene, niv) {
@@ -58,9 +80,16 @@
     for (let i = 0; i < NCH; i++) {
       const key = 'terrain-' + niv.cle + '-' + i;
       if (!scene.textures.exists(key)) {
-        const c = toile(CH * RS, MAPH * RS), g = c.getContext('2d');
+        const c = toile(CH * RS, MAPH * RS), g = c.getContext('2d'), img = imgTuiles(scene);
         g.setTransform(RS, 0, 0, RS, -i * CH * RS, 0);
         const a = Math.floor(i * CH / T) - 1, b = Math.ceil((i + 1) * CH / T) + 1;
+        if (img) {
+          g.imageSmoothingEnabled = false;
+          for (let tx = a; tx <= b; tx++) { if (tx < 0 || tx >= niv.COLS) continue; for (let ty = 0; ty < niv.ROWS; ty++) { const v = niv.grid[ty * niv.COLS + tx]; if (v === 1) pxSolid(g, img, at, tx, ty); else if (v === 2) pxPlat(g, img, at, tx, ty); else if (v === 3) tuile(g, img, 16 + (h2(tx, ty) > .5), tx, ty); } }
+          for (let tx = a; tx <= b; tx++) { if (tx < 0 || tx >= niv.COLS) continue; for (let ty = 1; ty < niv.ROWS; ty++) { if (niv.grid[ty * niv.COLS + tx] === 1 && at(tx, ty - 1) === 0) pxDecor(g, img, tx, ty - 1); } }
+          scene.textures.addCanvas(key, c); net(scene, key);
+          out.push({ key, x: i * CH, w: CH, h: MAPH }); continue;
+        }
         for (let tx = a; tx <= b; tx++) { if (tx < 0 || tx >= niv.COLS) continue; for (let ty = 0; ty < niv.ROWS; ty++) { const v = niv.grid[ty * niv.COLS + tx]; if (v === 1) drawSolid(g, at, tx, ty); else if (v === 2) drawPlat(g, at, tx, ty); else if (v === 3) drawSpike(g, tx, ty); } }
         for (let tx = a; tx <= b; tx++) { if (tx < 0 || tx >= niv.COLS) continue; for (let ty = 1; ty < niv.ROWS; ty++) { if (niv.grid[ty * niv.COLS + tx] === 1 && at(tx, ty - 1) === 0) drawDecor(g, tx, ty - 1); } }
         scene.textures.addCanvas(key, c);
@@ -103,11 +132,20 @@
       }
       const B = { x: x1 * T, y: y1 * T, w: (x2 - x1 + 1) * T, h: (y2 - y1 + 1) * T, tx1: x1, tx2: x2, ty1: y1, ty2: y2, key: 'fauxmur-' + niv.cle + '-' + zones.length };
       if (!scene.textures.exists(B.key)) {
-        const c = toile(B.w * RS, B.h * RS), g = c.getContext('2d');
+        const c = toile(B.w * RS, B.h * RS), g = c.getContext('2d'), img = imgTuiles(scene);
         g.setTransform(RS, 0, 0, RS, -B.x * RS, -B.y * RS);
+        if (img) {
+          g.imageSmoothingEnabled = false;
+          // seulement les cases du faux mur (les racines du dessous débordent, on les coupe)
+          g.save(); g.beginPath(); g.rect(B.x, B.y, B.w, B.h); g.clip();
+          for (let ty = y1; ty <= y2; ty++) for (let tx = x1; tx <= x2; tx++) if (niv.grid[ty * niv.COLS + tx] === 4) pxSolid(g, img, niv.at, tx, ty, h2(tx, ty * 7) > .8);
+          g.restore();
+          scene.textures.addCanvas(B.key, c); net(scene, B.key);
+        } else {
         for (let ty = y1; ty <= y2; ty++) for (let tx = x1; tx <= x2; tx++) if (niv.grid[ty * niv.COLS + tx] === 4) drawSolid(g, niv.at, tx, ty);
         g.strokeStyle = 'rgba(170,220,235,.22)'; g.lineWidth = 1; g.beginPath(); g.moveTo(B.x + 8, B.y + 10); g.lineTo(B.x + 16, B.y + Math.min(30, B.h - 4)); g.lineTo(B.x + 11, B.y + Math.min(52, B.h - 4)); g.stroke();
         scene.textures.addCanvas(B.key, c);
+        }
       }
       zones.push(B);
     }

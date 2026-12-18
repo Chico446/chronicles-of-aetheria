@@ -5,7 +5,7 @@
    ===================================================================== */
 (function () {
   const $ = id => document.getElementById(id);
-  const SCR = ['sTitle', 'sSelect', 'sShop', 'sPause', 'sDead', 'sClear', 'sHelp'];
+  const SCR = ['sTitle', 'sSelect', 'sShop', 'sPause', 'sDead', 'sClear', 'sHelp', 'sBoss'];
   const HEART = '<svg viewBox="0 0 20 18"><path d="M10 17 2 9a4.6 4.6 0 0 1 8-6 4.6 4.6 0 0 1 8 6z" fill="FILL" stroke="#ff8aa0" stroke-width="1.2"/></svg>';
   let lastSec = -1, toastT = null;
   const jeu = () => COA.jeu;
@@ -16,6 +16,7 @@
       const playing = !id;
       $('hud').classList.toggle('hide', !(playing || id === 'sPause'));
       $('pad').classList.toggle('hide', !playing);
+      $('bossbar').classList.toggle('hide', !(jeu() && jeu().boss && (playing || id === 'sPause')));
       if (id) { ui.rafraichir(); const b = $(id).querySelector('.b'); if (b && !COA.isTouch) setTimeout(() => b.focus(), 30); }
     },
     toast(msg, gold) {
@@ -31,12 +32,22 @@
     },
     majChrono() { const j = jeu(), s = Math.floor(j.run.time); if (s !== lastSec) { lastSec = s; $('ht').textContent = COA.fmt(j.run.time); } },
     debutNiveau() { lastSec = -1; ui.show(null); ui.majHUD(); },
-    ecranVictoire(run, runesNiveau, runesTotal) {
-      $('cT').textContent = COA.fmt(run.time); $('cC').textContent = '+' + run.cr;
-      $('cR').textContent = runesNiveau + '/' + runesTotal; $('cK').textContent = run.kills;
-      $('clrSub').textContent = COA.PG.runes.length < runesTotal ? 'Des runes secrètes sont encore cachées dans la forêt…' : 'Toutes les runes secrètes sont trouvées.';
+    ecranVictoire(run, runesNiveau, runesTotal, cle) {
+      const boss = cle === 'arene';
+      $('cT').textContent = COA.fmt(run.time); $('cC').textContent = '+' + run.cr; $('cK').textContent = run.kills;
+      $('clrT').textContent = boss ? 'Kairo triomphe !' : 'Niveau terminé';
+      $('cRl').textContent = boss ? 'Vie restante' : 'Runes secrètes';
+      $('cR').textContent = boss ? jeu().pl.hp + '/' + COA.maxHp() : runesNiveau + '/' + runesTotal;
+      $('clrSub').textContent = boss ? 'Le Geôlier de Cristal est vaincu : la forêt d\'Aetheria est libérée.'
+        : COA.PG.runes.length < runesTotal ? 'Des runes secrètes sont encore cachées dans la forêt…' : 'Toutes les runes secrètes sont trouvées.';
+      $('cBoss').classList.toggle('hide', boss);
+      $('cShop').classList.toggle('gh', !boss);
       ui.show('sClear');
     },
+    // Boss : carte d'annonce et barre de vie
+    carteBoss(suite) { ui._suiteBoss = suite; ui.show('sBoss'); },
+    barreBoss(b) { ui.majBarreBoss(b); },
+    majBarreBoss(b) { if (b) $('bossfill').style.width = (100 * b.pv / b.max) + '%'; },
     keysHTML() {
       return COA.isTouch ?
         '<span><kbd>Joystick</kbd></span><span>Se déplacer : pose le pouce à gauche de l\'écran et incline-le</span><span><kbd>SAUT</kbd></span><span>Sauter · 2e appui en l\'air : double saut · maintenir : saut plus haut</span><span><kbd>ÉPÉE</kbd></span><span>Attaquer · 3 appuis rapides : combo électrique</span><span><kbd>DASH</kbd></span><span>Ruée électrique, invulnérable pendant le dash</span><span><kbd>II</kbd></span><span>Pause</span>' :
@@ -50,6 +61,9 @@
         const lv = PG.upg[u.id], mx = lv >= u.max, cost = mx ? 0 : u.c[lv];
         return `<div class="up"><div><b>${u.n}</b><span class="pips">${Array.from({ length: u.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span><small>${u.d}</small></div><button class="b${mx ? ' gh' : ''}" data-u="${u.id}" ${mx || PG.bank < cost ? 'disabled' : ''}>${mx ? 'Maximum' : 'Acheter · ' + cost}</button></div>`;
       }).join('');
+      $('lvB').disabled = !PG.done;
+      $('lvBi').textContent = !PG.done ? 'Termine le niveau 1 pour l\'affronter' : PG.boss ? 'Vaincu · record ' + COA.fmt(PG.bossBest) : 'Le boss t\'attend';
+      $('deadSub').textContent = jeu() && jeu().boss ? 'Le combat contre le Geôlier recommence depuis le début.' : 'Les éclats ramassés depuis le début du niveau sont conservés.';
       $('pMute').textContent = 'Son : ' + (COA.muted ? 'coupé' : 'activé');
       $('keys1').innerHTML = $('keys2').innerHTML = ui.keysHTML();
     }
@@ -63,10 +77,18 @@
     on('goHelp', versMenu('help', 'sHelp'));
     on('helpBack', versMenu('title', 'sTitle'));
     on('selBack', versMenu('title', 'sTitle'));
-    on('lv1', () => { COA.audioOn(); jeu().startLevel(); });
+    on('lv1', () => { COA.audioOn(); jeu().startLevel('niveau1'); });
+    on('lvB', () => { COA.audioOn(); jeu().startLevel('arene'); });
+    on('cBoss', () => jeu().startLevel('arene'));
+    on('bossGo', () => { const f = ui._suiteBoss; ui._suiteBoss = null; if (f) f(); });
+    // Images du boss (feuille de sprites intégrée) : image 4 = « prépare la charge »
+    if (COA.SPRITES_BOSS) for (const [id, z] of [['bossImg', 2], ['lvBimg', 1]]) {
+      const e = $(id), G = COA.SPRITES_BOSS.geolier;
+      e.style.backgroundImage = 'url(' + G.png + ')'; e.style.backgroundSize = (G.l * 9 * z) + 'px ' + (G.h * z) + 'px'; e.style.backgroundPosition = (-G.prepare * G.l * z) + 'px 0';
+    }
     on('goShop', versMenu('shop', 'sShop'));
     on('shopBack', versMenu('select', 'sSelect'));
-    on('shopPlay', () => { COA.audioOn(); jeu().startLevel(); });
+    on('shopPlay', () => { COA.audioOn(); jeu().startLevel('niveau1'); });
     on('pRes', () => jeu().resume());
     on('pRestart', () => jeu().startLevel());
     on('pMenu', versMenu('select', 'sSelect'));

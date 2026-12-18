@@ -13,19 +13,20 @@ L'ancien prototype reste intact dans `../Code du jeu/`.
 |---|---|
 | `index.html` | La page : menus, HUD, boutons tactiles (HTML/CSS) et liste des scripts |
 | `src/reglages.js` | **Les chiffres du gameplay** (vitesse, saut, dash, vie, prix des améliorations). Le bon endroit pour expérimenter |
+| `src/scenes/boss.js` | Le boss final, le Geôlier de Cristal : charge, choc contre le mur, ronces, 3 phases. Ses chiffres sont dans `src/reglages.js` (`COA.R.BOSS`) |
 | `src/scenes/SceneJeu.js` | Les règles : Kairo, ennemis, éclats, runes, sauvegardes, portail, caméra |
 | `src/controles.js` | Clavier et boutons tactiles |
 | `src/interface.js` | Menus, écran d'évolution, HUD |
 | `src/niveau.js` | Lecture des cartes Tiled |
 | `src/art/` | Visuels : sprites pixel art intégrés (Kairo, ennemis, tuiles) + effets dessinés par code |
 | `src/sons.js` | Sons synthétisés provisoires |
-| `niveaux/` | Le niveau 1 au format Tiled |
+| `niveaux/` | Le niveau 1 et l'arène du boss (`arene.tmj`) au format Tiled |
 | `assets/` | Futurs PNG (sprites, tuiles) et sons |
 
 ## Modifier un niveau avec Tiled (gratuit : https://www.mapeditor.org)
 1. Ouvre `niveaux/niveau1.tmj` dans Tiled.
 2. Calques : **Terrain** (sol, plateformes, ronces), **Secrets** (faux murs), **Objets** (points).
-3. Types d'objets reconnus : `checkpoint`, `eclat` (propriété `valeur`), `rune` (`id`), `gobelin`, `gobelin_bouclier` (pare les coups de face : frappe-le dans le dos ou avec le 3e coup du combo), `chauve_souris`, `golem` (`zone_min`, `zone_max` en pixels), `panneau` (`texte_tactile`, `texte_clavier`), `portail`.
+3. Types d'objets reconnus : `checkpoint`, `eclat` (propriété `valeur`), `rune` (`id`), `gobelin`, `gobelin_bouclier` (pare les coups de face : frappe-le dans le dos ou avec le 3e coup du combo), `chauve_souris`, `golem` (`zone_min`, `zone_max` en pixels), `panneau` (`texte_tactile`, `texte_clavier`), `portail`, `geolier` (le boss, à poser sur le sol).
 4. Enregistre (`.tmj`), puis **Fichier > Exporter sous… > JavaScript map files (*.js)** vers `niveaux/niveau1.js` (écrase l'ancien). C'est ce fichier `.js` que le jeu lit.
 5. Recharge la page.
 
@@ -33,3 +34,8 @@ Pourquoi un `.js` et pas directement le `.tmj` ? Ouvert en double-clic (`file://
 
 ## Vrais visuels PNG (plus tard)
 Même limite : en double-clic, les PNG ne peuvent pas être lus par le moteur WebGL. Pour tester avec des PNG, il faudra un mini serveur local ou la version en ligne. On le mettra en place quand tes premiers sprites seront prêts.
+
+## Le boss : l'Antre du Geôlier
+- Arène `niveaux/arene.tmj` : 40 × 12 tuiles (2 écrans), un mur de chaque côté, 2 plates-formes refuges.
+- Provisoire : elle s'ouvre après le niveau 1 (bouton « Affronter le Geôlier » en fin de niveau, ou la carte Boss de la sélection). Quand le niveau 3 existera, on la branchera après lui.
+- Sprites : `assets/boss/` (source Python dans `assets/boss/source/`). Après une retouche de `boss.py`, lance `python3 generer_js.py ../../../src/art/boss-sprites.js` depuis `assets/boss/source/`.

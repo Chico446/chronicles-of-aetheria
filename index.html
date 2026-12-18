@@ -34,6 +34,11 @@ body.portrait #app{justify-content:flex-start;padding-top:env(safe-area-inset-to
 #toast{position:absolute;left:50%;top:52px;transform:translate(-50%,-8px);opacity:0;transition:opacity .25s,transform .25s;background:rgba(4,16,24,.88);border:1px solid var(--line);border-radius:10px;padding:6px 14px;font-weight:600;font-size:14px;white-space:nowrap;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast.gold{border-color:rgba(255,211,110,.6);color:var(--gold)}
+#bossbar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(70%,340px);pointer-events:none;text-align:center;font-size:12px;letter-spacing:.06em;color:#ffb3c9;text-shadow:0 1px 2px #000}
+#bossbar b{font-family:Cinzel,Georgia,serif;font-weight:800}
+.bbar{position:relative;height:9px;margin-top:2px;border-radius:5px;background:rgba(20,6,14,.8);border:1px solid rgba(255,90,140,.6);overflow:hidden}
+.bbar i{position:absolute;inset:0 auto 0 0;width:100%;background:linear-gradient(#ff7aa6,#d02e66);transition:width .2s}
+.bbar s{position:absolute;top:0;bottom:0;width:1px;background:rgba(0,0,0,.6)}
 </style>
 <div id="app">
  <div id="stage">
@@ -45,6 +50,7 @@ body.portrait #app{justify-content:flex-start;padding-top:env(safe-area-inset-to
    <button id="bPause" aria-label="Pause"><svg viewBox="0 0 12 12"><rect x="2" y="1" width="3" height="10" fill="#e6f6ff"/><rect x="7" y="1" width="3" height="10" fill="#e6f6ff"/></svg></button>
   </div>
   <div id="toast"></div>
+  <div id="bossbar" class="hide"><b>Geôlier de Cristal</b><div class="bbar"><i id="bossfill"></i><s style="left:33.3%"></s><s style="left:66.6%"></s></div></div>
  </div>
 
 <style>
@@ -88,13 +94,15 @@ body.portrait .tb{width:70px;height:70px}body.portrait #bJ{width:84px;height:84p
 .b.gh{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .b:disabled{opacity:.4;cursor:default}
 .note{font-size:13px;color:var(--mute);margin:14px 0 0}
-.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-width:560px){.lv{grid-template-columns:1fr}}
 .card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#071722;text-align:left;padding:0;display:flex;flex-direction:column}
 .card .art{height:78px;background:linear-gradient(180deg,#0b2a35,#07161f);position:relative}
 .card .art i{position:absolute;inset:auto 0 0 0;height:26px;background:#14301f;border-top:3px solid #3d8a4b}
 .card.l2 .art{background:linear-gradient(180deg,#2a1a0b,#120b06)}.card.l2 .art i{background:#2a1c10;border-color:#d08a2c}
 .card.l3 .art{background:linear-gradient(180deg,#141635,#070818)}.card.l3 .art i{background:#151a33;border-color:#7b8cff}
+.card.lb .art{background:linear-gradient(180deg,#3a0c1f,#12050b)}.card.lb .art i{background:#24101a;border-color:#ff5a8c}
+.card.lb .art em{position:absolute;left:50%;bottom:16px;width:96px;height:96px;margin-left:-48px;background-repeat:no-repeat;image-rendering:pixelated;transform:scale(.8);transform-origin:bottom}
 .card .tx{padding:10px 12px 12px}
 .card b{display:block;font-size:15px}
 .card small{color:var(--mute);font-size:13px}
@@ -130,10 +138,11 @@ body.portrait .tb{width:70px;height:70px}body.portrait #bJ{width:84px;height:84p
   <div class="lv">
    <button class="card" id="lv1"><div class="art"><i></i></div><div class="tx"><b>1 · La Forêt d'Aetheria</b><small id="lv1i">Jamais terminé</small></div></button>
    <button class="card l2" disabled><div class="art"><i></i></div><div class="tx"><b>2 · Les Racines d'Ambre</b><small>Bientôt</small></div></button>
-   <button class="card l3" disabled><div class="art"><i></i></div><div class="tx"><b>3 · Le Sanctuaire de l'Orage</b><small>Boss · bientôt</small></div></button>
+   <button class="card l3" disabled><div class="art"><i></i></div><div class="tx"><b>3 · Le Sanctuaire de l'Orage</b><small>Bientôt</small></div></button>
+   <button class="card lb" id="lvB"><div class="art"><i></i><em id="lvBimg"></em></div><div class="tx"><b>Boss · L'Antre du Geôlier</b><small id="lvBi">Termine le niveau 1 pour l'affronter</small></div></button>
   </div>
   <div class="row"><button class="b" id="goShop">Évolution de Kairo</button><button class="b gh" id="selBack">Retour</button></div>
-  <p class="note">Noms des niveaux 2 et 3 provisoires.</p>
+  <p class="note">Noms des niveaux 2 et 3 provisoires. En attendant, l'arène du boss s'ouvre après le niveau 1.</p>
  </div>
 </section>
 
@@ -157,22 +166,41 @@ body.portrait .tb{width:70px;height:70px}body.portrait #bJ{width:84px;height:84p
 <section class="scr hide" id="sDead">
  <div class="pan">
   <h2>Kairo est à terre</h2>
-  <p class="sub">Les éclats ramassés depuis le début du niveau sont conservés.</p>
+  <p class="sub" id="deadSub">Les éclats ramassés depuis le début du niveau sont conservés.</p>
   <div class="row"><button class="b" id="dRetry">Reprendre au point de sauvegarde</button><button class="b gh" id="dMenu">Sélection des niveaux</button></div>
  </div>
 </section>
 
 <section class="scr hide" id="sClear">
  <div class="pan">
-  <h2>Niveau terminé</h2>
+  <h2 id="clrT">Niveau terminé</h2>
   <p class="sub" id="clrSub">La Forêt d'Aetheria est traversée.</p>
   <div class="stats">
    <div class="st"><span>Temps</span><b id="cT">0:00</b></div>
    <div class="st"><span>Éclats</span><b id="cC">0</b></div>
-   <div class="st"><span>Runes secrètes</span><b id="cR">0/2</b></div>
+   <div class="st"><span id="cRl">Runes secrètes</span><b id="cR">0/2</b></div>
    <div class="st"><span>Ennemis vaincus</span><b id="cK">0</b></div>
   </div>
-  <div class="row"><button class="b" id="cShop">Évolution de Kairo</button><button class="b gh" id="cAgain">Rejouer</button><button class="b gh" id="cMenu">Sélection des niveaux</button></div>
+  <div class="row"><button class="b hide" id="cBoss">Affronter le Geôlier</button><button class="b" id="cShop">Évolution de Kairo</button><button class="b gh" id="cAgain">Rejouer</button><button class="b gh" id="cMenu">Sélection des niveaux</button></div>
+ </div>
+</section>
+
+<style>
+#sBoss .pan{border-color:rgba(255,90,140,.7);background:rgba(20,8,16,.93);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center}
+#sBoss .kick{font-weight:700;letter-spacing:.14em;font-size:13px;color:#ffb35c;margin:0}
+#sBoss h2{color:#ff7aa6;text-shadow:0 0 18px rgba(255,90,140,.45)}
+#sBoss ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+#sBoss li{margin:3px 0}
+#bossImg{width:192px;height:192px;background-repeat:no-repeat;image-rendering:pixelated;grid-row:1/4;grid-column:2}
+#sBoss .row{grid-column:1/3}
+@media(max-width:520px){#sBoss .pan{grid-template-columns:1fr}#bossImg{grid-row:auto;grid-column:1;margin:0 auto}}
+</style>
+<section class="scr hide" id="sBoss">
+ <div class="pan">
+  <div><p class="kick">NOUVEL ENNEMI</p><h2>Geôlier de Cristal</h2>
+  <ul><li>Il <b>charge</b> : saute par-dessus ou traverse-le au dash.</li><li>Il fait <b>jaillir des ronces</b> : le sol craque juste avant.</li><li>Quand il percute un mur, il est sonné et <b>montre son cœur</b> : frappe-le !</li></ul></div>
+  <div id="bossImg"></div>
+  <div class="row"><button class="b" id="bossGo">Combattre !</button></div>
  </div>
 </section>
 
@@ -189,6 +217,7 @@ body.portrait .tb{width:70px;height:70px}body.portrait #bJ{width:84px;height:84p
 <script src="lib/phaser.min.js"></script>
 <!-- Niveaux exportés depuis Tiled (format « JavaScript map files ») -->
 <script src="niveaux/niveau1.js"></script>
+<script src="niveaux/arene.js"></script>
 <!-- Code du jeu (l'ordre compte) -->
 <script src="src/reglages.js"></script>
 <script src="src/sauvegarde.js"></script>
@@ -199,9 +228,11 @@ body.portrait .tb{width:70px;height:70px}body.portrait #bJ{width:84px;height:84p
 <script src="src/art/decor.js"></script>
 <script src="src/art/kairo-sprites.js"></script>
 <script src="src/art/ennemis-decor-sprites.js"></script>
+<script src="src/art/boss-sprites.js"></script>
 <script src="src/art/personnages.js"></script>
 <script src="src/interface.js"></script>
 <script src="src/scenes/SceneJeu.js"></script>
+<script src="src/scenes/boss.js"></script>
 <script src="src/main.js"></script>
 </body>
 </html>

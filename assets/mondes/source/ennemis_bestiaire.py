@@ -596,3 +596,24 @@ def boulet(ph=0):
     s.outline()
     s.px(1 + ph % 2, 8, (230, 230, 230), fx=True)
     return s.image()
+
+
+def spore(ph=0):
+    s = Spr(16, 16)
+    s.ell(8, 8, 4, 4, (90, 200, 160)); s.px(7, 7, (220, 255, 245))
+    s.outline(); s.px(2 + ph % 3, 3 + ph % 2, (120, 255, 220), fx=True)
+    return s.image()
+
+
+def bulle(ph=0):
+    s = Spr(16, 16)
+    r = 4 + ph % 2
+    s.ell(8, 8, r, r, (150, 210, 240)); s.ell(8, 8, r - 2, r - 2, (60, 110, 160)); s.px(6, 6, (255, 255, 255))
+    return fin(s)
+
+
+def ame(ph=0):
+    s = Spr(16, 16)
+    s.ell(10, 8, 4, 4, (140, 240, 200)); s.poly([(7, 6), (1, 8 + (ph % 2) * 2 - 1), (7, 10)], (90, 180, 150))
+    s.px(11, 7, (255, 255, 255))
+    s.outline((24, 60, 60)); return s.image()

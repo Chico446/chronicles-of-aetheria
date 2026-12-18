@@ -350,6 +350,56 @@ def arene_griffon(dossier):
     print('arene2 ok')
 
 
+ARENES = [
+    # (clé, nom de l'arène, monde, boss, intérieur)
+    ('arene3', 'La Mare Royale', 'marais', 'reine_crapaude', False),
+    ('arene4', 'La Galerie du Ver', 'mines', 'ver_cristal', True),
+    ('arene5', 'La Chambre du Pharaon', 'temple', 'pharaon', True),
+    ('arene6', 'La Clairière-Mère', 'lueurs', 'mere_champignon', False),
+    ('arene7', 'La Fosse du Léviathan', 'cite', 'leviathan', False),
+    ('arene8', 'La Grotte du Yéti', 'givre', 'yeti', True),
+    ('arene9', 'La Salle du Trône', 'necropole', 'roi_spectral', True),
+    ('arene10', 'Le Cratère', 'volcan', 'seigneur_magma', True),
+    ('arene11', 'Le Cadran', 'horloge', 'horloger', True),
+]
+
+
+def arene_boss(dossier, cle, nom, monde, boss, interieur):
+    """Arène fermée 40 x 16 : sol plat (rangée 12), murs, quelques appuis + la mécanique du monde."""
+    c = Carte(cle, nom, 40, 16, monde, 11)
+    g = 12
+    c.sol(0, 39, g); c.bloc(0, 1, 0, g - 1); c.bloc(38, 39, 0, g - 1)
+    if interieur: c.bloc(2, 37, 0, 1)
+    c.checkpoint(4, g)
+    if monde == 'marais':
+        for x in (10, 20, 29): c.dyn('coule', x, 8, 3, dy=2 * T)
+    elif monde == 'mines':
+        c.plat(8, 11, 8); c.plat(28, 31, 8); c.plat(18, 21, 5)
+    elif monde == 'temple':
+        c.zone('sable', 12, g - 1, 16, g - 1); c.zone('sable', 23, g - 1, 27, g - 1)
+        c.plat(6, 9, 8); c.plat(30, 33, 8)
+    elif monde == 'lueurs':
+        c.dyn('rebond', 9, g, 1); c.dyn('rebond', 30, g, 1)
+        c.plat(5, 8, 6); c.plat(31, 34, 6); c.plat(15, 24, 4)
+    elif monde == 'cite':
+        c.zone('courant', 3, 3, 6, g - 1, force_x=0.0, force_y=-1.0); c.zone('courant', 33, 3, 36, g - 1, force_x=0.0, force_y=-1.0)
+        c.plat(9, 12, 6); c.plat(27, 30, 6)
+    elif monde == 'givre':
+        c.zone('glace', 2, g - 1, 37, g - 1); c.plat(8, 11, 8); c.plat(28, 31, 8)
+    elif monde == 'necropole':
+        for i, x in enumerate((8, 14, 25, 31)): c.dyn('spectre', x, 8, 3, phase=i % 2)
+    elif monde == 'volcan':
+        for i, x in enumerate((6, 33)): c.au_sol('geyser', x, g, hauteur=170, phase=round(i * 0.5, 2))
+        c.plat(10, 13, 8); c.plat(26, 29, 8)
+    elif monde == 'horloge':
+        c.dyn('mobile', 10, 8, 3, dx=6 * T, dy=0, duree=3.0); c.dyn('mobile', 29, 8, 3, dx=-6 * T, dy=0, duree=3.0)
+    c.obj(boss, 24 * T, g * T, nom=boss)
+    c.eclats(6, 34, g, pas=4)
+    tm = c.tmj(); tm['properties'].append({'name': 'arene', 'type': 'bool', 'value': True})
+    c.ecrire(dossier)
+    print(cle, 'ok')
+
+
 PIEGE_TOMBE = 'tombe'
 NIVEAUX = [
     dict(cle='niveau2', nom='Les Îles Célestes', monde='iles', d=2, W=600, H=24, graine=202, flottant=True, meca=['courant', 'fragile'],
@@ -378,6 +428,8 @@ NIVEAUX = [
 if __name__ == '__main__':
     out = sys.argv[1]; cles = sys.argv[2:]
     if not cles or 'arene2' in cles: arene_griffon(out)
+    for a in ARENES:
+        if not cles or a[0] in cles: arene_boss(out, *a)
     for cfg in NIVEAUX:
         if cles and cfg['cle'] not in cles: continue
         ok, c = construire(cfg, out)

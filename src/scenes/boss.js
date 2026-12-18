@@ -36,6 +36,9 @@
     const o = this.niv.objets.find(o => o.type === 'geolier');
     const g = !o && this.niv.objets.find(o => o.type === 'griffon');
     if (g && this.creerGriffon) { this.creerGriffon(g); COA.ui.barreBoss(this.boss); return; }
+    (this.sprChutes || []).forEach(x => x && x.destroy()); this.sprChutes = []; this.ondes = []; this.chutes = [];
+    const m = !o && COA.BOSS_MONDES && this.niv.objets.find(o => COA.BOSS_MONDES[o.type]);
+    if (m) { this.creerBossMonde(m); COA.ui.barreBoss(this.boss); return; }
     if (!o) { COA.ui.barreBoss(null); return; }
     const b = this.boss = {
       kind: 'geolier', x: o.x - 28, y: o.y - 76, w: 56, h: 76, vx: 0, vy: 0, dir: -1, pv: RB().PV, max: RB().PV,
@@ -62,6 +65,7 @@
 
   /* ---------- Comportement ---------- */
   P.updBoss = function (dt) {
+    if (this.boss.gen) return this.updBossMonde(dt);
     if (this.boss.kind !== 'geolier') return this.updGriffon(dt);
     const b = this.boss, k = this.pl, R = RB(), body = b.zone.body;
     b.t += dt; b.flash = Math.max(0, b.flash - dt);
@@ -158,6 +162,7 @@
 
   /* ---------- Coups de Kairo ---------- */
   P.frapperBoss = function (k, hb, big) {
+    if (this.boss.gen) return this.frapperBossMonde(k, hb, big);
     if (this.boss.kind !== 'geolier') return this.frapperGriffon(k, hb, big);
     const b = this.boss;
     if (b.st === 'vaincu' || b.st === 'attente' || k.hit.has(b)) return;
@@ -206,6 +211,7 @@
 
   /* ---------- Contacts qui blessent Kairo ---------- */
   P.contactBoss = function (k, hb) {
+    if (this.boss.gen) return this.contactBossMonde(k, hb);
     if (this.boss.kind !== 'geolier') return this.contactGriffon(k, hb);
     const b = this.boss;
     if (!['choc', 'releve', 'vaincu', 'attente'].includes(b.st) && ov(hb, { x: b.x + 6, y: b.y + 8, w: b.w - 12, h: b.h - 8 })) this.hurt(k, b.x + b.w / 2);
@@ -218,6 +224,7 @@
   /* ---------- Affichage ---------- */
   function flash(sp, f) { if (f) sp.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else sp.clearTint().setTintMode(Phaser.TintModes.MULTIPLY); }
   P.dessinerBoss = function (Hl) {
+    if (this.boss && this.boss.gen) return this.dessinerBossMonde(Hl);
     if (this.boss && this.boss.kind !== 'geolier') return this.dessinerGriffon(Hl);
     const b = this.boss, S = COA.SPRITES_BOSS, D = COA.PROF;
     if (!b || !S || !this.textures.exists('px-geolier')) return;

@@ -83,15 +83,24 @@ COA.NIVEAUX = [
   { cle: 'arene', nom: "L'Antre du Geôlier", monde: 'foret', arene: 'Le Geôlier de Cristal' },
   { cle: 'niveau2', n: 2, nom: 'Les Îles Célestes', monde: 'iles', suite: 'arene2' },
   { cle: 'arene2', nom: 'Le Nid du Griffon', monde: 'iles', arene: "Le Griffon d'Orage" },
-  { cle: 'niveau3', n: 3, nom: 'Le Marais des Brumes', monde: 'marais' },
-  { cle: 'niveau4', n: 4, nom: 'Les Mines de Cristal', monde: 'mines' },
-  { cle: 'niveau5', n: 5, nom: 'Le Temple des Sables', monde: 'temple' },
-  { cle: 'niveau6', n: 6, nom: 'Le Bois des Lueurs', monde: 'lueurs' },
-  { cle: 'niveau7', n: 7, nom: 'La Cité Engloutie', monde: 'cite' },
-  { cle: 'niveau8', n: 8, nom: 'Les Pics Gelés', monde: 'givre' },
-  { cle: 'niveau9', n: 9, nom: 'La Nécropole Hantée', monde: 'necropole' },
-  { cle: 'niveau10', n: 10, nom: 'Le Cœur du Volcan', monde: 'volcan' },
-  { cle: 'niveau11', n: 11, nom: "La Tour de l'Horloger", monde: 'horloge' }
+  { cle: 'niveau3', n: 3, nom: 'Le Marais des Brumes', monde: 'marais', suite: 'arene3' },
+  { cle: 'arene3', nom: 'La Mare Royale', monde: 'marais', arene: 'La Reine Crapaude' },
+  { cle: 'niveau4', n: 4, nom: 'Les Mines de Cristal', monde: 'mines', suite: 'arene4' },
+  { cle: 'arene4', nom: 'La Galerie du Ver', monde: 'mines', arene: 'Le Ver de Cristal' },
+  { cle: 'niveau5', n: 5, nom: 'Le Temple des Sables', monde: 'temple', suite: 'arene5' },
+  { cle: 'arene5', nom: 'La Chambre du Pharaon', monde: 'temple', arene: 'Le Pharaon-Scarabée' },
+  { cle: 'niveau6', n: 6, nom: 'Le Bois des Lueurs', monde: 'lueurs', suite: 'arene6' },
+  { cle: 'arene6', nom: 'La Clairière-Mère', monde: 'lueurs', arene: 'La Mère-Champignon' },
+  { cle: 'niveau7', n: 7, nom: 'La Cité Engloutie', monde: 'cite', suite: 'arene7' },
+  { cle: 'arene7', nom: 'La Fosse du Léviathan', monde: 'cite', arene: 'Le Léviathan-Lanterne' },
+  { cle: 'niveau8', n: 8, nom: 'Les Pics Gelés', monde: 'givre', suite: 'arene8' },
+  { cle: 'arene8', nom: 'La Grotte du Yéti', monde: 'givre', arene: 'Le Yéti des Glaces' },
+  { cle: 'niveau9', n: 9, nom: 'La Nécropole Hantée', monde: 'necropole', suite: 'arene9' },
+  { cle: 'arene9', nom: 'La Salle du Trône', monde: 'necropole', arene: 'Le Roi Spectral' },
+  { cle: 'niveau10', n: 10, nom: 'Le Cœur du Volcan', monde: 'volcan', suite: 'arene10' },
+  { cle: 'arene10', nom: 'Le Cratère', monde: 'volcan', arene: 'Le Seigneur de Magma' },
+  { cle: 'niveau11', n: 11, nom: "La Tour de l'Horloger", monde: 'horloge', suite: 'arene11' },
+  { cle: 'arene11', nom: 'Le Cadran', monde: 'horloge', arene: "L'Horloger" }
 ];
 COA.infoNiveau = cle => COA.NIVEAUX.find(n => n.cle === cle) || COA.NIVEAUX[0];
 // Niveau suivant dans la liste (après une victoire)

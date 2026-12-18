@@ -53,11 +53,16 @@ def bestiaire(monde):
         'marais': {'crapaud': h(B.crapaud), 'libellule': w(B.libellule), 'tortue': b(B.tortue)},
         'mines': {'gobelin_mineur': s_(B.gobelin_mineur), 'araignee': h(B.araignee), 'golem_cristal': g(B.golem_cristal)},
         'temple': {'scarabee': b(B.scarabee), 'momie': s_(B.momie), 'serpent': t(B.serpent), 'dard': pr(B.dard)},
-        'lueurs': {'champi': h(B.champi), 'phalene': w(B.phalene), 'feu_spore': n(B.feu_spore)},
-        'cite': {'crabe': b(B.crabe), 'lanterne': p(B.lanterne), 'meduse': n(B.meduse)},
+        'lueurs': {'champi': h(B.champi), 'phalene': w(B.phalene), 'feu_spore': n(B.feu_spore), 'spore': pr(B.spore)},
+        'cite': {'crabe': b(B.crabe), 'lanterne': p(B.lanterne), 'meduse': n(B.meduse), 'bulle': pr(B.bulle)},
         'givre': {'loup': g(B.loup), 'esprit_neige': w(B.esprit_neige), 'lutin': t(B.lutin), 'glacon': pr(B.glacon)},
-        'necropole': {'squelette': s_(B.squelette), 'fantome': w(B.fantome), 'chevalier': b(B.chevalier)},
+        'necropole': {'squelette': s_(B.squelette), 'fantome': w(B.fantome), 'chevalier': b(B.chevalier), 'ame': pr(B.ame)},
         'volcan': {'salamandre': s_(B.salamandre), 'braisillon': p(B.braisillon), 'diablotin': t(B.diablotin), 'golem_magma': g(B.golem_magma), 'boule_feu': pr(B.boule_feu)},
         'horloge': {'automate': b(B.automate), 'rouage': w(B.rouage), 'coucou': p(B.coucou), 'canon': t(B.canon), 'boulet': pr(B.boulet)},
     }
-    return L.get(monde, {})
+    R = L.get(monde, {})
+    import boss_mondes as BM
+    for nom, (m, f) in BM.BOSS.items():
+        if m == monde:
+            R[nom] = (BM.feuille(nom), 96, {'repos': [0, 1], 'annonce': [2], 'attaque': [3], 'epuise': [4], 'vaincu': [5]}, 93)
+    return R

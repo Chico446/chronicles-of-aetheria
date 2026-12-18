@@ -17,6 +17,12 @@
       for (const n of ['gobelin', 'gobelin_bouclier', 'golem', 'chauve_souris'])
         this.load.spritesheet('px-' + n, S[n].png, { frameWidth: S[n].taille, frameHeight: S[n].taille });
       this.load.image('px-tuiles', S.tuiles.png);
+      // Mondes des niveaux 2 et suivants : tuiles, fonds, ennemis (src/art/mondes/*.js)
+      for (const [id, M] of Object.entries(COA.MONDES_PX || {})) {
+        this.load.spritesheet('tuiles-' + id, M.tuiles, { frameWidth: 32, frameHeight: 32 });
+        M.fonds.forEach((f, i) => this.load.image('fond-' + id + '-' + i, f));
+        for (const [n, E] of Object.entries(M.ennemis)) this.load.spritesheet('px-' + n, E.png, { frameWidth: E.taille, frameHeight: E.taille });
+      }
       const B = COA.SPRITES_BOSS; if (!B) return;   // boss : voir src/scenes/boss.js
       this.load.spritesheet('px-geolier', B.geolier.png, { frameWidth: B.geolier.l, frameHeight: B.geolier.h });
       this.load.spritesheet('px-ronce', B.ronce.png, { frameWidth: B.ronce.l, frameHeight: B.ronce.h });
@@ -66,6 +72,14 @@
     /* ---------- Chargement d'un niveau Tiled ---------- */
     chargerNiveau(cle) {
       const niv = this.niv = COA.lireNiveau(cle);
+      // Monde (décor) du niveau : « foret » = décor du niveau 1, sinon src/art/mondes/<monde>.js
+      const monde = this.monde = COA.infoNiveau(cle).monde || 'foret', MP = (COA.MONDES_PX || {})[monde];
+      this.mondeCfg = monde !== 'foret' && MP ? MP.config : null;
+      this.cleTuiles = this.mondeCfg ? 'tuiles-' + monde : 'px-tuiles';
+      this.fonds.forEach((f, i) => {
+        const key = this.mondeCfg ? 'fond-' + monde + '-' + i : ['fond-collines', 'fond-sapins', 'fond-troncs'][i];
+        const ok = this.textures.exists(key); f.a.setTexture(ok ? key : '__MISSING').setVisible(ok); f.b.setTexture(ok ? key : '__MISSING').setVisible(ok); f.ok = ok;
+      });
       this.MAPW = niv.COLS * T; this.MAPH = niv.ROWS * T;
 
       // 1) Carte Tiled dans Phaser (sert aux collisions)
@@ -94,11 +108,11 @@
       this.physics.world.setBounds(0, -2000, this.MAPW, this.MAPH + 4000);
       this.physics.world.setBoundsCollision(true, true, false, false);
 
-      // 4) Lucioles et fougères décoratives
-      const h2 = COA.h2;
-      this.lucioles = []; for (let i = 0; i < 110; i++) this.lucioles.push({ x: h2(i, 1) * this.MAPW, y: 40 + h2(i, 2) * (this.MAPH - 120), ph: h2(i, 3) * 6, c: h2(i, 4) < .7 ? C.GRN : C.CY });
+      // 4) Lucioles (ou flocons, braises, bulles… selon le monde) et fougères décoratives
+      const h2 = COA.h2, pc = this.mondeCfg && this.mondeCfg.pcoul;
+      this.lucioles = []; for (let i = 0; i < 110; i++) this.lucioles.push({ x: h2(i, 1) * this.MAPW, y: 40 + h2(i, 2) * (this.MAPH - 120), ph: h2(i, 3) * 6, c: pc || (h2(i, 4) < .7 ? C.GRN : C.CY) });
       this.fougeres.forEach(f => f.im.destroy()); this.fougeres = [];
-      for (let x = 60; x < this.MAPW * 1.25; x += 170 + h2(x, 1) * 160) {
+      if (!this.mondeCfg) for (let x = 60; x < this.MAPW * 1.25; x += 170 + h2(x, 1) * 160) {
         const s = 0.7 + h2(x, 2) * 0.6;
         this.fougeres.push({ x, s, im: this.add.image(0, 0, 'fougere').setOrigin(0.5, 0.92).setDisplaySize(180 * s, 100 * s).setDepth(COA.PROF.PREMIER_PLAN).setFlipX(h2(x, 3) > 0.5) });
       }
@@ -124,7 +138,10 @@
         else if (t === 'gobelin_bouclier') this.enemies.push(this.creerEnnemi({ k: 'b', x: o.x - 11, y: o.y - 30, w: 22, h: 30, vx: 0, vy: 0, dir: -1, hp: 3, t: h2(o.x, 1) * 5, garde: 0 }));
         else if (t === 'chauve_souris' || t === 'feu_follet') this.enemies.push({ k: 'w', ax: o.x, ay: o.y, x: o.x - 13, y: o.y - 10, w: 26, h: 20, hp: 1, flash: 0, dead: false, t: h2(o.x, 2) * 6, ox: 0, oy: 0 });
         else if (t === 'golem') this.enemies.push(this.creerEnnemi({ k: 'g', x: o.x - 23, y: o.y - 54, w: 46, h: 54, vx: 0, vy: 0, dir: -1, hp: 7, t: 0, st: 'walk', stT: 2.2, minX: COA.prop(o.o, 'zone_min', o.x - 300), maxX: COA.prop(o.o, 'zone_max', o.x + 300) }));
+        else if (COA.TYPES_ENNEMIS && COA.TYPES_ENNEMIS[t]) { const e = this.creerEnnemiType(o); if (e) this.enemies.push(e); }
       }
+      this.projs = [];
+      if (this.creerMecaniques) this.creerMecaniques();
       if (this.creerBoss) this.creerBoss();
       this.orbs = []; this.parts = []; this.cpIdx = 0;
       this.secrets.forEach(z => { z.rev = false; z.a = 1; });
@@ -194,6 +211,7 @@
       const hp = k.hp; this.spawnPlayer(); this.pl.hp = hp; this.pl.inv = 1.3; COA.ui.majHUD(); COA.ui.toast('Chute ! −1 point de vie');
     }
     hitEnemy(e, d, face, big) {
+      if (this.ennemiProtege && this.ennemiProtege(e)) return;
       // Gobelin à bouclier : pare les coups portés de face (sauf le 3e coup du combo)
       if (e.k === 'b' && !big && face === -e.dir) {
         e.garde = 0.45; e.vx = face * 90;
@@ -206,8 +224,10 @@
       }
       if (e.k === 'b' && big) e.garde = 0;
       e.hp -= d; e.flash = 0.13;
-      if (e.k === 's' || e.k === 'b') { e.vx = face * (big ? 330 : 210); e.vy = -(big ? 260 : 150); }
+      if ('sbnh'.includes(e.k)) { e.vx = face * (big ? 330 : 210); e.vy = -(big ? 260 : 150); }
       else if (e.k === 'w') e.ox += face * (big ? 44 : 26);
+      else if (e.k === 'p') { e.x += face * (big ? 30 : 16); if (e.st === 'pique') { e.st = 'remonte'; e.stT = 3; } }
+      else if (e.k === 't') { /* statue : ne bouge pas */ }
       else e.vx = face * (big ? 140 : 60);
       this.figer(big ? 0.09 : 0.05); this.shake(big ? 5 : 2.5); COA.SFX.hit();
       const cx = e.x + e.w / 2, cy = e.y + e.h / 2; this.burst(cx, cy, big ? 18 : 9, C.CW, big ? 260 : 170);
@@ -217,10 +237,10 @@
     killEnemy(e) {
       e.dead = true; this.run.kills++; COA.SFX.kill();
       if (e.zone) e.zone.body.enable = false;
-      const cx = e.x + e.w / 2, cy = e.y + e.h / 2, n = e.k === 's' ? 2 : e.k === 'b' ? 4 : e.k === 'w' ? 1 : 12;
-      this.burst(cx, cy, e.k === 'g' ? 50 : 22, e.k === 's' || e.k === 'b' ? C.ORA : e.k === 'w' ? C.MAG : C.GRN, e.k === 'g' ? 280 : 200);
+      const cx = e.x + e.w / 2, cy = e.y + e.h / 2, n = { s: 2, b: 4, w: 1, n: 3, h: 2, p: 2, t: 4 }[e.k] || 12;
+      this.burst(cx, cy, e.k === 'g' ? 50 : 22, 'sbnht'.includes(e.k) ? C.ORA : e.k === 'w' || e.k === 'p' ? C.MAG : C.GRN, e.k === 'g' ? 280 : 200);
       for (let i = 0; i < n; i++) this.orbs.push({ x: cx, y: cy, vx: (Math.random() - .5) * 240, vy: -120 - Math.random() * 200, t: 0 });
-      if (e.k === 'g') { this.shake(9); COA.ui.toast('Golem de mousse vaincu !', true); }
+      if (e.k === 'g') { this.shake(9); COA.ui.toast((e.def ? e.def.nom : 'Golem de mousse') + ' vaincu !', true); }
     }
 
     /* ---------- Kairo ---------- */
@@ -229,7 +249,10 @@
       const inp = COA.inp, b = this.kZone.body;
       // Ce que la physique Arcade vient de calculer
       const wasG = k.onGround;
-      k.x = b.x; k.y = b.y; k.vx = b.velocity.x; k.vy = b.velocity.y; k.onGround = b.blocked.down;
+      k.x = b.x; k.y = b.y; k.vx = b.velocity.x - (k.porteVx || 0); k.vy = b.velocity.y - (k.porteVy || 0); k.onGround = b.blocked.down || b.touching.down;
+      // Plates-formes des mondes (mobiles, rebond…) et zones (courants, sable, glace)
+      const plat = this.platSousKairo ? this.platSousKairo(k) : null, Z = this.zonesKairo ? this.zonesKairo(k) : { fx: 0, fy: 0 };
+      if (plat) k.onGround = true;
       if (k.onGround) { k.coyote = R.TEMPS_COYOTE; k.air = 0; k.airDash = 1; if (!wasG && k.vyAvant > 300) { k.sq = 0.78; this.dust(k.x + k.w / 2, k.y + k.h, 8); } }
 
       const dir = (COA.droite() ? 1 : 0) - (COA.gauche() ? 1 : 0);
@@ -251,15 +274,15 @@
         if (Math.random() < 0.5) this.part({ x: k.x + k.w / 2, y: k.y + 4 + Math.random() * 24, vx: -k.dashDir * 60, life: 0.25, s: 2, c: C.CY });
         if (k.dashT <= 0) { k.dashT = 0; k.vx = k.dashDir * 240; }
       } else {
-        const atk = k.atkT > 0 && k.onGround, target = dir * (atk ? R.VITESSE_COURSE_ATTAQUE : R.VITESSE_COURSE);
-        const accel = k.onGround ? (dir ? R.ACCEL_SOL : R.FREIN_SOL) : (dir ? R.ACCEL_AIR : R.FREIN_AIR);
+        const atk = k.atkT > 0 && k.onGround, target = dir * (atk ? R.VITESSE_COURSE_ATTAQUE : R.VITESSE_COURSE) * (Z.sable ? R.MECA.SABLE_VITESSE : 1);
+        const accel = (k.onGround ? (dir ? R.ACCEL_SOL : R.FREIN_SOL) : (dir ? R.ACCEL_AIR : R.FREIN_AIR)) * (Z.glace && k.onGround ? R.MECA.GLACE_ACCEL : 1);
         k.vx = approach(k.vx, target, accel * dt);
         const g = k.vy > 0 ? R.GRAVITE_CHUTE : (COA.sautMaintenu() ? R.GRAVITE_MONTEE_MAINTENUE : R.GRAVITE_MONTEE);
         k.vy = Math.min(k.vy + g * dt, R.CHUTE_MAX);
         if (dir && k.atkT <= 0) k.face = dir;
       }
       if (k.buf > 0 && !k.dashT) {
-        if (k.onGround || k.coyote > 0) { k.vy = -R.IMPULSION_SAUT; k.buf = 0; k.coyote = 0; k.onGround = false; k.sq = 1.25; COA.SFX.jump(); this.dust(k.x + k.w / 2, k.y + k.h, 6); }
+        if (k.onGround || k.coyote > 0) { k.vy = -R.IMPULSION_SAUT * (Z.sable ? R.MECA.SABLE_SAUT : 1); k.buf = 0; k.coyote = 0; k.onGround = false; k.sq = 1.25; COA.SFX.jump(); this.dust(k.x + k.w / 2, k.y + k.h, 6); }
         else if (k.air < COA.maxAir()) {
           k.vy = -R.IMPULSION_DOUBLE_SAUT; k.air++; k.buf = 0; k.sq = 1.2; COA.SFX.dj();
           for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; this.part({ x: k.x + k.w / 2, y: k.y + k.h, vx: Math.cos(a) * 150, vy: Math.sin(a) * 40 + 40, life: 0.3, s: 2, c: C.CY }); }
@@ -268,8 +291,11 @@
       if (k.atkT > 0) { k.atkT -= dt; if (k.atkT <= 0) { k.atkT = 0; if (k.atkQ && k.combo < 3) this.startSwing(k, k.combo + 1); else k.atkIdle = R.FENETRE_COMBO; k.atkQ = false; } }
       else if (k.atkIdle > 0) { k.atkIdle -= dt; if (k.atkIdle <= 0) k.combo = 0; }
 
+      if (this.appliquerCourants && !k.dashT) this.appliquerCourants(k, Z, dt);
+      // Porté par une plate-forme qui bouge
+      k.porteVx = plat && !k.dashT && k.vy >= 0 ? plat.vx : 0; k.porteVy = plat && k.vy >= 0 && plat.vy > 0 ? plat.vy : 0;
       // On renvoie la vitesse à la physique Arcade (elle gère les collisions avec la carte)
-      b.setVelocity(k.vx, k.vy); k.vyAvant = k.vy;
+      b.setVelocity(k.vx + k.porteVx, k.vy + k.porteVy); k.vyAvant = k.vy;
 
       k.sq += (1 - k.sq) * Math.min(1, dt * 14);
       if (k.onGround && Math.abs(k.vx) > 20) k.runT += dt * Math.abs(k.vx) / 210;
@@ -293,7 +319,7 @@
         if (v === 4) { const z = this.secrets.find(z => tx >= z.B.tx1 && tx <= z.B.tx2 && ty >= z.B.ty1 && ty <= z.B.ty2); if (z && !z.rev) { z.rev = true; COA.SFX.secret(); COA.ui.toast('Passage secret découvert !', true); } }
       }
       if (k.dead) return;
-      b.setVelocity(k.vx, k.vy);
+      b.setVelocity(k.vx + (k.porteVx || 0), k.vy + (k.porteVy || 0));
       if (k.y > this.MAPH + 40) this.fallPit();
     }
     updScarf(k, dt) {
@@ -313,11 +339,12 @@
         if (e.dead) continue;
         e.t += dt; e.flash = Math.max(0, e.flash - dt);
         if (e.zone) { const b = e.zone.body; e.x = b.x; e.y = b.y; e.vx = b.velocity.x; e.vy = b.velocity.y; e.onGround = b.blocked.down; e.hitWall = b.blocked.left || b.blocked.right; }
-        if (e.k === 's' || e.k === 'b') { // Gobelins : marchent, font demi-tour au mur ou au bord du vide
+        if (e.def && this.updEnnemiType(e, dt)) continue;
+        if ('sbnh'.includes(e.k)) { // Gobelins : marchent, font demi-tour au mur ou au bord du vide
           if (e.k === 'b') e.garde = Math.max(0, e.garde - dt);
           if (e.hitWall) e.dir = (e.zone.body.blocked.left ? 1 : -1);
           if (e.onGround) { const fx = e.dir > 0 ? e.x + e.w + 2 : e.x - 2, b = at(Math.floor(fx / T), Math.floor((e.y + e.h + 4) / T)); if (b !== 1 && b !== 2) e.dir *= -1; }
-          e.vx = approach(e.vx, e.garde > 0 ? 0 : e.dir * (e.k === 'b' ? 35 : 55), 500 * dt); e.vy = Math.min(e.vy + 2000 * dt, 700);
+          e.vx = approach(e.vx, e.garde > 0 ? 0 : e.dir * (e.k === 'b' ? 35 : e.k === 'h' ? 30 : e.k === 'n' ? 40 : 55), 500 * dt); e.vy = Math.min(e.vy + 2000 * dt, 700);
           e.zone.body.setVelocity(e.vx, e.vy);
           if (e.y > this.MAPH + 60) { e.dead = true; e.zone.body.enable = false; }
         } else if (e.k === 'w') { // Chauve-souris : vole et fonce vers Kairo
@@ -389,7 +416,8 @@
         if (this.hitstop > 0) { this.hitstop -= dt; if (this.hitstop <= 0) this.physics.world.resume(); }
         else {
           this.run.time += dt;
-          this.updPlayer(this.pl, dt); this.updEnemies(dt); if (this.boss) this.updBoss(dt);
+          if (this.updMecaniques) this.updMecaniques(dt);
+          this.updPlayer(this.pl, dt); this.updEnemies(dt); if (this.updProjs) this.updProjs(dt); if (this.boss) this.updBoss(dt);
           if (this.etat === 'play' || this.etat === 'dying') { this.updPickups(dt); }
           this.updParts(dt); this.updCam(dt);
           for (const z of this.secrets) z.a = approach(z.a, z.rev ? 0 : 1, dt * 1.8);
@@ -421,10 +449,10 @@
       if (this.etat !== 'play') return;
       this.etat = 'clear'; this.physics.world.pause();
       const PG = COA.PG, run = this.run;
-      PG.bank += run.cr; PG.plays++; PG.best = PG.done ? Math.min(PG.best, run.time) : run.time; PG.done = true; COA.sauver();
+      PG.bank += run.cr; PG.plays++; COA.finirNiveau(this.niv.cle, run.time); COA.sauver();
       COA.SFX.clear(); this.burst(this.portail.x, this.portail.y - 34, 60, C.CW, 300);
       // Niveau suivi d'une « suite » (réglée dans COA.NIVEAUX) : le portail y mène directement
-      const suite = (COA.NIVEAUX.find(n => n.cle === this.niv.cle) || {}).suite;
+      const suite = COA.infoNiveau(this.niv.cle).suite;
       if (suite) {
         const cam = this.cameras.main;
         this.time.delayedCall(450, () => cam.fadeOut(450, 255, 255, 255));
@@ -451,29 +479,49 @@
       this.cameras.main.centerOn(ox + W / 2, oy + H / 2);
       Hl.debut();
 
-      // Ciel, lune, brume (fixés à l'écran)
-      const g = this.gCiel; g.clear();
-      g.fillLinearGradient(ox, oy, ox, oy + H, [0x030d16, { color: 0x0a2532, offset: 0.55 }, 0x0f3540]); g.fillRect(ox - 2, oy - 2, W + 4, H + 4);
-      const mx = ox + W * 0.78 - this.cam.x * 0.015, my = oy + 62;
-      Hl.ajoute(mx, my, 120, [120, 210, 230], 0.18, D.CIEL + 0.1); Hl.ajoute(mx, my, 40, [220, 245, 255], 0.35, D.CIEL + 0.1);
-      g.fillStyle(0xd8f3fb, 1); g.fillCircle(mx, my, 17); g.fillStyle(0x96bec8, 0.35); g.fillCircle(mx - 5, my - 3, 4); g.fillCircle(mx + 6, my + 5, 3);
+      // Ciel, astre, brume (fixés à l'écran) : forêt = ciel de nuit et lune ; autres mondes : réglages de src/art/mondes/
+      const g = this.gCiel; g.clear(); const M = this.mondeCfg;
       const vy = this.MAPH - H - this.cam.y, BW = COA.LARGEUR_FOND;
-      for (const f of this.fonds) { const off = ((this.cam.x * f.f) % BW + BW) % BW, yy = oy + vy * f.yf; f.a.setPosition(ox - off, yy).setDisplaySize(BW, H); f.b.setPosition(ox + BW - off, yy).setDisplaySize(BW, H); }
+      let mx = ox + W * 0.78 - this.cam.x * 0.015, my = oy + 62;
+      if (!M) {
+        g.fillLinearGradient(ox, oy, ox, oy + H, [0x030d16, { color: 0x0a2532, offset: 0.55 }, 0x0f3540]); g.fillRect(ox - 2, oy - 2, W + 4, H + 4);
+        Hl.ajoute(mx, my, 120, [120, 210, 230], 0.18, D.CIEL + 0.1); Hl.ajoute(mx, my, 40, [220, 245, 255], 0.35, D.CIEL + 0.1);
+        g.fillStyle(0xd8f3fb, 1); g.fillCircle(mx, my, 17); g.fillStyle(0x96bec8, 0.35); g.fillCircle(mx - 5, my - 3, 4); g.fillCircle(mx + 6, my + 5, 3);
+      } else {
+        const c0 = parseInt(M.ciel[0].slice(1), 16), c1 = parseInt(M.ciel[1].slice(1), 16);
+        g.fillLinearGradient(ox, oy, ox, oy + H, [c0, c1]); g.fillRect(ox - 2, oy - 2, W + 4, H + 4);
+        if (M.astre) {
+          const A = M.astre; mx = ox + W * A.x - this.cam.x * 0.015; my = oy + A.y * 0.55 + vy * 0.05;
+          Hl.ajoute(mx, my, A.r * 5, A.c, 0.3, D.CIEL + 0.1); g.fillStyle(COA.rgb(A.c.map(v => Math.min(255, v + 40))), 1); g.fillCircle(mx, my, A.r);
+        }
+        if (M.aurore) for (let i = 0; i < 7; i++) Hl.ajoute(ox + (i * 140 - (this.cam.x * 0.05) % 140) , oy + 70 + Math.sin(tm * 0.3 + i) * 14, 90, [90, 255, 180], 0.08, D.CIEL + 0.1);
+      }
+      for (const f of this.fonds) { if (!f.ok) continue; const off = ((this.cam.x * f.f) % BW + BW) % BW, yy = oy + vy * f.yf; f.a.setPosition(ox - off, yy).setDisplaySize(BW, H); f.b.setPosition(ox + BW - off, yy).setDisplaySize(BW, H); }
       const b = this.gBrume; b.clear();
-      b.fillStyle(0x78c8dc, 0.035); b.beginPath(); b.moveTo(mx - 20, oy); b.lineTo(mx + 30, oy); b.lineTo(mx - 90, oy + H); b.lineTo(mx - 200, oy + H); b.closePath(); b.fillPath();
-      for (let i = 0; i < 2; i++) {
+      const brume = M ? M.brume : [140, 200, 210], bc = brume ? COA.rgb(brume) : 0;
+      if (!M) { b.fillStyle(0x78c8dc, 0.035); b.beginPath(); b.moveTo(mx - 20, oy); b.lineTo(mx + 30, oy); b.lineTo(mx - 90, oy + H); b.lineTo(mx - 200, oy + H); b.closePath(); b.fillPath(); }
+      if (brume) for (let i = 0; i < 2; i++) {
         const fy = oy + 210 + i * 70 + vy * 0.4;
-        b.fillLinearGradient(0, fy - 30, 0, fy + 30, [{ color: 0x8cc8d2, alpha: 0 }, { color: 0x8cc8d2, alpha: 0.07, offset: 0.5 }, { color: 0x8cc8d2, alpha: 0 }]);
+        b.fillLinearGradient(0, fy - 30, 0, fy + 30, [{ color: bc, alpha: 0 }, { color: bc, alpha: M ? 0.12 : 0.07, offset: 0.5 }, { color: bc, alpha: 0 }]);
         b.fillRect(ox - 2, fy - 30, W + 4, 60);
       }
+      // Voile coloré (sous l'eau…)
+      if (!this.gVoile) this.gVoile = this.add.graphics().setDepth(D.VIGNETTE - 0.1);
+      this.gVoile.clear(); if (M && M.voile) { this.gVoile.fillStyle(COA.rgb(M.voile), M.voile[3] / 255); this.gVoile.fillRect(ox - 2, oy - 2, W + 4, H + 4); }
 
       const inView = (x, m) => x > ox - m && x < ox + W + m;
       // Lucioles
       const pd = this.pDecor; pd.clear();
+      const typeP = M ? M.particules : 'lucioles', MH = this.MAPH;
+      // Position d'une particule d'ambiance selon le monde (flocons qui tombent, braises et bulles qui montent…)
+      const posP = f => typeP === 'flocons' || typeP === 'plumes' ? [f.x + Math.sin(tm * 0.7 + f.ph) * 26, ((f.y + tm * (typeP === 'flocons' ? 34 : 14)) % MH + MH) % MH]
+        : typeP === 'braises' || typeP === 'bulles' ? [f.x + Math.sin(tm * 1.3 + f.ph) * 10, ((f.y - tm * (typeP === 'braises' ? 40 : 26)) % MH + MH) % MH]
+        : [f.x + Math.sin(tm * 0.5 + f.ph) * 30, f.y + Math.sin(tm * 0.8 + f.ph * 2) * 16];
+      this.posP = posP;
       for (const f of this.lucioles) {
-        const x = f.x + Math.sin(tm * 0.5 + f.ph) * 30, y = f.y + Math.sin(tm * 0.8 + f.ph * 2) * 16;
+        const [x, y] = posP(f);
         if (x < ox - 20 || x > ox + W + 20 || y < oy - 20 || y > oy + H + 20) continue;
-        const a = 0.35 + 0.35 * Math.sin(tm * 2.2 + f.ph * 3); Hl.ajoute(x, y, 7, f.c, a, D.LUCIOLES);
+        if (typeP === 'lucioles' || typeP === 'braises') { const a = 0.35 + 0.35 * Math.sin(tm * 2.2 + f.ph * 3); Hl.ajoute(x, y, 7, f.c, a, D.LUCIOLES); }
       }
       // Décor du niveau
       for (const s of this.panneaux) if (inView(s.x, 40)) COA.dessinerPanneau(pd, Hl, tm, s);
@@ -490,7 +538,9 @@
       const po = this.pObjets; po.clear();
       for (const c of this.crystals) if (!c.got && inView(c.x, 30)) COA.dessinerEclat(po, Hl, tm, c);
       for (const r of this.runes) if (!r.got && inView(r.x, 40)) COA.dessinerRune(po, Hl, tm, r);
-      for (const e of this.enemies) { if (e.spr) e.spr.setVisible(false); if (e.dead || !inView(e.x, 80)) continue; if (e.k === 's' || e.k === 'b') COA.dessinerGobelin(po, Hl, e); else if (e.k === 'w') COA.dessinerChauveSouris(po, Hl, e); else COA.dessinerGolem(po, Hl, e); }
+      for (const e of this.enemies) { if (e.spr) e.spr.setVisible(false); if (e.dead || !inView(e.x, 80)) continue; if (e.def && this.dessinerEnnemiMonde(Hl, e)) continue; if (e.k === 's' || e.k === 'b') COA.dessinerGobelin(po, Hl, e); else if (e.k === 'w') COA.dessinerChauveSouris(po, Hl, e); else COA.dessinerGolem(po, Hl, e); }
+      if (this.dessinerProjs) this.dessinerProjs(Hl);
+      if (this.dessinerMecaniques) this.dessinerMecaniques(Hl, ox, oy);
       if (this.dessinerBoss) this.dessinerBoss(Hl, enJeu);
 
       // Kairo
@@ -508,9 +558,11 @@
         pp.g.fillStyle(COA.rgb(p.c), p.glow ? k : k * 0.7); pp.g.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s);
       }
       for (const f of this.lucioles) {
-        const x = f.x + Math.sin(tm * 0.5 + f.ph) * 30, y = f.y + Math.sin(tm * 0.8 + f.ph * 2) * 16;
+        const [x, y] = this.posP(f), tP = M ? M.particules : 'lucioles';
         if (x < ox - 20 || x > ox + W + 20 || y < oy - 20 || y > oy + H + 20) continue;
-        pd.g.fillStyle(COA.rgb(f.c), 0.55 + 0.35 * Math.sin(tm * 2.2 + f.ph * 3)); pd.g.fillRect(x - 0.8, y - 0.8, 1.6, 1.6);
+        if (tP === 'bulles') { pd.g.lineStyle(1, COA.rgb(f.c), 0.6); pd.g.strokeCircle(x, y, 1.5 + (f.ph % 2)); continue; }
+        const s2 = tP === 'flocons' ? 2 : tP === 'plumes' ? 2.4 : 1.6;
+        pd.g.fillStyle(COA.rgb(f.c), tP === 'lucioles' || tP === 'braises' ? 0.55 + 0.35 * Math.sin(tm * 2.2 + f.ph * 3) : 0.7); pd.g.fillRect(x - s2 / 2, y - s2 / 2, s2, s2);
       }
 
       // Bulle de texte des panneaux

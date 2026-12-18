@@ -18,16 +18,27 @@
   // Ronce : durées de chaque étape (s)
   const POUSSE = 0.15, PLEINE = 0.6, FLETRIT = 0.3;
 
+  // Carte d'annonce (nom, conseils, image) : lue par src/interface.js
+  COA.BOSS_INFO = COA.BOSS_INFO || {};
+  COA.BOSS_INFO.geolier = {
+    nom: 'Geôlier de Cristal',
+    conseils: ['Il <b>charge</b> : saute par-dessus ou traverse-le au dash.', 'Il fait <b>jaillir des ronces</b> : le sol craque juste avant.', 'Quand il percute un mur, il est sonné et <b>montre son cœur</b> : frappe-le !'],
+    image: () => { const G = COA.SPRITES_BOSS && COA.SPRITES_BOSS.geolier; return G && { png: G.png, l: G.l, h: G.h, n: 9, i: G.prepare }; }
+  };
+
   /* ---------- Création (appelée par resetWorld) ---------- */
   P.creerBoss = function () {
     const ancien = this.boss;
-    if (ancien) { this.physics.world.removeCollider(ancien.col); ancien.zone.destroy(); if (ancien.spr) ancien.spr.destroy(); }
+    if (ancien) { if (ancien.col) this.physics.world.removeCollider(ancien.col); if (ancien.zone) ancien.zone.destroy(); if (ancien.spr) ancien.spr.destroy(); (ancien.sprs || []).forEach(x => x.destroy()); }
     (this.ronces || []).forEach(r => r.spr && r.spr.destroy());
-    this.ronces = []; this.boss = null;
+    (this.plumes || []).forEach(r => r.spr && r.spr.destroy());
+    this.ronces = []; this.plumes = []; this.boss = null;
     const o = this.niv.objets.find(o => o.type === 'geolier');
+    const g = !o && this.niv.objets.find(o => o.type === 'griffon');
+    if (g && this.creerGriffon) { this.creerGriffon(g); COA.ui.barreBoss(this.boss); return; }
     if (!o) { COA.ui.barreBoss(null); return; }
     const b = this.boss = {
-      x: o.x - 28, y: o.y - 76, w: 56, h: 76, vx: 0, vy: 0, dir: -1, pv: RB().PV, max: RB().PV,
+      kind: 'geolier', x: o.x - 28, y: o.y - 76, w: 56, h: 76, vx: 0, vy: 0, dir: -1, pv: RB().PV, max: RB().PV,
       t: 0, st: 'attente', stT: 99, flash: 0, phase: 1, prochain: 'charge', allers: 0, lance: false
     };
     b.zone = this.add.zone(b.x + b.w / 2, b.y + b.h / 2, b.w, b.h);
@@ -40,14 +51,16 @@
   /* ---------- Début du combat : carte d'annonce (la 1re fois) ---------- */
   P.debutCombat = function () {
     const b = this.boss; b.stT = 1.0;
-    if (this.carteBossVue) return;
-    this.carteBossVue = true;
+    this.cartesVues = this.cartesVues || {};
+    if (this.cartesVues[b.kind]) return;
+    this.cartesVues[b.kind] = true;
     this.etat = 'carte'; this.physics.world.pause();
-    COA.ui.carteBoss(() => { this.etat = 'play'; this.physics.world.resume(); COA.ui.show(null); COA.viderAppuis(); });
+    COA.ui.carteBoss(() => { this.etat = 'play'; this.physics.world.resume(); COA.ui.show(null); COA.viderAppuis(); }, b.kind);
   };
 
   /* ---------- Comportement ---------- */
   P.updBoss = function (dt) {
+    if (this.boss.kind !== 'geolier') return this.updGriffon(dt);
     const b = this.boss, k = this.pl, R = RB(), body = b.zone.body;
     b.t += dt; b.flash = Math.max(0, b.flash - dt);
     b.x = body.x; b.y = body.y; b.vx = body.velocity.x; b.vy = body.velocity.y;
@@ -143,6 +156,7 @@
 
   /* ---------- Coups de Kairo ---------- */
   P.frapperBoss = function (k, hb, big) {
+    if (this.boss.kind !== 'geolier') return this.frapperGriffon(k, hb, big);
     const b = this.boss;
     if (b.st === 'vaincu' || b.st === 'attente' || k.hit.has(b)) return;
     if (b.st === 'choc' || b.st === 'releve') {
@@ -183,13 +197,14 @@
     if (this.etat !== 'play') return;
     this.etat = 'clear'; this.physics.world.pause();
     const PG = COA.PG, run = this.run;
-    PG.bank += run.cr; PG.bossBest = PG.boss ? Math.min(PG.bossBest, run.time) : run.time; PG.boss = true; COA.sauver();
+    PG.bank += run.cr; COA.finirNiveau(this.niv.cle, run.time); COA.sauver();
     COA.SFX.triomphe();
     COA.ui.ecranVictoire(run, 0, 0, this.niv.cle);
   };
 
   /* ---------- Contacts qui blessent Kairo ---------- */
   P.contactBoss = function (k, hb) {
+    if (this.boss.kind !== 'geolier') return this.contactGriffon(k, hb);
     const b = this.boss;
     if (!['choc', 'releve', 'vaincu', 'attente'].includes(b.st) && ov(hb, { x: b.x + 6, y: b.y + 8, w: b.w - 12, h: b.h - 8 })) this.hurt(k, b.x + b.w / 2);
     for (const r of this.ronces) {
@@ -201,6 +216,7 @@
   /* ---------- Affichage ---------- */
   function flash(sp, f) { if (f) sp.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else sp.clearTint().setTintMode(Phaser.TintModes.MULTIPLY); }
   P.dessinerBoss = function (Hl) {
+    if (this.boss && this.boss.kind !== 'geolier') return this.dessinerGriffon(Hl);
     const b = this.boss, S = COA.SPRITES_BOSS, D = COA.PROF;
     if (!b || !S || !this.textures.exists('px-geolier')) return;
     if (!b.spr || !b.spr.scene) {

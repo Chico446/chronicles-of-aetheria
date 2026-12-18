@@ -1,7 +1,7 @@
 /* Sauvegarde de la progression dans le navigateur (localStorage) */
 (function () {
   const CLE = 'coa-phaser-v1';
-  const defaut = () => ({ bank: 0, upg: { hp: 0, dmg: 0, dash: 0, jump: 0 }, best: 0, runes: [], done: false, plays: 0, boss: false, bossBest: 0 });
+  const defaut = () => ({ bank: 0, upg: { hp: 0, dmg: 0, dash: 0, jump: 0 }, best: 0, runes: [], done: false, plays: 0, boss: false, bossBest: 0, niv: {} });
 
   COA.PG = defaut();
   COA.muted = false;
@@ -16,6 +16,10 @@
         COA.PG = Object.assign(defaut(), d.PG);
         COA.PG.upg = Object.assign(defaut().upg, d.PG.upg || {});
         COA.muted = !!d.muted;
+        // Anciennes sauvegardes (un seul niveau) : on reprend leur progression
+        const N = COA.PG.niv = COA.PG.niv || {};
+        if (COA.PG.done && !N.niveau1) N.niveau1 = { fait: true, best: COA.PG.best };
+        if (COA.PG.boss && !N.arene) N.arene = { fait: true, best: COA.PG.bossBest };
       }
       if (d && d.boutons) COA.boutons = Object.assign({}, COA.BOUTONS_DEFAUT, d.boutons);
     } catch (e) { /* sauvegarde illisible : on repart de zéro */ }
@@ -29,6 +33,16 @@
     const b = COA.boutons, st = document.documentElement.style;
     st.setProperty('--tbs', b.taille / 100); st.setProperty('--tbg', b.ecart + 'px');
     st.setProperty('--joys', b.joystick / 100); st.setProperty('--tbm', b.marge + 'px'); st.setProperty('--tbo', b.opacite / 100);
+  };
+
+  // Progression par niveau : { fait, best } ; un niveau est ouvert si celui d'avant est terminé
+  COA.etatNiveau = cle => COA.PG.niv[cle] || { fait: false, best: 0 };
+  COA.niveauOuvert = cle => { const i = COA.NIVEAUX.findIndex(n => n.cle === cle); return i <= 0 || COA.etatNiveau(COA.NIVEAUX[i - 1].cle).fait; };
+  COA.finirNiveau = function (cle, temps) {
+    const e = COA.PG.niv[cle] = COA.PG.niv[cle] || { fait: false, best: 0 };
+    e.best = e.fait ? Math.min(e.best, temps) : temps; e.fait = true;
+    if (cle === 'niveau1') { COA.PG.done = true; COA.PG.best = e.best; }
+    if (cle === 'arene') { COA.PG.boss = true; COA.PG.bossBest = e.best; }
   };
 
   // Valeurs qui dépendent des améliorations achetées

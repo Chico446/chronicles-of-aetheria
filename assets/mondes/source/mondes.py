@@ -1,0 +1,274 @@
+"""Mondes des niveaux 2 à 11 : tuiles (32 px), objets de mécanique et couches de fond.
+Base : les ambiances validées par okba (assets/ambiances/source/ambiances.py).
+Le jeu lit le résultat via src/art/mondes/<id>.js (généré par generer_js.py)."""
+import sys, os, math, random
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, '../../ambiances/source'))
+import ambiances as A
+from ambiances import Spr, T, dk, lt, mix
+from PIL import Image, ImageDraw, ImageFilter
+
+# id du jeu -> id de l'ambiance + réglages propres au jeu
+LISTE = [
+    ('iles', '03-iles-celestes', dict(plat='pierre', plat_c=((226, 218, 196), (160, 148, 124), (255, 236, 170)), fragile='nuage', mobile='pierre_vol', rebond='ressort', tombe='plume', zone='vent')),
+    ('marais', '02-marais-brumes', dict(fragile='nenuphar', mobile='radeau', rebond='champi', tombe='goutte', zone='boue')),
+    ('mines', '01-mines-cristal', dict(fragile='givre', mobile='nacelle', rebond='ressort', tombe='stalactite', zone='vent')),
+    ('temple', '06-temple-sables', dict(fragile='dalle', mobile='pierre_vol', rebond='ressort', tombe='fleche', zone='sable')),
+    ('lueurs', '08-bois-lueurs', dict(fragile='spectre', mobile='feuille', rebond='champi', tombe='goutte', zone='vent')),
+    ('cite', '07-cite-engloutie', dict(fragile='dalle', mobile='pierre_vol', rebond='bulle', tombe='goutte', zone='courant')),
+    ('givre', '05-pics-geles', dict(fragile='givre', mobile='glace', rebond='ressort', tombe='stalactite', zone='glace')),
+    ('necropole', '09-necropole', dict(fragile='spectre', mobile='pierre_vol', rebond='ressort', tombe='stalactite', zone='vent')),
+    ('volcan', '04-coeur-volcan', dict(fragile='dalle', mobile='metal', rebond='ressort', tombe='braise', zone='vent')),
+    ('horloge', '10-tour-horloger', dict(fragile='dalle', mobile='metal', rebond='ressort', tombe='piston', zone='vent')),
+]
+
+
+def theme(id_):
+    for i, a, extra in LISTE:
+        if i == id_:
+            th = dict([x for x in A.AMB if x['id'] == a][0]); th.update(extra); th['jeu'] = i
+            return th
+    raise KeyError(id_)
+
+
+# ------------------------------------------------------------------ tuiles de mécanique (22 à 31)
+def fragile(th, casse):
+    s = Spr(T, T); st = th['fragile']; a, b, c = th['plat_c']
+    if st == 'nuage':
+        for cx, rr in ((8, 7), (16, 9), (24, 7)): s.ell(cx, 8, rr, 5, (250, 250, 255))
+        for cx in (8, 16, 24): s.ell(cx - 1, 5, 3, 2, (255, 255, 255))
+        s.rect(4, 10, 28, 12, (200, 210, 236))
+    elif st == 'givre':
+        G0, G1, G2 = (92, 150, 196), (60, 104, 150), (226, 246, 255)
+        s.poly([(1, 2), (6, 0), (26, 0), (31, 2), (29, 11), (20, 14), (11, 14), (2, 11)], G0)
+        s.line(4, 0, 27, 0, G2); s.rect(3, 10, 28, 11, G1)
+        for x in (8, 17, 24): s.line(x, 3, x - 2, 8, G2)
+    elif st == 'nenuphar':
+        s.ell(16, 7, 15, 5, (70, 150, 80)); s.poly([(16, 7), (24, 2), (28, 4)], (0, 0, 0)); s.a[2:8, 18:27] = 0
+        s.line(4, 7, 15, 7, (40, 96, 54)); s.ell(9, 5, 2, 1, (220, 140, 200)); s.px(9, 4, (255, 220, 240))
+    elif st == 'spectre':
+        s.rect(1, 2, 30, 10, (150, 255, 210) if th['jeu'] == 'necropole' else (120, 240, 230)); s.line(1, 2, 30, 2, (240, 255, 250))
+        for x in range(3, 30, 6): s.px(x, 6, (60, 180, 150))
+    else:  # dalle qui se fissure
+        s.rect(1, 1, 30, 11, a); s.line(1, 1, 30, 1, c); s.line(1, 11, 30, 11, b); s.line(11, 3, 11, 9, b); s.line(21, 3, 21, 9, b)
+    if casse:
+        for pts in ([(14, 0), (12, 5), (16, 9), (13, 13)], [(23, 2), (25, 7), (22, 11)], [(5, 3), (8, 8)]):
+            for p, q in zip(pts, pts[1:]): s.line(*p, *q, (30, 30, 40))
+    s.outline()
+    if st == 'spectre':
+        s.a[:, :, 3] = (s.a[:, :, 3] * 0.8).astype('uint8')
+    return s
+
+
+def mobile(th, part):
+    """part : 0 gauche, 1 milieu, 2 droite. Une ligne bleue clignotera en jeu (« ça bouge »)."""
+    s = Spr(T, T); st = th['mobile']; a, b, c = th['plat_c']
+    x0 = 1 if part == 0 else 0; x1 = T - 2 if part == 2 else T - 1
+    if st in ('nacelle', 'radeau', 'metal'):
+        W0, W1, W2 = ((94, 64, 40), (64, 42, 28), (128, 90, 56)) if st != 'metal' else (a, b, c)
+        s.rect(x0, 2, x1, 11, W0); s.rect(x0, 2, x1, 3, W2); s.rect(x0, 10, x1, 11, W1); s.line(x0, 6, x1, 6, W1)
+        if part != 1: s.rect(x0 if part == 0 else x1 - 2, 2, (x0 if part == 0 else x1 - 2) + 2, 11, (70, 66, 80))
+    elif st == 'glace':
+        s.rect(x0, 2, x1, 10, (170, 220, 245)); s.line(x0, 2, x1, 2, (235, 250, 255)); s.rect(x0, 9, x1, 10, (100, 150, 200))
+    elif st == 'feuille':
+        s.ell(16, 6, 16, 5, (60, 160, 150)); s.line(0, 6, 31, 6, (30, 100, 100))
+    else:  # pierre volante
+        s.rect(x0, 1, x1, 8, a); s.line(x0, 1, x1, 1, c); s.rect(x0, 7, x1, 8, b)
+        if part == 0: s.poly([(x0, 8), (x1, 8), (x1, 14), (x0 + 10, 12)], b)
+        elif part == 2: s.poly([(x0, 8), (x1, 8), (x1 - 10, 12), (x0, 14)], b)
+        else: s.poly([(0, 8), (31, 8), (24, 15), (10, 17)], b)
+    s.outline()
+    return s
+
+
+def rebond(th, ecrase):
+    s = Spr(T, T); st = th['rebond']; h = 6 if ecrase else 12
+    if st == 'champi':
+        col = th.get('acc', (220, 80, 140)) if th['jeu'] == 'lueurs' else (220, 90, 70)
+        s.rect(13, T - h + 2, 18, T - 1, (230, 220, 200))
+        s.ell(16, T - h, 14, 7 if not ecrase else 5, col)
+        for x in (8, 16, 23): s.ell(x, T - h - 2, 2, 1, lt(col, .6))
+    elif st == 'bulle':
+        r = 11 if not ecrase else 13; s.ell(16, T - 12, r, 11 if not ecrase else 8, (150, 220, 255))
+        s.ell(16, T - 12, r - 2, (9 if not ecrase else 6), (196, 238, 255))
+        s.ell(12, T - 17, 2, 2, (255, 255, 255))
+    else:  # ressort
+        a, b, c = th['plat_c']
+        s.rect(4, T - 3, 27, T - 1, b)
+        for i in range(4 if not ecrase else 2):
+            y = T - 5 - i * (3 if not ecrase else 1); s.line(8, y, 23, y - 1, (180, 180, 190))
+        y = T - h - 2; s.rect(3, y, 28, y + 3, (230, 90, 70)); s.line(3, y, 28, y, (255, 170, 150))
+    s.outline()
+    return s
+
+
+def tombe(th):
+    s = Spr(T, T); st = th['tombe']
+    if st in ('stalactite', 'glacon'):
+        col = th['pendant_c'] if th['jeu'] != 'givre' else (190, 230, 255)
+        s.poly([(9, 0), (23, 0), (16, 28)], col); s.line(12, 1, 15, 22, lt(col, .4))
+    elif st == 'braise':
+        s.ell(16, 18, 8, 8, (255, 120, 40)); s.ell(14, 16, 4, 4, (255, 220, 120)); s.poly([(10, 14), (16, 2), (22, 14)], (255, 160, 60))
+    elif st == 'piston':
+        s.rect(13, 0, 18, 18, (150, 150, 160)); s.rect(5, 18, 26, 27, (110, 110, 120)); s.line(5, 18, 26, 18, (200, 200, 210))
+        for x in (8, 14, 20): s.rect(x, 27, x + 3, 30, (230, 230, 240))
+    elif st == 'fleche':
+        s.line(4, 16, 26, 16, (110, 80, 50), 2); s.poly([(26, 12), (31, 16), (26, 20)], (170, 170, 180)); s.poly([(2, 12), (7, 16), (2, 20)], (200, 60, 60))
+    elif st == 'plume':
+        s.poly([(16, 2), (22, 12), (18, 28), (14, 28), (10, 12)], (240, 240, 255)); s.line(16, 4, 16, 30, (170, 180, 210))
+    else:  # goutte
+        s.ell(16, 20, 6, 7, th['danger_c'][0]); s.poly([(11, 18), (16, 6), (21, 18)], th['danger_c'][0]); s.px(14, 18, (255, 255, 255))
+    s.outline()
+    return s
+
+
+def surface_zone(th):
+    """Surface d'une zone (sable mouvant, boue, glace, courant). Tuile qui se répète."""
+    s = Spr(T, T); st = th['zone']
+    if st in ('sable', 'boue'):
+        c0 = (226, 180, 110) if st == 'sable' else (90, 70, 46)
+        for x in range(T):
+            y = 2 + int(math.sin(x / 4) * 1.5); s.line(x, y, x, T - 1, c0); s.px(x, y, lt(c0, .3))
+        for k in range(6): s.ell(4 + k * 5, 14 + (k % 2) * 7, 2, 1, dk(c0, .2))
+    elif st == 'glace':
+        s.rect(0, 0, T - 1, 5, (200, 235, 255)); s.line(0, 0, T - 1, 0, (255, 255, 255)); s.line(3, 2, 12, 2, (255, 255, 255))
+    else:
+        for k in range(4): s.line(2 + k * 7, 4, 8 + k * 7, 4, (230, 245, 255))
+    return s
+
+
+def chaine():
+    s = Spr(T, T)
+    for y in range(0, T, 8):
+        s.rect(14, y, 17, y + 5, (70, 66, 80)); s.a[y + 1:y + 5, 15:17] = 0; s.px(14, y, (110, 106, 120))
+    return s
+
+
+def feuille_tuiles(th):
+    base = A.jeu(th)
+    ext = [fragile(th, False), fragile(th, True), mobile(th, 0), mobile(th, 1), mobile(th, 2),
+           rebond(th, False), rebond(th, True), tombe(th), surface_zone(th), chaine()]
+    ims = base + [e.image() for e in ext]
+    sh = Image.new('RGBA', (8 * T, 4 * T))
+    for i, im in enumerate(ims): sh.alpha_composite(im, ((i % 8) * T, (i // 8) * T))
+    return sh
+
+
+# ------------------------------------------------------------------ couches de fond (1600 x 360, se répètent en largeur)
+BW, BH = 1600, 360
+
+
+def couche(th, kind, col, li):
+    im = Image.new('RGBA', (BW, BH)); d = ImageDraw.Draw(im); r = random.Random(sum(map(ord, th['jeu'])) * 7 + li)
+    col = (*col, 255); h = BH; base = int(h * (0.45 + li * 0.15))
+    W = lambda f: [f(o) for o in (-BW, 0, BW)]  # dessine 3 fois : la couche se répète sans couture
+    if kind in ('montagnes', 'collines', 'dunes'):
+        pts = []
+        for x in range(0, BW + 1, 20):
+            t = x / BW * 2 * math.pi
+            if kind == 'montagnes': y = base - 70 - abs(math.sin(t * 3 + li)) * 80 - abs(math.sin(t * 7)) * 25
+            elif kind == 'collines': y = base - 20 - math.sin(t * 4 + li * 2) * 30
+            else: y = base + 20 - abs(math.sin(t * 3 + li)) * 50
+            pts.append((x, y))
+        d.polygon([(0, h)] + pts + [(BW, h)], fill=col)
+        if kind == 'montagnes' and th.get('neige_sommets'):
+            for x, y in pts:
+                if y < base - 125: d.polygon([(x - 10, y + 12), (x, y), (x + 10, y + 12)], fill=(220, 230, 245, 255))
+    elif kind == 'arbres_morts':
+        for i in range(9):
+            x0 = r.randrange(BW); hh = r.randrange(120, 230); dirs = [r.choice([-1, 1]) * r.randrange(20, 45) for _ in range(3)]
+            def tr(o, x0=x0, hh=hh, dirs=dirs):
+                x = x0 + o; d.rectangle([x, h - hh, x + 8 + li * 4, h], fill=col)
+                for k in range(3): yy = h - hh + k * 30; d.line([(x + 4, yy + 20), (x + 4 + dirs[k], yy)], fill=col, width=3 + li)
+            W(tr)
+    elif kind == 'sapins':
+        for i in range(30):
+            x0 = i * BW / 30 + r.randrange(14); hh = 70 + r.randrange(70)
+            def tr(o, x0=x0, hh=hh):
+                x = x0 + o
+                for k in range(4):
+                    yy = base - hh + k * hh / 4.2; ww = 10 + k * 7; d.polygon([(x, yy), (x - ww, yy + hh / 3), (x + ww, yy + hh / 3)], fill=col)
+            W(tr)
+        d.rectangle([0, base, BW, h], fill=col)
+    elif kind == 'piliers':
+        for i in range(7):
+            x0 = r.randrange(BW); ww = r.randrange(30, 70); W(lambda o, x0=x0, ww=ww: d.rectangle([x0 + o, 0, x0 + o + ww, h], fill=col))
+    elif kind == 'stalactites':
+        for x in range(0, BW, 26):
+            l = r.randrange(30, 120); d.polygon([(x, 0), (x + 26, 0), (x + 13, l)], fill=col)
+    elif kind == 'iles':
+        for i in range(6):
+            x0 = r.randrange(BW); y = r.randrange(80, 230); ww = r.randrange(50, 120)
+            def tr(o, x0=x0, y=y, ww=ww):
+                x = x0 + o
+                d.polygon([(x, y), (x + ww, y), (x + ww * .7, y + ww * .6), (x + ww * .4, y + ww * .8), (x + ww * .2, y + ww * .5)], fill=col)
+                d.rectangle([x, y - 4, x + ww, y], fill=(*mix(col[:3], (120, 200, 120), .5), 255))
+            W(tr)
+    elif kind == 'nuages':
+        for i in range(12):
+            x0 = r.randrange(BW); y = r.randrange(40, h - 60)
+            W(lambda o, x0=x0, y=y: [d.ellipse([x0 + o + k * 22, y - 10 - (k % 2) * 8, x0 + o + k * 22 + 46, y + 18], fill=col) for k in range(4)])
+    elif kind == 'tours':
+        for i in range(6):
+            x0 = r.randrange(BW); ww = r.randrange(26, 46); hh = r.randrange(130, 240)
+            def tr(o, x0=x0, ww=ww, hh=hh):
+                x = x0 + o; d.rectangle([x, h - hh, x + ww, h], fill=col); d.polygon([(x - 4, h - hh), (x + ww / 2, h - hh - 50), (x + ww + 4, h - hh)], fill=col)
+                d.rectangle([x + ww / 2 - 3, h - hh + 30, x + ww / 2 + 3, h - hh + 42], fill=(255, 210, 120, 200) if li else col)
+            W(tr)
+    elif kind == 'temple':
+        for i in range(3):
+            x0 = i * BW / 3 + r.randrange(200); hh = r.randrange(120, 190); ww = hh * 1.6
+            def tr(o, x0=x0, hh=hh, ww=ww):
+                x = x0 + o
+                for k in range(5): d.rectangle([x + k * ww / 12, h - hh + k * hh / 5, x + ww - k * ww / 12, h], fill=col)
+                d.rectangle([x + ww / 2 - 10, h - 40, x + ww / 2 + 10, h], fill=(*dk(col[:3], .3), 255))
+            W(tr)
+    elif kind == 'ruines_eau':
+        for i in range(8):
+            x0 = r.randrange(BW); hh = r.randrange(80, 200)
+            W(lambda o, x0=x0, hh=hh: (d.rectangle([x0 + o, h - hh, x0 + o + 26, h], fill=col), d.rectangle([x0 + o - 6, h - hh - 8, x0 + o + 32, h - hh], fill=col)))
+    elif kind == 'champis_geants':
+        for i in range(6):
+            x0 = r.randrange(BW); hh = r.randrange(120, 220); rr = r.randrange(40, 80)
+            def tr(o, x0=x0, hh=hh, rr=rr):
+                x = x0 + o; d.rectangle([x - 6, h - hh, x + 6, h], fill=col); d.ellipse([x - rr, h - hh - rr // 2, x + rr, h - hh + rr // 3], fill=col)
+                for k in range(4): d.ellipse([x - rr + k * rr // 2 + 6, h - hh - 6, x - rr + k * rr // 2 + 12, h - hh], fill=(*th['acc'], 200))
+            W(tr)
+    elif kind == 'engrenages':
+        for i in range(6):
+            cx0, cy, rr = r.randrange(BW), r.randrange(h), r.randrange(40, 90)
+            def tr(o, cx0=cx0, cy=cy, rr=rr):
+                cx = cx0 + o; d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=col)
+                for k in range(12):
+                    a = k * math.pi / 6; px_, py_ = cx + math.cos(a) * rr, cy + math.sin(a) * rr; d.rectangle([px_ - 8, py_ - 8, px_ + 8, py_ + 8], fill=col)
+                d.ellipse([cx - rr / 3, cy - rr / 3, cx + rr / 3, cy + rr / 3], fill=(0, 0, 0, 0))
+            W(tr)
+    elif kind == 'lave_lointaine':
+        g = Image.new('RGBA', im.size); ImageDraw.Draw(g).rectangle([0, h - 70, BW, h], fill=(255, 90, 20, 150))
+        im = g.filter(ImageFilter.GaussianBlur(25))
+    return im
+
+
+def couches(th):
+    L = [couche(th, k, c, i) for i, (k, c) in enumerate(th['couches'])]
+    while len(L) < 2: L.append(Image.new('RGBA', (BW, BH)))
+    return L
+
+
+def hexa(c): return '#%02x%02x%02x' % tuple(c)
+
+
+def config_js(th):
+    """Réglages d'ambiance lus par le jeu (ciel, astre, brume, particules)."""
+    P = {'plumes': ('plumes', (255, 255, 255)), 'lucioles': ('lucioles', (180, 255, 120)), 'cristaux': ('lucioles', th.get('acc', (220, 60, 110))),
+         'braises': ('braises', (255, 140, 50)), 'flocons': ('flocons', (240, 248, 255)), 'poussiere': ('plumes', (255, 220, 160)),
+         'bulles': ('bulles', (160, 230, 255)), 'spores': ('lucioles', th.get('acc', (120, 255, 230))), 'feux_follets': ('lucioles', (140, 255, 200))}[th['particules']]
+    cfg = {'ciel': [hexa(th['ciel'][0]), hexa(th['ciel'][1])], 'particules': P[0], 'pcoul': list(P[1]),
+           'astre': None, 'brume': list(th['brume']) if th.get('brume') else None, 'aurore': bool(th.get('aurore')),
+           'voile': list(th['voile']) if th.get('voile') else None, 'interieur': th['interieur'],
+           'lueur_danger': list(th['danger_c'][2]) if (th['danger'] == 'liquide' or th.get('danger_lueur')) else None,
+           'lueur_deco': list(th['lueur_deco']) if th.get('lueur_deco') else None}
+    if th.get('astre'):
+        x, y, r, c = th['astre']; cfg['astre'] = {'x': round(x / 1408, 2), 'y': y, 'r': r * 0.7, 'c': list(c)}
+    return cfg

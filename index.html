@@ -113,6 +113,8 @@ body.portrait .tb{width:calc(70px*var(--tbs));height:calc(70px*var(--tbs))}body.
 .card.lb .art{background:linear-gradient(180deg,#3a0c1f,#12050b)}.card.lb .art i{background:#24101a;border-color:#ff5a8c}
 .card.lb .art em{position:absolute;left:50%;bottom:16px;width:96px;height:96px;margin-left:-48px;background-repeat:no-repeat;image-rendering:pixelated;transform:scale(.8);transform-origin:bottom}
 .card .tx{padding:10px 12px 12px}
+.card.monde .art{background-size:cover;background-position:center bottom;image-rendering:pixelated}
+.card.monde .art i{display:none}
 .card b{display:block;font-size:15px}
 .card small{color:var(--mute);font-size:13px}
 .card[disabled]{opacity:.55;cursor:default}
@@ -143,15 +145,10 @@ body.portrait .tb{width:calc(70px*var(--tbs));height:calc(70px*var(--tbs))}body.
 <section class="scr hide" id="sSelect">
  <div class="pan">
   <h2>Sélection des niveaux</h2>
-  <p class="sub">Monde 1 · <span class="bank"><svg viewBox="0 0 12 16"><path d="M6 0 12 7 6 16 0 7Z" fill="#5fe3ff"/></svg><span class="bk">0</span> éclats en réserve</span></p>
-  <div class="lv">
-   <button class="card" id="lv1"><div class="art"><i></i></div><div class="tx"><b>1 · La Forêt d'Aetheria</b><small id="lv1i">Jamais terminé</small></div></button>
-   <button class="card l2" disabled><div class="art"><i></i></div><div class="tx"><b>2 · Les Racines d'Ambre</b><small>Bientôt</small></div></button>
-   <button class="card l3" disabled><div class="art"><i></i></div><div class="tx"><b>3 · Le Sanctuaire de l'Orage</b><small>Bientôt</small></div></button>
-   <button class="card lb" id="lvB"><div class="art"><i></i><em id="lvBimg"></em></div><div class="tx"><b>Boss · L'Antre du Geôlier</b><small id="lvBi">Termine le niveau 1 pour l'affronter</small></div></button>
-  </div>
+  <p class="sub">Aetheria · <span class="bank"><svg viewBox="0 0 12 16"><path d="M6 0 12 7 6 16 0 7Z" fill="#5fe3ff"/></svg><span class="bk">0</span> éclats en réserve</span></p>
+  <div class="lv" id="lvList"></div>
   <div class="row"><button class="b" id="goShop">Évolution de Kairo</button><button class="b gh" id="selBack">Retour</button></div>
-  <p class="note">Noms des niveaux 2 et 3 provisoires. En attendant, l'arène du boss s'ouvre après le niveau 1.</p>
+  <p class="note">Chaque niveau s'ouvre quand le précédent est terminé. Les boss des niveaux 3 à 11 arrivent bientôt.</p>
  </div>
 </section>
 
@@ -160,7 +157,7 @@ body.portrait .tb{width:calc(70px*var(--tbs));height:calc(70px*var(--tbs))}body.
   <h2>Évolution de Kairo</h2>
   <p class="sub">Dépense tes éclats d'Aether · <span class="bank"><svg viewBox="0 0 12 16"><path d="M6 0 12 7 6 16 0 7Z" fill="#5fe3ff"/></svg><span class="bk">0</span></span></p>
   <div id="ups"></div>
-  <div class="row"><button class="b" id="shopPlay">Jouer le niveau 1</button><button class="b gh" id="shopBack">Sélection des niveaux</button></div>
+  <div class="row"><button class="b" id="shopPlay">Continuer l'aventure</button><button class="b gh" id="shopBack">Sélection des niveaux</button></div>
  </div>
 </section>
 
@@ -190,7 +187,7 @@ body.portrait .tb{width:calc(70px*var(--tbs));height:calc(70px*var(--tbs))}body.
    <div class="st"><span id="cRl">Runes secrètes</span><b id="cR">0/2</b></div>
    <div class="st"><span>Ennemis vaincus</span><b id="cK">0</b></div>
   </div>
-  <div class="row"><button class="b hide" id="cBoss">Affronter le Geôlier</button><button class="b" id="cShop">Évolution de Kairo</button><button class="b gh" id="cAgain">Rejouer</button><button class="b gh" id="cMenu">Sélection des niveaux</button></div>
+  <div class="row"><button class="b hide" id="cBoss">Niveau suivant</button><button class="b" id="cShop">Évolution de Kairo</button><button class="b gh" id="cAgain">Rejouer</button><button class="b gh" id="cMenu">Sélection des niveaux</button></div>
  </div>
 </section>
 
@@ -206,8 +203,8 @@ body.portrait .tb{width:calc(70px*var(--tbs));height:calc(70px*var(--tbs))}body.
 </style>
 <section class="scr hide" id="sBoss">
  <div class="pan">
-  <div><p class="kick">NOUVEL ENNEMI</p><h2>Geôlier de Cristal</h2>
-  <ul><li>Il <b>charge</b> : saute par-dessus ou traverse-le au dash.</li><li>Il fait <b>jaillir des ronces</b> : le sol craque juste avant.</li><li>Quand il percute un mur, il est sonné et <b>montre son cœur</b> : frappe-le !</li></ul></div>
+  <div><p class="kick">NOUVEL ENNEMI</p><h2 id="bossNom">Geôlier de Cristal</h2>
+  <ul id="bossConseils"></ul></div>
   <div id="bossImg"></div>
   <div class="row"><button class="b" id="bossGo">Combattre !</button></div>
  </div>
@@ -255,6 +252,17 @@ body.portrait .tb{width:calc(70px*var(--tbs));height:calc(70px*var(--tbs))}body.
 <!-- Niveaux exportés depuis Tiled (format « JavaScript map files ») -->
 <script src="niveaux/niveau1.js"></script>
 <script src="niveaux/arene.js"></script>
+<script src="niveaux/niveau2.js"></script>
+<script src="niveaux/arene2.js"></script>
+<script src="niveaux/niveau3.js"></script>
+<script src="niveaux/niveau4.js"></script>
+<script src="niveaux/niveau5.js"></script>
+<script src="niveaux/niveau6.js"></script>
+<script src="niveaux/niveau7.js"></script>
+<script src="niveaux/niveau8.js"></script>
+<script src="niveaux/niveau9.js"></script>
+<script src="niveaux/niveau10.js"></script>
+<script src="niveaux/niveau11.js"></script>
 <!-- Code du jeu (l'ordre compte) -->
 <script src="src/reglages.js"></script>
 <script src="src/sauvegarde.js"></script>
@@ -266,10 +274,23 @@ body.portrait .tb{width:calc(70px*var(--tbs));height:calc(70px*var(--tbs))}body.
 <script src="src/art/kairo-sprites.js"></script>
 <script src="src/art/ennemis-decor-sprites.js"></script>
 <script src="src/art/boss-sprites.js"></script>
+<script src="src/art/mondes/iles.js"></script>
+<script src="src/art/mondes/marais.js"></script>
+<script src="src/art/mondes/mines.js"></script>
+<script src="src/art/mondes/temple.js"></script>
+<script src="src/art/mondes/lueurs.js"></script>
+<script src="src/art/mondes/cite.js"></script>
+<script src="src/art/mondes/givre.js"></script>
+<script src="src/art/mondes/necropole.js"></script>
+<script src="src/art/mondes/volcan.js"></script>
+<script src="src/art/mondes/horloge.js"></script>
 <script src="src/art/personnages.js"></script>
 <script src="src/interface.js"></script>
 <script src="src/scenes/SceneJeu.js"></script>
 <script src="src/scenes/boss.js"></script>
+<script src="src/scenes/boss-griffon.js"></script>
+<script src="src/scenes/ennemis.js"></script>
+<script src="src/scenes/mecaniques.js"></script>
 <script src="src/main.js"></script>
 </body>
 </html>

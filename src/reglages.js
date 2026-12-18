@@ -72,13 +72,45 @@ COA.AMELIORATIONS = [
   { id: 'jump', n: 'Triple saut',      d: "Un saut de plus en l'air",            max: 1, c: [60] }
 ];
 
-/* Liste des niveaux. Pour ajouter le niveau 2 : dessine-le dans Tiled,
-   exporte-le en « JavaScript map files » dans niveaux/, ajoute son <script>
-   dans index.html et une ligne ici. */
+/* Liste des niveaux, dans l'ordre du jeu.
+   - monde : décor (tuiles, fond, ennemis) ; « foret » = décor du niveau 1, les autres sont dans src/art/mondes/
+   - suite : le portail de fin mène directement à ce niveau (l'arène du boss)
+   - arene : salle de boss ; un niveau se débloque quand celui d'avant est terminé
+   Pour ajouter un niveau : sa carte dans niveaux/ (Tiled, export « JavaScript map files »),
+   son <script> dans index.html, et une ligne ici. */
 COA.NIVEAUX = [
-  { cle: 'niveau1', nom: "La Forêt d'Aetheria", suite: 'arene' },  // suite : le portail mène directement à ce niveau
-  { cle: 'arene', nom: "L'Antre du Geôlier" }   // arène du boss (provisoire : après le niveau 1)
+  { cle: 'niveau1', n: 1, nom: "La Forêt d'Aetheria", monde: 'foret', suite: 'arene' },
+  { cle: 'arene', nom: "L'Antre du Geôlier", monde: 'foret', arene: 'Le Geôlier de Cristal' },
+  { cle: 'niveau2', n: 2, nom: 'Les Îles Célestes', monde: 'iles', suite: 'arene2' },
+  { cle: 'arene2', nom: 'Le Nid du Griffon', monde: 'iles', arene: "Le Griffon d'Orage" },
+  { cle: 'niveau3', n: 3, nom: 'Le Marais des Brumes', monde: 'marais' },
+  { cle: 'niveau4', n: 4, nom: 'Les Mines de Cristal', monde: 'mines' },
+  { cle: 'niveau5', n: 5, nom: 'Le Temple des Sables', monde: 'temple' },
+  { cle: 'niveau6', n: 6, nom: 'Le Bois des Lueurs', monde: 'lueurs' },
+  { cle: 'niveau7', n: 7, nom: 'La Cité Engloutie', monde: 'cite' },
+  { cle: 'niveau8', n: 8, nom: 'Les Pics Gelés', monde: 'givre' },
+  { cle: 'niveau9', n: 9, nom: 'La Nécropole Hantée', monde: 'necropole' },
+  { cle: 'niveau10', n: 10, nom: 'Le Cœur du Volcan', monde: 'volcan' },
+  { cle: 'niveau11', n: 11, nom: "La Tour de l'Horloger", monde: 'horloge' }
 ];
+COA.infoNiveau = cle => COA.NIVEAUX.find(n => n.cle === cle) || COA.NIVEAUX[0];
+// Niveau suivant dans la liste (après une victoire)
+COA.niveauSuivant = cle => { const i = COA.NIVEAUX.findIndex(n => n.cle === cle); const n = COA.NIVEAUX[i + 1]; return n && window.TileMaps && TileMaps[n.cle] ? n : null; };
+
+/* Mécaniques des mondes (plates-formes qui bougent, courants d'air…) : logique dans src/scenes/mecaniques.js */
+COA.R.MECA = {
+  FRAGILE_AVANT: 0.5,     // s entre le contact et la chute d'une plate-forme fragile
+  FRAGILE_RETOUR: 3.0,    // s avant qu'elle réapparaisse
+  REBOND: 820,            // impulsion d'un champignon / ressort (le saut normal = 530)
+  COURANT: 3400,          // accélération d'un courant d'air (px/s², la gravité en chute = 2300)
+  COURANT_MAX: 330,       // vitesse max dans un courant
+  SABLE_VITESSE: 0.45,    // vitesse de course dans le sable mouvant (× normale)
+  SABLE_SAUT: 0.7,        // force du saut dans le sable mouvant
+  GLACE_ACCEL: 0.25,      // accélération / freinage sur la glace (× normal)
+  SPECTRE_PERIODE: 3.2,   // plates-formes spectrales : visibles / cachées en alternance (s)
+  GEYSER_PERIODE: 3.0, GEYSER_ACTIF: 1.1,
+  TOMBE_DELAI: 0.35, TOMBE_RETOUR: 4.0
+};
 
 /* Couleurs utilisées pour les halos lumineux */
 COA.C = {

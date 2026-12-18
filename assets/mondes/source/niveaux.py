@@ -40,10 +40,10 @@ class Gen:
     def plat(s, x, g, n=None, combat=True):
         c = s.c; n = n or s.r.randint(10, 15)
         c.sol(x, x + n - 1, g); c.eclats(x + 1, x + n - 2, g, pas=2)
-        if combat and n >= 9 and s.r.random() < 0.45 + s.d * 0.04:
+        if combat and n >= 9 and s.r.random() < 0.75 + s.d * 0.02:
             e = s.ennemi('marche')
             if e: c.au_sol(e, x + n // 2 + s.r.randint(-2, 2), g)
-            if s.d >= 5 and n >= 13 and s.r.random() < 0.4:
+            if s.d >= 3 and n >= 12 and s.r.random() < 0.35 + s.d * 0.03:
                 e2 = s.ennemi('marche')
                 if e2: c.au_sol(e2, x + n - 3, g)
         return x + n, g
@@ -261,6 +261,41 @@ class Gen:
         return x + n, g
 
 
+NON_ENNEMIS = {'eclat', 'checkpoint', 'panneau', 'rune', 'portail', 'plateforme', 'courant', 'sable', 'glace', 'geyser', 'tombe', 'grand_eclat', 'griffon'}
+
+
+def peupler(c, G, cfg):
+    """Complète la densité d'ennemis : un marcheur sur chaque bande de sol libre (>= 8 cases),
+    sans autre ennemi à moins de 14 cases ; un volant toutes les ~45 cases si aucun n'est proche."""
+    T = 32; d = cfg['d']
+    ens = [o for o in c.objs if o['type'] not in NON_ENNEMIS]
+    pos = [o['x'] / T for o in ens]
+    cps = [o['x'] / T for o in c.objs if o['type'] in ('checkpoint', 'portail', 'rune')]
+    def libre(x, r): return all(abs(p - x) > r for p in pos)
+    def surface(x):
+        for y in range(2, c.H):
+            if c.get(x, y) == 1 and c.get(x, y - 1) == 0 and c.get(x, y - 2) == 0 and c.get(x, y - 3) == 0: return y
+        return None
+    x = 14; ecart = max(9, 15 - d // 2)
+    while x < c.W - 12:
+        y = surface(x); n = 0
+        while y is not None and n < 30 and surface(x + n) == y: n += 1
+        if n >= 8:
+            mx = x + n // 2
+            if libre(mx, ecart) and all(abs(p - mx) > 4 for p in cps):
+                e = G.ennemi('marche') or G.ennemi('charge')
+                if e: c.au_sol(e, mx, y); pos.append(mx)
+            x += max(n, 4)
+        else: x += 1
+    vols = [p for o, p in zip(ens, pos) if o['type'] in (cfg['ennemis'].get('vol') or [])]
+    for x in range(30, c.W - 20, 45 - d):
+        if all(abs(v - x) > 20 for v in vols):
+            y = surface(x)
+            e = G.ennemi('vol')
+            if e and y is not None and y > 6:
+                c.obj(e, x * T + 16, (y - 4) * T); vols.append(x)
+
+
 def construire(cfg, dossier, verbose=True):
     W = cfg['W']; c = Carte(cfg['cle'], cfg['nom'], W, cfg.get('H', 22), cfg['monde'], cfg['graine'], flottant=cfg.get('flottant', False), interieur=cfg.get('interieur', False))
     G = Gen(c, cfg); r = c.r
@@ -296,6 +331,7 @@ def construire(cfg, dossier, verbose=True):
     c.au_sol('portail', W - 6, g)
     c.bloc(W - 2, W - 1, 0, g - 1)
     if c.interieur: c.plafond()
+    peupler(c, G, cfg)
     ok, info = valider.valider(c)
     if verbose: print(cfg['cle'], 'largeur', W, 'runes', c.nrune, 'objets', len(c.objs), '| atteignable :', ok, info)
     c.ecrire(dossier)

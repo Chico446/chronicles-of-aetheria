@@ -22,8 +22,42 @@ def ennemis(monde):
             'plume': (__import__('griffon').feuilles()[1], 16, {'vol': [0, 1, 2, 3]}, 8),
             'belier': (ligne([C.belier('marche', i) for i in range(4)] + [C.belier('prepare'), C.belier('charge')], 64), 64, {'marche': [0, 1, 2, 3], 'prepare': [4], 'charge': [5]}, 62),
         }
-    try:
-        mod = __import__('ennemis_' + monde)
-        return mod.ennemis()
-    except ImportError:
-        return {}
+    return bestiaire(monde)
+
+
+def _marche(f, n=4, t=48):
+    return [f(i) for i in range(n)]
+
+
+def bestiaire(monde):
+    import ennemis_bestiaire as B
+    def b(f, pied=45):    # blindé : marche + parade
+        return (ligne(_marche(f) + [f(0, True)], 48), 48, {'marche': [0, 1, 2, 3], 'parade': [4]}, pied)
+    def s_(f, pied=45):   # marcheur
+        return (ligne(_marche(f), 48), 48, {'marche': [0, 1, 2, 3]}, pied)
+    def h(f, pied=45):    # sauteur
+        return (ligne(_marche(f) + [f(0, True)], 48), 48, {'marche': [0, 1, 2, 3], 'saut': [4]}, pied)
+    def n(f, pied=45):    # se charge
+        return (ligne(_marche(f) + [f(0, True), f(2, True)], 48), 48, {'marche': [0, 1, 2, 3], 'charge': [4, 5]}, pied)
+    def w(f):             # volant
+        return (ligne(_marche(f), 48), 48, {'vol': [0, 1, 2, 3]}, 24)
+    def p(f):             # piqueur
+        return (ligne(_marche(f) + [f(0, True)], 48), 48, {'vol': [0, 1, 2, 3], 'pique': [4]}, 24)
+    def t(f, pied=45):    # tourelle
+        return (ligne([f('dort'), f('eveil'), f('tir')], 48), 48, {'dort': [0], 'eveil': [1], 'tir': [2]}, pied)
+    def g(f):             # chargeur 64
+        return (ligne(_marche(f) + [f(0, 'prepare'), f(0, 'charge')], 64), 64, {'marche': [0, 1, 2, 3], 'prepare': [4], 'charge': [5]}, 61)
+    def pr(f):
+        return (ligne(_marche(f), 16), 16, {'vol': [0, 1, 2, 3]}, 8)
+    L = {
+        'marais': {'crapaud': h(B.crapaud), 'libellule': w(B.libellule), 'tortue': b(B.tortue)},
+        'mines': {'gobelin_mineur': s_(B.gobelin_mineur), 'araignee': h(B.araignee), 'golem_cristal': g(B.golem_cristal)},
+        'temple': {'scarabee': b(B.scarabee), 'momie': s_(B.momie), 'serpent': t(B.serpent), 'dard': pr(B.dard)},
+        'lueurs': {'champi': h(B.champi), 'phalene': w(B.phalene), 'feu_spore': n(B.feu_spore)},
+        'cite': {'crabe': b(B.crabe), 'lanterne': p(B.lanterne), 'meduse': n(B.meduse)},
+        'givre': {'loup': g(B.loup), 'esprit_neige': w(B.esprit_neige), 'lutin': t(B.lutin), 'glacon': pr(B.glacon)},
+        'necropole': {'squelette': s_(B.squelette), 'fantome': w(B.fantome), 'chevalier': b(B.chevalier)},
+        'volcan': {'salamandre': s_(B.salamandre), 'braisillon': p(B.braisillon), 'diablotin': t(B.diablotin), 'golem_magma': g(B.golem_magma), 'boule_feu': pr(B.boule_feu)},
+        'horloge': {'automate': b(B.automate), 'rouage': w(B.rouage), 'coucou': p(B.coucou), 'canon': t(B.canon), 'boulet': pr(B.boulet)},
+    }
+    return L.get(monde, {})

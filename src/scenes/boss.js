@@ -51,6 +51,8 @@
   /* ---------- Début du combat : carte d'annonce (la 1re fois) ---------- */
   P.debutCombat = function () {
     const b = this.boss; b.stT = 1.0;
+    const info = COA.BOSS_INFO && COA.BOSS_INFO[b.kind], nb = document.querySelector('#bossbar b');
+    if (info && nb) nb.textContent = info.nom;
     this.cartesVues = this.cartesVues || {};
     if (this.cartesVues[b.kind]) return;
     this.cartesVues[b.kind] = true;

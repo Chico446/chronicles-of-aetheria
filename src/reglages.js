@@ -76,7 +76,7 @@ COA.AMELIORATIONS = [
    exporte-le en « JavaScript map files » dans niveaux/, ajoute son <script>
    dans index.html et une ligne ici. */
 COA.NIVEAUX = [
-  { cle: 'niveau1', nom: "La Forêt d'Aetheria" },
+  { cle: 'niveau1', nom: "La Forêt d'Aetheria", suite: 'arene' },  // suite : le portail mène directement à ce niveau
   { cle: 'arene', nom: "L'Antre du Geôlier" }   // arène du boss (provisoire : après le niveau 1)
 ];
 

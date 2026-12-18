@@ -423,6 +423,14 @@
       const PG = COA.PG, run = this.run;
       PG.bank += run.cr; PG.plays++; PG.best = PG.done ? Math.min(PG.best, run.time) : run.time; PG.done = true; COA.sauver();
       COA.SFX.clear(); this.burst(this.portail.x, this.portail.y - 34, 60, C.CW, 300);
+      // Niveau suivi d'une « suite » (réglée dans COA.NIVEAUX) : le portail y mène directement
+      const suite = (COA.NIVEAUX.find(n => n.cle === this.niv.cle) || {}).suite;
+      if (suite) {
+        const cam = this.cameras.main;
+        this.time.delayedCall(450, () => cam.fadeOut(450, 255, 255, 255));
+        this.time.delayedCall(950, () => { if (this.etat !== 'clear') return; this.startLevel(suite); cam.fadeIn(500, 255, 255, 255); });
+        return;
+      }
       this.time.delayedCall(700, () => { if (this.etat === 'clear') COA.ui.ecranVictoire(run, this.runes.filter(r => r.got).length, this.runes.length, this.niv.cle); });
     }
 

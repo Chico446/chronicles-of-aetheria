@@ -40,13 +40,15 @@
     // sous le pouce, puis on l'incline. Au-delà de la zone morte, Kairo avance.
     const $ = id => document.getElementById(id);
     const zone = $('joy'), base = $('joyBase'), knob = $('joyKnob');
-    const RAYON = 46, ZONE_MORTE = 0.28;
+    const ZONE_MORTE = 0.28;
+    const ech = () => (COA.boutons ? COA.boutons.joystick / 100 : 1), rayon = () => 46 * ech(); // suit le réglage « Taille joystick »
     let pid = null, cx = 0, cy = 0;
     function placer(x, y) { base.style.left = x + 'px'; base.style.top = y + 'px'; }
     function centreParDefaut() { const r = zone.getBoundingClientRect(); placer(r.width / 2, r.height / 2); }
     function bouger(e) {
       let dx = e.clientX - cx, dy = e.clientY - cy;
       const d = Math.hypot(dx, dy);
+      const RAYON = rayon();
       if (d > RAYON) { dx = dx / d * RAYON; dy = dy / d * RAYON; }
       knob.style.transform = `translate(${dx}px, ${dy}px)`;
       const ax = dx / RAYON;
@@ -62,7 +64,7 @@
       pid = e.pointerId; try { zone.setPointerCapture(pid); } catch (_) {}
       const r = zone.getBoundingClientRect();
       // le joystick reste entier dans la zone
-      const x = COA.clamp(e.clientX - r.left, 60, r.width - 60), y = COA.clamp(e.clientY - r.top, 60, r.height - 60);
+      const m = 60 * ech(), x = COA.clamp(e.clientX - r.left, m, Math.max(m, r.width - m)), y = COA.clamp(e.clientY - r.top, m, Math.max(m, r.height - m));
       placer(x, y); cx = r.left + x; cy = r.top + y; zone.classList.add('on'); bouger(e);
     });
     zone.addEventListener('pointermove', e => { if (e.pointerId === pid) bouger(e); });

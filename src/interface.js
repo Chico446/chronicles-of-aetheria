@@ -5,7 +5,7 @@
    ===================================================================== */
 (function () {
   const $ = id => document.getElementById(id);
-  const SCR = ['sTitle', 'sSelect', 'sShop', 'sPause', 'sDead', 'sClear', 'sHelp', 'sBoss'];
+  const SCR = ['sTitle', 'sSelect', 'sShop', 'sPause', 'sDead', 'sClear', 'sHelp', 'sBoss', 'sBoutons'];
   const HEART = '<svg viewBox="0 0 20 18"><path d="M10 17 2 9a4.6 4.6 0 0 1 8-6 4.6 4.6 0 0 1 8 6z" fill="FILL" stroke="#ff8aa0" stroke-width="1.2"/></svg>';
   let lastSec = -1, toastT = null;
   const jeu = () => COA.jeu;
@@ -15,7 +15,9 @@
       SCR.forEach(s => $(s).classList.toggle('hide', s !== id));
       const playing = !id;
       $('hud').classList.toggle('hide', !(playing || id === 'sPause'));
-      $('pad').classList.toggle('hide', !playing);
+      $('pad').classList.toggle('hide', !playing && id !== 'sBoutons');
+      document.body.classList.toggle('apercu', id === 'sBoutons');
+      if (playing || id === 'sBoutons') requestAnimationFrame(() => dispatchEvent(new Event('resize'))); // recentre le joystick une fois visible
       $('bossbar').classList.toggle('hide', !(jeu() && jeu().boss && (playing || id === 'sPause')));
       if (id) { ui.rafraichir(); const b = $(id).querySelector('.b'); if (b && !COA.isTouch) setTimeout(() => b.focus(), 30); }
     },
@@ -30,8 +32,18 @@
       $('hc').textContent = j.run.cr;
       $('hr').textContent = j.runes.filter(r => r.got).length + '/' + j.runes.length;
     },
+    // Jauge d'énergie : une case par charge, remplie selon la recharge
+    majEnergie() {
+      const j = jeu(); if (!j || !j.pl) return;
+      const n = COA.R.ENERGIE_MAX, el = $('energie');
+      if (el.children.length !== n) el.innerHTML = '<i><b></b></i>'.repeat(n);
+      const en = j.pl.en, cles = Math.round(en * 50);
+      if (cles === ui._enCle) return; ui._enCle = cles;
+      [...el.children].forEach((c, i) => { const f = COA.clamp(en - i, 0, 1); c.firstChild.style.width = (f * 100) + '%'; c.classList.toggle('plein', f >= 1); });
+    },
+    energieVide() { const el = $('energie'); el.classList.remove('vide'); void el.offsetWidth; el.classList.add('vide'); },
     majChrono() { const j = jeu(), s = Math.floor(j.run.time); if (s !== lastSec) { lastSec = s; $('ht').textContent = COA.fmt(j.run.time); } },
-    debutNiveau() { lastSec = -1; ui.show(null); ui.majHUD(); },
+    debutNiveau() { lastSec = -1; ui._enCle = -1; ui.show(null); ui.majHUD(); ui.majEnergie(); },
     ecranVictoire(run, runesNiveau, runesTotal, cle) {
       const boss = cle === 'arene';
       $('cT').textContent = COA.fmt(run.time); $('cC').textContent = '+' + run.cr; $('cK').textContent = run.kills;
@@ -50,8 +62,8 @@
     majBarreBoss(b) { if (b) $('bossfill').style.width = (100 * b.pv / b.max) + '%'; },
     keysHTML() {
       return COA.isTouch ?
-        '<span><kbd>Joystick</kbd></span><span>Se déplacer : pose le pouce à gauche de l\'écran et incline-le</span><span><kbd>SAUT</kbd></span><span>Sauter · 2e appui en l\'air : double saut · maintenir : saut plus haut</span><span><kbd>ÉPÉE</kbd></span><span>Attaquer · 3 appuis rapides : combo électrique</span><span><kbd>DASH</kbd></span><span>Ruée électrique, invulnérable pendant le dash</span><span><kbd>II</kbd></span><span>Pause</span>' :
-        '<span><kbd>← →</kbd> <kbd>Q D</kbd></span><span>Se déplacer</span><span><kbd>Espace</kbd> <kbd>Z</kbd> <kbd>↑</kbd></span><span>Sauter · 2e appui en l\'air : double saut · maintenir : saut plus haut</span><span><kbd>X</kbd> <kbd>J</kbd></span><span>Attaquer · 3 appuis rapides : combo électrique</span><span><kbd>C</kbd> <kbd>K</kbd> <kbd>Maj</kbd></span><span>Dash, invulnérable pendant le dash</span><span><kbd>Échap</kbd> <kbd>P</kbd></span><span>Pause</span>';
+        '<span><kbd>Joystick</kbd></span><span>Se déplacer : pose le pouce à gauche de l\'écran et incline-le</span><span><kbd>SAUT</kbd></span><span>Sauter · 2e appui en l\'air : double saut · maintenir : saut plus haut</span><span><kbd>ÉPÉE</kbd></span><span>Attaquer · 3 appuis rapides : combo électrique</span><span><kbd>DASH</kbd></span><span>Ruée électrique, invulnérable · coûte 1 charge d\'énergie (jauge bleue, 1 charge revient par seconde)</span><span><kbd>II</kbd></span><span>Pause</span>' :
+        '<span><kbd>← →</kbd> <kbd>Q D</kbd></span><span>Se déplacer</span><span><kbd>Espace</kbd> <kbd>Z</kbd> <kbd>↑</kbd></span><span>Sauter · 2e appui en l\'air : double saut · maintenir : saut plus haut</span><span><kbd>X</kbd> <kbd>J</kbd></span><span>Attaquer · 3 appuis rapides : combo électrique</span><span><kbd>C</kbd> <kbd>K</kbd> <kbd>Maj</kbd></span><span>Dash, invulnérable · coûte 1 charge d\'énergie (jauge bleue, 1 charge revient par seconde)</span><span><kbd>Échap</kbd> <kbd>P</kbd></span><span>Pause</span>';
     },
     rafraichir() {
       const PG = COA.PG;
@@ -99,6 +111,21 @@
     on('cAgain', () => jeu().startLevel());
     on('cMenu', versMenu('select', 'sSelect'));
     on('bPause', () => jeu().pause());
+    // Écran « Boutons tactiles » (depuis Pause ou Commandes)
+    let retourBoutons = 'sPause';
+    const majCurseurs = () => document.querySelectorAll('#regBtn input').forEach(i => {
+      i.value = COA.boutons[i.dataset.k]; i.nextElementSibling.textContent = i.value + i.nextElementSibling.dataset.u;
+    });
+    const ouvrirBoutons = depuis => () => { retourBoutons = depuis; majCurseurs(); ui.show('sBoutons'); };
+    on('pBtn', ouvrirBoutons('sPause'));
+    on('hBtn', ouvrirBoutons('sHelp'));
+    $('regBtn').addEventListener('input', e => {
+      const i = e.target; if (!i.dataset.k) return;
+      COA.boutons[i.dataset.k] = +i.value; i.nextElementSibling.textContent = i.value + i.nextElementSibling.dataset.u;
+      COA.appliquerBoutons(); dispatchEvent(new Event('resize'));
+    });
+    on('btnDefaut', () => { COA.boutons = Object.assign({}, COA.BOUTONS_DEFAUT); COA.appliquerBoutons(); majCurseurs(); dispatchEvent(new Event('resize')); });
+    on('btnOk', () => { COA.sauver(); ui.show(retourBoutons); });
     $('ups').addEventListener('click', e => {
       const b = e.target.closest('button[data-u]'); if (!b || b.disabled) return;
       const u = COA.AMELIORATIONS.find(x => x.id === b.dataset.u), lv = COA.PG.upg[u.id];

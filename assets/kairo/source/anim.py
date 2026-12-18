@@ -1,13 +1,13 @@
 """Kairo - images d'animation 48x48 pour le jeu (sans effets : le jeu dessine l'arc du coup et l'aura)."""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kairo import Spr, HEAD, tail, sash_tails, sword, scabbard, torso, sash, arm, leg
+from kairo import Spr, HEAD, HEAD_TOUCHE, tail, sash_tails, sword, scabbard, torso, sash, arm, leg
 from PIL import Image
 
 
 def kairo(u=(0, 0), lean=0, legB=((21, 33), (20, 38), (20, 46)), legF=((27, 33), (28, 38), (28, 46)),
           armB=((16, 19), (15, 24), (15, 29)), armF=((31, 19), (33, 24), (31, 28)),
-          tailv=(-4, 3), sashv=((11, 38), (13, 40)), sheath=True, blade=None, armF_front=True):
+          tailv=(-4, 3), sashv=((11, 38), (13, 40)), sheath=True, blade=None, armF_front=True, head=None):
     """Kairo regard à droite. u = décalage du haut du corps. Coordonnées des membres absolues
     (épaules décalées automatiquement de u)."""
     s = Spr(); ux, uy = u; cx = 24 + ux
@@ -32,7 +32,7 @@ def kairo(u=(0, 0), lean=0, legB=((21, 33), (20, 38), (20, 46)), legF=((27, 33),
     arm(s, *sh(fs), *fe, *fh)
     if blade and armF_front:
         sword(s, *blade)
-    s.stamp(HEAD, 16 + ux + lean // 2, 5 + uy)
+    s.stamp(head or HEAD, 16 + ux + lean // 2, 5 + uy)
     s.outline()
     return s.image()
 
@@ -74,11 +74,16 @@ def frames():
     # 11 dash
     F.append(kairo(u=(2, 2), lean=2, legB=((21, 35), (16, 39), (11, 42)), legF=((27, 35), (31, 39), (33, 45)),
                    armB=((18, 22), (14, 25), (10, 26)), armF=((33, 22), (30, 27), (26, 29)), tailv=(-8, 0), sashv=((3, 33), (5, 36))))
+    # 12 touché : projeté en arrière, buste rejeté, yeux plissés, bras écartés
+    F.append(kairo(u=(-3, 1), lean=-2, head=HEAD_TOUCHE,
+                   legB=((19, 34), (16, 39), (14, 45)), legF=((25, 34), (29, 37), (31, 42)),
+                   armB=((13, 20), (9, 17), (6, 13)), armF=((28, 20), (32, 16), (35, 12)),
+                   tailv=(4, -3), sashv=((26, 35), (29, 33))))
     return F
 
 
 NOMS = ['repos 1', 'repos 2', 'course 1', 'course 2', 'course 3', 'course 4', 'saut', 'chute',
-        'attaque 1', 'attaque 2', 'attaque 3', 'dash']
+        'attaque 1', 'attaque 2', 'attaque 3', 'dash', 'touché']
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else 'out'

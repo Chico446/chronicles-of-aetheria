@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Chronicles of Aetheria — version Phaser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#040c12;--ink:#e6f6ff;--mute:#8fb3c4;--acc:#4fd1ff;--gold:#ffd36e;--panel:rgba(6,20,30,.9);--line:rgba(79,209,255,.4)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 'Exo 2',system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 20%,#0b2733 0%,#040c12 70%)}
+#stage{position:relative;overflow:hidden;background:#04101a;box-shadow:0 0 0 1px rgba(79,209,255,.18),0 20px 60px rgba(0,0,0,.6)}
+#stage canvas{display:block;width:100%!important;height:100%!important;margin:0!important}
+body.portrait #app{justify-content:flex-start;padding-top:env(safe-area-inset-top)}
+#hud{position:absolute;inset:0 0 auto 0;display:flex;align-items:center;gap:8px;padding:8px 10px;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));pointer-events:none;font-weight:700;font-size:14px}
+#hearts{display:flex;gap:3px}
+#hearts svg{width:18px;height:18px}
+.pill{display:flex;align-items:center;gap:5px;background:rgba(4,16,24,.62);border:1px solid rgba(79,209,255,.25);border-radius:20px;padding:2px 10px 2px 7px;line-height:1.4}
+.pill svg{width:13px;height:13px}
+#ht{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mute)}
+#bPause{pointer-events:auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(4,16,24,.7);display:grid;place-items:center;padding:0}
+#bPause svg{width:14px;height:14px}
+#toast{position:absolute;left:50%;top:52px;transform:translate(-50%,-8px);opacity:0;transition:opacity .25s,transform .25s;background:rgba(4,16,24,.88);border:1px solid var(--line);border-radius:10px;padding:6px 14px;font-weight:600;font-size:14px;white-space:nowrap;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.gold{border-color:rgba(255,211,110,.6);color:var(--gold)}
+</style>
+<div id="app">
+ <div id="stage">
+  <div id="hud" class="hide">
+   <div id="hearts"></div>
+   <div class="pill"><svg viewBox="0 0 12 16"><path d="M6 0 12 7 6 16 0 7Z" fill="#5fe3ff"/><path d="M6 0 9 7 6 16Z" fill="#c9f6ff"/></svg><span id="hc">0</span></div>
+   <div class="pill"><svg viewBox="0 0 16 16"><path d="M8 0 15 4V12L8 16 1 12V4Z" fill="#ffd36e"/><path d="M8 4V12M5 6 11 10" stroke="#3a2a07" stroke-width="1.6"/></svg><span id="hr">0/2</span></div>
+   <span id="ht">0:00</span>
+   <button id="bPause" aria-label="Pause"><svg viewBox="0 0 12 12"><rect x="2" y="1" width="3" height="10" fill="#e6f6ff"/><rect x="7" y="1" width="3" height="10" fill="#e6f6ff"/></svg></button>
+  </div>
+  <div id="toast"></div>
+ </div>
+
+<style>
+#pad{display:none}
+body.touch #pad{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+body.touch:not(.portrait) #pad{position:fixed;left:0;right:0;bottom:0;pointer-events:none;padding:0 max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));opacity:.82}
+body.portrait #pad{flex:1;width:100%;align-items:center;padding:12px max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(#06141d,#030a0f)}
+#pad>*{pointer-events:auto}
+#dpad{display:flex;width:156px;height:78px;border-radius:40px;background:rgba(8,28,40,.7);border:1px solid var(--line);touch-action:none}
+#dpad span{flex:1;display:grid;place-items:center}
+#dpad span.on{background:rgba(79,209,255,.22)}
+#dpad span:first-child{border-radius:40px 0 0 40px}#dpad span:last-child{border-radius:0 40px 40px 0}
+#dpad svg{width:22px;height:22px}
+#btns{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:10px;align-items:end}
+.tb{width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:rgba(8,28,40,.75);display:grid;place-items:center;font-weight:700;font-size:11px;letter-spacing:.02em;touch-action:none;padding:0}
+.tb svg{width:24px;height:24px;display:block;margin:0 auto 1px}
+.tb.on{background:rgba(79,209,255,.35);border-color:var(--acc)}
+#bJ{width:76px;height:76px;grid-row:1/3;grid-column:2;background:rgba(20,70,100,.8)}
+body.portrait #dpad{width:170px;height:84px}
+body.portrait .tb{width:70px;height:70px}body.portrait #bJ{width:84px;height:84px}
+</style>
+ <div id="pad" class="hide">
+  <div id="dpad" aria-label="Déplacement"><span data-d="-1"><svg viewBox="0 0 20 20"><path d="M14 3 5 10 14 17Z" fill="#e6f6ff"/></svg></span><span data-d="1"><svg viewBox="0 0 20 20"><path d="M6 3 15 10 6 17Z" fill="#e6f6ff"/></svg></span></div>
+  <div id="btns">
+   <button class="tb" id="bD" aria-label="Dash"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-2 8 10-13h-6z" fill="#4fd1ff"/></svg>DASH</button>
+   <button class="tb" id="bA" aria-label="Épée"><svg viewBox="0 0 24 24"><path d="M19 2 9 12l3 3L22 5V2zM8 13l-3 3-2-1-1 1 3 3-1 1 1 1 1-1 3 3 1-1-1-2 3-3z" fill="#e6f6ff"/></svg>ÉPÉE</button>
+   <button class="tb" id="bJ" aria-label="Saut"><svg viewBox="0 0 24 24"><path d="M12 3 4 13h5v8h6v-8h5z" fill="#e6f6ff"/></svg>SAUT</button>
+  </div>
+ </div>
+</div>
+
+<style>
+.scr{position:fixed;inset:0;display:grid;place-items:center;padding:16px;padding-top:max(16px,env(safe-area-inset-top));background:rgba(2,8,12,.45);z-index:5;overflow:auto}
+.pan{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 22px 20px;box-shadow:0 18px 50px rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pan h1,.pan h2{font-family:Cinzel,Georgia,serif;font-weight:800;line-height:1.05;margin:0 0 6px;color:#eaf8ff;text-shadow:0 0 18px rgba(79,209,255,.45)}
+.pan h1{font-size:clamp(30px,6vw,46px)}
+.pan h2{font-size:clamp(24px,4.4vw,32px)}
+.sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.b{border:0;border-radius:10px;padding:11px 18px;min-height:44px;background:var(--acc);color:#03131c;font-weight:700;font-size:16px}
+.b.gh{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.b:disabled{opacity:.4;cursor:default}
+.note{font-size:13px;color:var(--mute);margin:14px 0 0}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.lv{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#071722;text-align:left;padding:0;display:flex;flex-direction:column}
+.card .art{height:78px;background:linear-gradient(180deg,#0b2a35,#07161f);position:relative}
+.card .art i{position:absolute;inset:auto 0 0 0;height:26px;background:#14301f;border-top:3px solid #3d8a4b}
+.card.l2 .art{background:linear-gradient(180deg,#2a1a0b,#120b06)}.card.l2 .art i{background:#2a1c10;border-color:#d08a2c}
+.card.l3 .art{background:linear-gradient(180deg,#141635,#070818)}.card.l3 .art i{background:#151a33;border-color:#7b8cff}
+.card .tx{padding:10px 12px 12px}
+.card b{display:block;font-size:15px}
+.card small{color:var(--mute);font-size:13px}
+.card[disabled]{opacity:.55;cursor:default}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 4px}
+@media(max-width:460px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.st{background:#071722;border:1px solid rgba(79,209,255,.2);border-radius:10px;padding:8px 10px}
+.st span{display:block;font-size:12px;color:var(--mute)}
+.st b{font-size:22px;font-variant-numeric:tabular-nums}
+.bank{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#bdf3ff}
+.bank svg{width:12px;height:16px}
+.up{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid rgba(79,209,255,.15)}
+.up b{font-size:16px}.up small{color:var(--mute);font-size:13px;display:block}
+.pips{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}.pips i{width:8px;height:8px;border-radius:2px;background:#163242;display:block}.pips i.on{background:var(--acc)}
+.keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:14px;margin:8px 0 0}
+.keys kbd{font:600 13px 'Exo 2',sans-serif;background:#0b2230;border:1px solid var(--line);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.gold{color:var(--gold)}
+</style>
+<section class="scr" id="sTitle">
+ <div class="pan">
+  <h1>Chronicles of Aetheria</h1>
+  <p class="sub">Version de test · Monde 1 · Niveau 1 : la Forêt d'Aetheria</p>
+  <p style="margin:0">Kairo s'éveille dans une forêt où l'orage dort sous les racines. Traverse-la, récolte les éclats d'Aether et deviens plus fort à chaque partie.</p>
+  <div class="row"><button class="b" id="goSelect">Jouer</button><button class="b gh" id="goHelp">Commandes</button></div>
+  <p class="note">Version Phaser 4 · visuels provisoires dessinés par code, en attendant les sprites PNG.</p>
+ </div>
+</section>
+
+<section class="scr hide" id="sSelect">
+ <div class="pan">
+  <h2>Sélection des niveaux</h2>
+  <p class="sub">Monde 1 · <span class="bank"><svg viewBox="0 0 12 16"><path d="M6 0 12 7 6 16 0 7Z" fill="#5fe3ff"/></svg><span class="bk">0</span> éclats en réserve</span></p>
+  <div class="lv">
+   <button class="card" id="lv1"><div class="art"><i></i></div><div class="tx"><b>1 · La Forêt d'Aetheria</b><small id="lv1i">Jamais terminé</small></div></button>
+   <button class="card l2" disabled><div class="art"><i></i></div><div class="tx"><b>2 · Les Racines d'Ambre</b><small>Bientôt</small></div></button>
+   <button class="card l3" disabled><div class="art"><i></i></div><div class="tx"><b>3 · Le Sanctuaire de l'Orage</b><small>Boss · bientôt</small></div></button>
+  </div>
+  <div class="row"><button class="b" id="goShop">Évolution de Kairo</button><button class="b gh" id="selBack">Retour</button></div>
+  <p class="note">Noms des niveaux 2 et 3 provisoires.</p>
+ </div>
+</section>
+
+<section class="scr hide" id="sShop">
+ <div class="pan">
+  <h2>Évolution de Kairo</h2>
+  <p class="sub">Dépense tes éclats d'Aether · <span class="bank"><svg viewBox="0 0 12 16"><path d="M6 0 12 7 6 16 0 7Z" fill="#5fe3ff"/></svg><span class="bk">0</span></span></p>
+  <div id="ups"></div>
+  <div class="row"><button class="b" id="shopPlay">Jouer le niveau 1</button><button class="b gh" id="shopBack">Sélection des niveaux</button></div>
+ </div>
+</section>
+
+<section class="scr hide" id="sPause">
+ <div class="pan">
+  <h2>Pause</h2>
+  <div class="row"><button class="b" id="pRes">Reprendre</button><button class="b gh" id="pRestart">Recommencer le niveau</button><button class="b gh" id="pMenu">Sélection des niveaux</button><button class="b gh" id="pMute">Son : activé</button></div>
+  <div class="keys" id="keys2"></div>
+ </div>
+</section>
+
+<section class="scr hide" id="sDead">
+ <div class="pan">
+  <h2>Kairo est à terre</h2>
+  <p class="sub">Les éclats ramassés depuis le début du niveau sont conservés.</p>
+  <div class="row"><button class="b" id="dRetry">Reprendre au point de sauvegarde</button><button class="b gh" id="dMenu">Sélection des niveaux</button></div>
+ </div>
+</section>
+
+<section class="scr hide" id="sClear">
+ <div class="pan">
+  <h2>Niveau terminé</h2>
+  <p class="sub" id="clrSub">La Forêt d'Aetheria est traversée.</p>
+  <div class="stats">
+   <div class="st"><span>Temps</span><b id="cT">0:00</b></div>
+   <div class="st"><span>Éclats</span><b id="cC">0</b></div>
+   <div class="st"><span>Runes secrètes</span><b id="cR">0/2</b></div>
+   <div class="st"><span>Ennemis vaincus</span><b id="cK">0</b></div>
+  </div>
+  <div class="row"><button class="b" id="cShop">Évolution de Kairo</button><button class="b gh" id="cAgain">Rejouer</button><button class="b gh" id="cMenu">Sélection des niveaux</button></div>
+ </div>
+</section>
+
+<section class="scr hide" id="sHelp">
+ <div class="pan">
+  <h2>Commandes</h2>
+  <div class="keys" id="keys1"></div>
+  <div class="row"><button class="b" id="helpBack">Retour</button></div>
+ </div>
+</section>
+
+
+<!-- Moteur Phaser 4.3.0 (copie locale : le jeu marche même hors connexion) -->
+<script src="lib/phaser.min.js"></script>
+<!-- Niveaux exportés depuis Tiled (format « JavaScript map files ») -->
+<script src="niveaux/niveau1.js"></script>
+<!-- Code du jeu (l'ordre compte) -->
+<script src="src/reglages.js"></script>
+<script src="src/sauvegarde.js"></script>
+<script src="src/sons.js"></script>
+<script src="src/controles.js"></script>
+<script src="src/niveau.js"></script>
+<script src="src/art/pinceau.js"></script>
+<script src="src/art/decor.js"></script>
+<script src="src/art/personnages.js"></script>
+<script src="src/interface.js"></script>
+<script src="src/scenes/SceneJeu.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

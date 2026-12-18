@@ -85,6 +85,7 @@
   function imageKairo(k, tm) {
     const S = COA.KAIRO_SPRITES;
     if (k.dashT) return S.dash;
+    if (k.toucheT > 0 && S.touche !== undefined) return S.touche;
     if (k.atkT > 0) { const pr = 1 - k.atkT / k.atkDur; return S.attaque[pr < 0.18 ? 0 : pr < 0.6 ? 1 : 2]; }
     if (!k.onGround) return k.vy < 0 ? S.saut : S.chute;
     if (Math.abs(k.vx) > 20) return S.course[Math.floor(k.runT * 13 / (Math.PI / 2)) % 4];
@@ -99,7 +100,7 @@
       om.forEach((o, i) => { const g = k.ghosts[i]; o.setVisible(!!g); if (g) o.setPosition(g.x, g.y).setFlipX(g.face < 0).setAlpha(g.a * 0.5); });
     } else for (const g of k.ghosts) corps(p, tm, g.x, g.y, g.face, null, true, g.a * 0.55);
     if (k.dead) { if (sp) sp.setVisible(false); return; }
-    const blink = k.inv > 0 && !k.dashT && ((tm * 18 | 0) % 2);
+    const blink = k.inv > 0 && !k.dashT && !k.toucheT && ((tm * 18 | 0) % 2);
     H.ajoute(cx, fy - 17, 36 + Math.sin(tm * 5) * 4, C.CY, 0.2 + (k.dashT ? 0.3 : 0) + (k.atkT > 0 ? 0.1 : 0), D.KAIRO_HALO);
     const al = blink ? 0.35 : 1;
     // écharpe
@@ -114,6 +115,11 @@
     if (sp) {
       sp.setVisible(true).setPosition(Math.round(cx), Math.round(fy)).setFrame(imageKairo(k, tm))
         .setFlipX(k.face < 0).setAlpha(al).setScale(1 / Math.sqrt(k.sq), k.sq);
+      // flash blanc au moment du coup, puis teinte rouge qui s'efface pendant l'image « touché »
+      if (k.flashT > 0) sp.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+      else if (k.toucheT > 0) { const r = k.toucheT / COA.R.TOUCHE_DUREE, gb = Math.round(255 - 110 * r); sp.setTint((255 << 16) | (gb << 8) | gb).setTintMode(Phaser.TintModes.MULTIPLY); }
+      else sp.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
+      if (k.toucheT > 0) H.ajoute(cx, fy - 18, 30, [255, 80, 110], 0.35 * k.toucheT / COA.R.TOUCHE_DUREE, D.KAIRO_HALO_AVANT);
       H.ajoute(cx + k.face * 1, fy - 33, 6, C.CW, 0.35, D.KAIRO_HALO_AVANT);
     } else {
       corps(p, tm, cx, fy, k.face, k, false, al);

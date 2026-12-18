@@ -32,8 +32,13 @@ COA.R = {
   // --- Kairo : dash ---
   DASH_VITESSE: 560,
   DASH_DUREE: 0.17,
-  DASH_RECHARGE: 0.55,
-  DASH_RECHARGE_AMELIOREE: 0.28,
+  DASH_ENTRE_DEUX: 0.12,  // délai minimal entre deux dashs (s)
+
+  // --- Kairo : énergie (jauge du HUD, consommée par le dash) ---
+  ENERGIE_MAX: 3,          // nombre de charges
+  ENERGIE_DASH: 1,         // charges consommées par un dash
+  ENERGIE_RECHARGE: 1.0,   // secondes pour regagner 1 charge
+  ENERGIE_RECHARGE_AMELIOREE: 0.5, // avec « Pas de l'éclair »
 
   // --- Kairo : épée ---
   COUP_DUREE: 0.22,
@@ -42,7 +47,9 @@ COA.R = {
 
   // --- Vie ---
   VIE_DE_BASE: 3,
-  INVULNERABLE_APRES_COUP: 1.1
+  INVULNERABLE_APRES_COUP: 1.1,
+  TOUCHE_DUREE: 0.35,      // durée de l'image « touché » de Kairo (s), puis il clignote
+  TOUCHE_FLASH: 0.09       // flash blanc au moment du coup (s)
 };
 
 /* Boss final : le Geôlier de Cristal (logique dans src/scenes/boss.js) */
@@ -61,7 +68,7 @@ COA.R.BOSS = {
 COA.AMELIORATIONS = [
   { id: 'hp',   n: "Cœur d'orage",     d: '+1 point de vie',                     max: 2, c: [25, 45] },
   { id: 'dmg',  n: 'Lame foudroyante', d: '+1 dégât à chaque coup',              max: 1, c: [40] },
-  { id: 'dash', n: "Pas de l'éclair",  d: 'Le dash se recharge 2× plus vite',    max: 1, c: [30] },
+  { id: 'dash', n: "Pas de l'éclair",  d: "L'énergie se recharge 2× plus vite",  max: 1, c: [30] },
   { id: 'jump', n: 'Triple saut',      d: "Un saut de plus en l'air",            max: 1, c: [60] }
 ];
 

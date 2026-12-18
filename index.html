@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#040c12;--ink:#e6f6ff;--mute:#8fb3c4;--acc:#4fd1ff;--gold:#ffd36e;--panel:rgba(6,20,30,.9);--line:rgba(79,209,255,.4)}
+:root{--tbs:1;--tbg:10px;--joys:1;--tbm:18px;--tbo:.82;color-scheme:dark;--bg:#040c12;--ink:#e6f6ff;--mute:#8fb3c4;--acc:#4fd1ff;--gold:#ffd36e;--panel:rgba(6,20,30,.9);--line:rgba(79,209,255,.4)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 'Exo 2',system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -26,6 +26,12 @@ body.portrait #app{justify-content:flex-start;padding-top:env(safe-area-inset-to
 #hud{position:absolute;inset:0 0 auto 0;display:flex;align-items:center;gap:8px;padding:8px 10px;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));pointer-events:none;font-weight:700;font-size:14px}
 #hearts{display:flex;gap:3px}
 #hearts svg{width:18px;height:18px}
+#energie{display:flex;gap:3px;padding:3px;border-radius:7px;background:rgba(4,16,24,.62);border:1px solid rgba(79,209,255,.25)}
+#energie i{position:relative;width:18px;height:9px;border-radius:3px;background:rgba(10,40,60,.9);overflow:hidden}
+#energie b{position:absolute;inset:0 auto 0 0;width:100%;background:rgba(79,209,255,.45)}
+#energie i.plein b{background:linear-gradient(#bff2ff,#4fd1ff);box-shadow:0 0 6px #4fd1ff}
+#energie.vide{animation:vide .35s}
+@keyframes vide{0%,100%{transform:none;border-color:rgba(79,209,255,.25)}25%{transform:translateX(-3px);border-color:#ff5d7a}75%{transform:translateX(3px);border-color:#ff5d7a}}
 .pill{display:flex;align-items:center;gap:5px;background:rgba(4,16,24,.62);border:1px solid rgba(79,209,255,.25);border-radius:20px;padding:2px 10px 2px 7px;line-height:1.4}
 .pill svg{width:13px;height:13px}
 #ht{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mute)}
@@ -44,6 +50,7 @@ body.portrait #app{justify-content:flex-start;padding-top:env(safe-area-inset-to
  <div id="stage">
   <div id="hud" class="hide">
    <div id="hearts"></div>
+   <div id="energie" aria-label="Énergie"></div>
    <div class="pill"><svg viewBox="0 0 12 16"><path d="M6 0 12 7 6 16 0 7Z" fill="#5fe3ff"/><path d="M6 0 9 7 6 16Z" fill="#c9f6ff"/></svg><span id="hc">0</span></div>
    <div class="pill"><svg viewBox="0 0 16 16"><path d="M8 0 15 4V12L8 16 1 12V4Z" fill="#ffd36e"/><path d="M8 4V12M5 6 11 10" stroke="#3a2a07" stroke-width="1.6"/></svg><span id="hr">0/2</span></div>
    <span id="ht">0:00</span>
@@ -55,22 +62,24 @@ body.portrait #app{justify-content:flex-start;padding-top:env(safe-area-inset-to
 
 <style>
 #pad{display:none}
-body.touch #pad{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
-body.touch:not(.portrait) #pad{position:fixed;left:0;right:0;bottom:0;pointer-events:none;padding:0 max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));opacity:.82}
-body.portrait #pad{flex:1;width:100%;align-items:center;padding:12px max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(#06141d,#030a0f)}
+body.touch #pad,body.apercu #pad{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+body.touch:not(.portrait) #pad,body.apercu:not(.portrait) #pad{position:fixed;left:0;right:0;bottom:0;pointer-events:none;padding:0 max(var(--tbm),env(safe-area-inset-right)) max(var(--tbm),env(safe-area-inset-bottom)) max(var(--tbm),env(safe-area-inset-left));opacity:var(--tbo)}
+body.portrait #pad{flex:1;width:100%;align-items:center;padding:12px max(var(--tbm),env(safe-area-inset-right)) max(var(--tbm),env(safe-area-inset-bottom)) max(var(--tbm),env(safe-area-inset-left));background:linear-gradient(#06141d,#030a0f)}
 #pad>*{pointer-events:auto}
+body.apercu #pad,body.apercu #pad *{pointer-events:none!important}
+body.portrait #btns{opacity:var(--tbo)}
 #joy{position:relative;width:min(44vw,260px);height:min(58vh,230px);touch-action:none}
-#joyBase{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:rgba(8,28,40,.55);border:1px solid var(--line);display:grid;place-items:center;pointer-events:none}
-#joyKnob{width:54px;height:54px;border-radius:50%;background:rgba(79,209,255,.3);border:1px solid var(--acc);box-shadow:0 0 18px rgba(79,209,255,.3)}
+#joyBase{position:absolute;left:50%;top:50%;width:calc(120px*var(--joys));height:calc(120px*var(--joys));margin:calc(-60px*var(--joys)) 0 0 calc(-60px*var(--joys));border-radius:50%;background:rgba(8,28,40,.55);border:1px solid var(--line);display:grid;place-items:center;pointer-events:none}
+#joyKnob{width:calc(54px*var(--joys));height:calc(54px*var(--joys));border-radius:50%;background:rgba(79,209,255,.3);border:1px solid var(--acc);box-shadow:0 0 18px rgba(79,209,255,.3)}
 #joy.on #joyBase{background:rgba(8,28,40,.78)}
 #joy.on #joyKnob{background:rgba(79,209,255,.5)}
-#btns{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:10px;align-items:end}
-.tb{width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:rgba(8,28,40,.75);display:grid;place-items:center;font-weight:700;font-size:11px;letter-spacing:.02em;touch-action:none;padding:0}
-.tb svg{width:24px;height:24px;display:block;margin:0 auto 1px}
+#btns{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:var(--tbg);align-items:end}
+.tb{width:calc(64px*var(--tbs));height:calc(64px*var(--tbs));border-radius:50%;border:1px solid var(--line);background:rgba(8,28,40,.75);display:grid;place-items:center;font-weight:700;font-size:calc(11px*var(--tbs));letter-spacing:.02em;touch-action:none;padding:0}
+.tb svg{width:calc(24px*var(--tbs));height:calc(24px*var(--tbs));display:block;margin:0 auto 1px}
 .tb.on{background:rgba(79,209,255,.35);border-color:var(--acc)}
-#bJ{width:76px;height:76px;grid-row:1/3;grid-column:2;background:rgba(20,70,100,.8)}
+#bJ{width:calc(76px*var(--tbs));height:calc(76px*var(--tbs));grid-row:1/3;grid-column:2;background:rgba(20,70,100,.8)}
 body.portrait #joy{width:52vw;height:250px}
-body.portrait .tb{width:70px;height:70px}body.portrait #bJ{width:84px;height:84px}
+body.portrait .tb{width:calc(70px*var(--tbs));height:calc(70px*var(--tbs))}body.portrait #bJ{width:calc(84px*var(--tbs));height:calc(84px*var(--tbs))}
 </style>
  <div id="pad" class="hide">
   <div id="joy" aria-label="Joystick de déplacement"><div id="joyBase"><div id="joyKnob"></div></div></div>
@@ -158,7 +167,7 @@ body.portrait .tb{width:70px;height:70px}body.portrait #bJ{width:84px;height:84p
 <section class="scr hide" id="sPause">
  <div class="pan">
   <h2>Pause</h2>
-  <div class="row"><button class="b" id="pRes">Reprendre</button><button class="b gh" id="pRestart">Recommencer le niveau</button><button class="b gh" id="pMenu">Sélection des niveaux</button><button class="b gh" id="pMute">Son : activé</button></div>
+  <div class="row"><button class="b" id="pRes">Reprendre</button><button class="b gh" id="pRestart">Recommencer le niveau</button><button class="b gh" id="pMenu">Sélection des niveaux</button><button class="b gh" id="pMute">Son : activé</button><button class="b gh" id="pBtn">Boutons tactiles</button></div>
   <div class="keys" id="keys2"></div>
  </div>
 </section>
@@ -204,11 +213,39 @@ body.portrait .tb{width:70px;height:70px}body.portrait #bJ{width:84px;height:84p
  </div>
 </section>
 
+<style>
+#sBoutons{background:transparent;align-items:start;padding-top:max(10px,env(safe-area-inset-top))}
+#sBoutons .pan{width:min(440px,100%);padding:12px 16px 12px;background:rgba(6,20,30,.94)}
+#sBoutons h2{font-size:20px;margin:0 0 2px}
+#sBoutons .sub{margin:0 0 6px;font-size:13px}
+.reg{display:grid;grid-template-columns:118px minmax(0,1fr) 46px;gap:2px 10px;align-items:center;font-size:14px}
+.reg output{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.reg input{width:100%;accent-color:var(--acc);height:28px}
+#sBoutons .row{margin-top:8px}
+#sBoutons .b{min-height:38px;padding:7px 14px;font-size:15px}
+@media (max-height:500px){#sBoutons .pan{width:min(760px,100%);padding:8px 14px}#sBoutons .sub{display:none}
+ .reg{grid-template-columns:104px minmax(0,1fr) 44px 104px minmax(0,1fr) 44px;font-size:13px}.reg input{height:24px}#sBoutons h2{font-size:17px}#sBoutons .row{margin-top:4px}}
+</style>
+<section class="scr hide" id="sBoutons">
+ <div class="pan">
+  <h2>Boutons tactiles</h2>
+  <p class="sub">Les boutons s'affichent en bas pour que tu voies le résultat.</p>
+  <div class="reg" id="regBtn">
+   <label for="rTaille">Taille boutons</label><input type="range" id="rTaille" data-k="taille" min="70" max="150" step="5"><output data-u="%"></output>
+   <label for="rEcart">Écart boutons</label><input type="range" id="rEcart" data-k="ecart" min="0" max="40" step="2"><output data-u=" px"></output>
+   <label for="rJoy">Taille joystick</label><input type="range" id="rJoy" data-k="joystick" min="70" max="150" step="5"><output data-u="%"></output>
+   <label for="rMarge">Marge des bords</label><input type="range" id="rMarge" data-k="marge" min="0" max="80" step="2"><output data-u=" px"></output>
+   <label for="rOpa">Opacité</label><input type="range" id="rOpa" data-k="opacite" min="30" max="100" step="5"><output data-u="%"></output>
+  </div>
+  <div class="row"><button class="b" id="btnOk">Valider</button><button class="b gh" id="btnDefaut">Par défaut</button></div>
+ </div>
+</section>
+
 <section class="scr hide" id="sHelp">
  <div class="pan">
   <h2>Commandes</h2>
   <div class="keys" id="keys1"></div>
-  <div class="row"><button class="b" id="helpBack">Retour</button></div>
+  <div class="row"><button class="b" id="helpBack">Retour</button><button class="b gh" id="hBtn">Boutons tactiles</button></div>
  </div>
 </section>
 

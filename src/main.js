@@ -4,7 +4,7 @@
 (function () {
   const R = COA.R, $ = id => document.getElementById(id);
   document.body.classList.toggle('touch', COA.isTouch);
-  COA.charger();
+  COA.charger(); COA.appliquerBoutons();
 
   // Calcule la taille de la zone de jeu (paysage, ou portrait avec les boutons en dessous)
   function mesurer() {

@@ -39,3 +39,8 @@ Même limite : en double-clic, les PNG ne peuvent pas être lus par le moteur We
 - Arène `niveaux/arene.tmj` : 40 × 12 tuiles (2 écrans), un mur de chaque côté, 2 plates-formes refuges.
 - Provisoire : elle s'ouvre après le niveau 1 (bouton « Affronter le Geôlier » en fin de niveau, ou la carte Boss de la sélection). Quand le niveau 3 existera, on la branchera après lui.
 - Sprites : `assets/boss/` (source Python dans `assets/boss/source/`). Après une retouche de `boss.py`, lance `python3 generer_js.py ../../../src/art/boss-sprites.js` depuis `assets/boss/source/`.
+
+## Polish (énergie, boutons, dégâts)
+- **Jauge d'énergie** (HUD, à côté des cœurs) : 3 charges, le dash en coûte 1, une charge revient chaque seconde (0,5 s avec « Pas de l'éclair »). Toujours 1 seul dash en l'air par saut. Jauge vide = elle tremble en rouge. Chiffres : `ENERGIE_*` et `DASH_ENTRE_DEUX` dans `src/reglages.js`.
+- **Boutons tactiles** : Pause (ou Commandes) > « Boutons tactiles ». Taille des boutons, écart, taille du joystick, marge des bords, opacité. Aperçu en direct, réglage gardé dans le navigateur.
+- **Kairo touché** : image pixel art « touché » (13e image de `assets/kairo/kairo_sheet_48.png`, tête `HEAD_TOUCHE` dans `assets/kairo/source/kairo.py`), flash blanc puis teinte rouge, puis le clignotement habituel. Durées : `TOUCHE_DUREE`, `TOUCHE_FLASH`.

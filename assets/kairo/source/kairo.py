@@ -51,6 +51,17 @@ HEAD = [  # regard vers la droite
 ]
 HEAD_BLINK_EYES = None
 
+# Tête « touché » : yeux plissés (> <), sourcils relevés, dents serrées
+HEAD_TOUCHE = HEAD[:7] + [
+    "hhHSSKSSSSKSSH..",
+    "hhSSSKKSSKKSSS..",
+    ".hSSKSSSSSSKSS..",
+    ".hsSSSSNNNSSSS..",
+    ".hsSSSKKKKKSSS..",
+    "..sSSSKWWKSSSs..",
+    "...ssSSSSSSss...",
+]
+
 
 class Spr:
     def __init__(s, w=48, h=48):

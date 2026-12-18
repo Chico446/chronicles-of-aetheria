@@ -147,7 +147,7 @@
       const k = this.pl = {
         x: c.x - 9, y: c.y - 30, w: 18, h: 30, vx: 0, vy: 0, face: 1, onGround: false, coyote: 0, buf: 0, air: 0,
         dashT: 0, dashCD: 0, airDash: 1, dashDir: 1, atkT: 0, atkDur: R.COUP_DUREE, combo: 0, atkQ: false, atkIdle: 0,
-        hit: new Set(), hp: COA.maxHp(), inv: 1, runT: 0, sq: 1, ghosts: [], scarf: null, dead: false, vyAvant: 0
+        hit: new Set(), hp: COA.maxHp(), inv: 1, toucheT: 0, flashT: 0, en: R.ENERGIE_MAX, runT: 0, sq: 1, ghosts: [], scarf: null, dead: false, vyAvant: 0
       };
       if (!this.kZone) {
         this.kZone = this.add.zone(0, 0, k.w, k.h);
@@ -179,7 +179,7 @@
     }
     hurt(k, sx, knockY) {
       if (k.inv > 0 || k.dashT > 0 || k.dead) return;
-      k.hp--; k.inv = R.INVULNERABLE_APRES_COUP; k.vx = (k.x + k.w / 2 < sx ? -1 : 1) * 250; k.vy = knockY || -300; k.atkT = 0;
+      k.hp--; k.inv = R.INVULNERABLE_APRES_COUP; k.toucheT = R.TOUCHE_DUREE; k.flashT = R.TOUCHE_FLASH; k.vx = (k.x + k.w / 2 < sx ? -1 : 1) * 250; k.vy = knockY || -300; k.atkT = 0;
       this.figer(0.08); this.shake(6); COA.SFX.hurt(); this.burst(k.x + k.w / 2, k.y + k.h / 2, 14, [255, 80, 110], 160); COA.ui.majHUD();
       if (k.hp <= 0) this.die();
     }
@@ -233,12 +233,14 @@
       if (k.onGround) { k.coyote = R.TEMPS_COYOTE; k.air = 0; k.airDash = 1; if (!wasG && k.vyAvant > 300) { k.sq = 0.78; this.dust(k.x + k.w / 2, k.y + k.h, 8); } }
 
       const dir = (COA.droite() ? 1 : 0) - (COA.gauche() ? 1 : 0);
-      k.inv = Math.max(0, k.inv - dt); k.dashCD = Math.max(0, k.dashCD - dt); k.coyote = Math.max(0, k.coyote - dt); k.buf = Math.max(0, k.buf - dt);
+      k.inv = Math.max(0, k.inv - dt); k.toucheT = Math.max(0, k.toucheT - dt); k.flashT = Math.max(0, k.flashT - dt); k.en = Math.min(R.ENERGIE_MAX, k.en + dt / COA.rechargeEnergie()); k.dashCD = Math.max(0, k.dashCD - dt); k.coyote = Math.max(0, k.coyote - dt); k.buf = Math.max(0, k.buf - dt);
       if (inp.jp) { k.buf = R.TAMPON_SAUT; inp.jp = 0; }
       if (inp.dp) {
         inp.dp = 0;
-        if (k.dashCD <= 0 && !k.dashT && (k.onGround || k.airDash > 0)) {
-          k.dashT = R.DASH_DUREE; k.dashDir = dir || k.face; k.face = k.dashDir; k.dashCD = COA.dashCool() + R.DASH_DUREE;
+        if (k.dashCD <= 0 && !k.dashT && (k.onGround || k.airDash > 0) && k.en < R.ENERGIE_DASH) COA.ui.energieVide();
+        if (k.dashCD <= 0 && !k.dashT && (k.onGround || k.airDash > 0) && k.en >= R.ENERGIE_DASH) {
+          k.en -= R.ENERGIE_DASH;
+          k.dashT = R.DASH_DUREE; k.dashDir = dir || k.face; k.face = k.dashDir; k.dashCD = R.DASH_ENTRE_DEUX + R.DASH_DUREE;
           if (!k.onGround) k.airDash = 0; k.atkT = 0; k.atkQ = false; COA.SFX.dash(); this.shake(2); this.burst(k.x + k.w / 2, k.y + k.h / 2, 12, C.CY, 140);
         }
       }
@@ -394,7 +396,7 @@
           for (const c of this.cps) if (c.on && Math.random() < 0.08) this.part({ x: c.x + (Math.random() - .5) * 10, y: c.y - 24, vy: -40, life: 0.8, s: 1.6, c: C.CY, dr: 1 });
           if (this.portail && Math.random() < 0.3) this.part({ x: this.portail.x + (Math.random() - .5) * 50, y: this.portail.y - 34 + (Math.random() - .5) * 70, life: 0.9, s: 1.6, c: C.CW, dr: 1, toX: this.portail.x, toY: this.portail.y - 34 });
         }
-        COA.ui.majChrono();
+        COA.ui.majChrono(); COA.ui.majEnergie();
       } else if (e === 'dying') { this.updParts(dt); this.updEnemies(dt); if (this.boss) this.updBoss(dt); }
       else if (e === 'title' || e === 'select' || e === 'shop' || e === 'help') {
         this.attract += dt; this.cam.x = (Math.sin(this.attract * 0.035 - 1.4) * 0.5 + 0.5) * (this.MAPW - this.W); this.cam.y = this.MAPH - this.H; this.updParts(dt);

@@ -480,7 +480,9 @@
       // Premier plan (fougères) et vignette
       for (const f of this.fougeres) {
         const x = f.x - this.cam.x * 1.2, vis = x > -120 && x < W + 120;
-        f.im.setVisible(vis); if (vis) f.im.setPosition(ox + x, oy + H + 8 + (this.cam.y - (this.MAPH - H)) * 0.3);
+        f.im.setVisible(vis);
+        // Premier plan accroché au sol : quand la caméra monte, les fougères descendent un peu plus vite que le décor (parallaxe 1.2)
+        if (vis) f.im.setPosition(ox + x, oy + H + 8 - (this.cam.y - (this.MAPH - H)) * 1.2);
       }
       this.vignette.setPosition(ox, oy);
       Hl.fin();

@@ -70,7 +70,7 @@
   function pxPlat(g, img, at, tx, ty) { const l = at(tx - 1, ty) !== 2, r = at(tx + 1, ty) !== 2; tuile(g, img, l && r ? 15 : l ? 12 : r ? 14 : 13, tx, ty); }
   function pxDecor(g, img, tx, ty) { const r = h2(tx * 3, (ty + 1) * 5); if (r > .86) tuile(g, img, 19, tx, ty); else if (r > .7) tuile(g, img, 20, tx, ty); else if (r > .35) tuile(g, img, 18, tx, ty); }
   // Image des tuiles si elle est chargée (sinon : ancien décor dessiné par code)
-  function imgTuiles(scene) { return scene.textures.exists('px-tuiles') ? scene.textures.get('px-tuiles').getSourceImage() : null; }
+  function imgTuiles(scene) { const k = scene.cleTuiles || 'px-tuiles'; return scene.textures.exists(k) ? scene.textures.get(k).getSourceImage() : null; }
   const net = (scene, key) => scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
 
   /* Dessine tout le terrain du niveau en « tranches » de 640 px de large.

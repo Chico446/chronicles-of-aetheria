@@ -44,3 +44,10 @@ Même limite : en double-clic, les PNG ne peuvent pas être lus par le moteur We
 - **Jauge d'énergie** (HUD, à côté des cœurs) : 3 charges, le dash en coûte 1, une charge revient chaque seconde (0,5 s avec « Pas de l'éclair »). Toujours 1 seul dash en l'air par saut. Jauge vide = elle tremble en rouge. Chiffres : `ENERGIE_*` et `DASH_ENTRE_DEUX` dans `src/reglages.js`.
 - **Boutons tactiles** : Pause (ou Commandes) > « Boutons tactiles ». Taille des boutons, écart, taille du joystick, marge des bords, opacité. Aperçu en direct, réglage gardé dans le navigateur.
 - **Kairo touché** : image pixel art « touché » (13e image de `assets/kairo/kairo_sheet_48.png`, tête `HEAD_TOUCHE` dans `assets/kairo/source/kairo.py`), flash blanc puis teinte rouge, puis le clignotement habituel. Durées : `TOUCHE_DUREE`, `TOUCHE_FLASH`.
+
+## Niveaux 2 à 11 (un monde par niveau)
+- Ordre : 1 Forêt → boss Geôlier, 2 Îles Célestes → boss Griffon d'Orage, 3 Marais des Brumes, 4 Mines de Cristal, 5 Temple des Sables, 6 Bois des Lueurs, 7 Cité Engloutie, 8 Pics Gelés, 9 Nécropole Hantée, 10 Cœur du Volcan, 11 Tour de l'Horloger. Liste et enchaînement : `COA.NIVEAUX` dans `src/reglages.js` (champ `suite` = où mène le portail). Chaque niveau s'ouvre quand le précédent est fini.
+- Mécaniques (réglages `COA.R.MECA`) : courants d'air/d'eau, nuages et dalles fragiles, plates-formes mobiles, champignons rebondissants, dalles spectrales, nénuphars qui coulent, sable mouvant, glace, geysers, objets qui tombent du plafond. Code : `src/scenes/mecaniques.js`.
+- Ennemis propres à chaque monde (31 types) : `src/scenes/ennemis.js` ; boss du niveau 2 : `src/scenes/boss-griffon.js` (réglages `COA.R.GRIFFON`).
+- Visuels (tuiles, fonds, ennemis) générés en Python dans `assets/mondes/source/` : `python3 generer_js.py ../../../src/art/mondes` ; planches dans `assets/bestiaire/`.
+- Cartes : générées par `python3 niveaux.py ../../../niveaux` (vérifie que tout est atteignable), puis modifiables dans Tiled (`niveaux/niveauN.tmj`, export « JavaScript map files »). Attention : relancer le générateur écrase les retouches faites dans Tiled.

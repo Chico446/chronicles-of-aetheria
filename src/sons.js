@@ -42,6 +42,13 @@
     cp: () => { tone(660, 0.2, 'triangle', 0.14); setTimeout(() => tone(990, 0.26, 'triangle', 0.12), 120); },
     clear: () => seq([523, 659, 784, 1047, 1319], 110, 0.24, 'triangle', 0.14),
     kill: () => { noise(0.22, 0.3, 600); tone(300, 0.2, 'square', 0.1, 60); },
-    buy: () => { tone(880, 0.1, 'sine', 0.14); setTimeout(() => tone(1320, 0.16, 'sine', 0.12), 80); }
+    buy: () => { tone(880, 0.1, 'sine', 0.14); setTimeout(() => tone(1320, 0.16, 'sine', 0.12), 80); },
+    // Boss
+    choc: () => { noise(0.5, 0.45, 300); tone(90, 0.5, 'square', 0.2, 40); },
+    armure: () => { tone(1400, 0.08, 'square', 0.08, 900); tone(2100, 0.1, 'sine', 0.06); },
+    grognement: () => { tone(110, 0.6, 'sawtooth', 0.14, 70); noise(0.4, 0.15, 400); },
+    ronce: () => noise(0.18, 0.25, 1800),
+    coeur: () => { tone(520, 0.12, 'triangle', 0.16, 260); noise(0.08, 0.2, 2400); },
+    triomphe: () => seq([392, 523, 659, 784, 1047, 1319], 130, 0.3, 'triangle', 0.15)
   };
 })();

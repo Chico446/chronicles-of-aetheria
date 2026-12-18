@@ -45,6 +45,18 @@ COA.R = {
   INVULNERABLE_APRES_COUP: 1.1
 };
 
+/* Boss final : le Geôlier de Cristal (logique dans src/scenes/boss.js) */
+COA.R.BOSS = {
+  PV: 50,                      // dégâts seulement quand le cœur est visible
+  VITESSE_MARCHE: 45,
+  MARCHE: 1.6,                 // temps de marche avant l'attaque suivante (s)
+  PREPARE: 0.8, PREPARE_ENRAGE: 0.55,         // yeux rouges avant la charge (s)
+  VITESSE_CHARGE: 380, VITESSE_CHARGE_ENRAGE: 470,
+  ETOURDI: 2.5, ETOURDI_ENRAGE: 2.0,           // cœur visible après le choc (s)
+  RONCES: 3, RONCES_ENRAGE: 5,                 // ronces par vague
+  RONCE_AVERTISSEMENT: 0.6                     // sol qui craque avant la ronce (s)
+};
+
 /* Améliorations achetées avec les éclats (écran « Évolution de Kairo ») */
 COA.AMELIORATIONS = [
   { id: 'hp',   n: "Cœur d'orage",     d: '+1 point de vie',                     max: 2, c: [25, 45] },
@@ -57,7 +69,8 @@ COA.AMELIORATIONS = [
    exporte-le en « JavaScript map files » dans niveaux/, ajoute son <script>
    dans index.html et une ligne ici. */
 COA.NIVEAUX = [
-  { cle: 'niveau1', nom: "La Forêt d'Aetheria" }
+  { cle: 'niveau1', nom: "La Forêt d'Aetheria" },
+  { cle: 'arene', nom: "L'Antre du Geôlier" }   // arène du boss (provisoire : après le niveau 1)
 ];
 
 /* Couleurs utilisées pour les halos lumineux */

@@ -17,6 +17,9 @@
       for (const n of ['gobelin', 'gobelin_bouclier', 'golem', 'chauve_souris'])
         this.load.spritesheet('px-' + n, S[n].png, { frameWidth: S[n].taille, frameHeight: S[n].taille });
       this.load.image('px-tuiles', S.tuiles.png);
+      const B = COA.SPRITES_BOSS; if (!B) return;   // boss : voir src/scenes/boss.js
+      this.load.spritesheet('px-geolier', B.geolier.png, { frameWidth: B.geolier.l, frameHeight: B.geolier.h });
+      this.load.spritesheet('px-ronce', B.ronce.png, { frameWidth: B.ronce.l, frameHeight: B.ronce.h });
     }
 
     create() {
@@ -122,6 +125,7 @@
         else if (t === 'chauve_souris' || t === 'feu_follet') this.enemies.push({ k: 'w', ax: o.x, ay: o.y, x: o.x - 13, y: o.y - 10, w: 26, h: 20, hp: 1, flash: 0, dead: false, t: h2(o.x, 2) * 6, ox: 0, oy: 0 });
         else if (t === 'golem') this.enemies.push(this.creerEnnemi({ k: 'g', x: o.x - 23, y: o.y - 54, w: 46, h: 54, vx: 0, vy: 0, dir: -1, hp: 7, t: 0, st: 'walk', stT: 2.2, minX: COA.prop(o.o, 'zone_min', o.x - 300), maxX: COA.prop(o.o, 'zone_max', o.x + 300) }));
       }
+      if (this.creerBoss) this.creerBoss();
       this.orbs = []; this.parts = []; this.cpIdx = 0;
       this.secrets.forEach(z => { z.rev = false; z.a = 1; });
       this.run = { cr: 0, runes: 0, kills: 0, time: 0 };
@@ -149,7 +153,11 @@
         this.kZone = this.add.zone(0, 0, k.w, k.h);
         this.physics.add.existing(this.kZone);
         this.kZone.body.setAllowGravity(false).setCollideWorldBounds(true);
-        this.physics.add.collider(this.kZone, this.calque);
+      }
+      // Collision Kairo / carte (recréée quand on change de niveau)
+      if (this.kZoneCalque !== this.calque) {
+        if (this.kCol) this.physics.world.removeCollider(this.kCol);
+        this.kCol = this.physics.add.collider(this.kZone, this.calque); this.kZoneCalque = this.calque;
       }
       this.kZone.body.enable = true;
       this.kZone.body.reset(k.x + k.w / 2, k.y + k.h / 2);
@@ -270,10 +278,12 @@
       if (k.atkT > 0 && (1 - k.atkT / k.atkDur) < 0.65) {
         const big = k.combo === 3, w = big ? 46 : 36, hb = { x: k.face > 0 ? k.x + k.w - 4 : k.x - w + 4, y: k.y - (big ? 8 : 2), w, h: big ? 42 : 32 };
         for (const e of this.enemies) if (!e.dead && !k.hit.has(e) && ov(hb, e)) { k.hit.add(e); this.hitEnemy(e, COA.dmgBase() + (big ? 1 : 0), k.face, big); }
+        if (this.boss) this.frapperBoss(k, hb, big);
       }
       // Contacts : ennemis, ronces, faux murs
       const hb = { x: k.x + 3, y: k.y + 4, w: k.w - 6, h: k.h - 6 };
       for (const e of this.enemies) if (!e.dead && ov(hb, e)) { this.hurt(k, e.x + e.w / 2); break; }
+      if (this.boss) this.contactBoss(k, hb);
       const at = this.niv.at, x1 = Math.floor(hb.x / T), x2 = Math.floor((hb.x + hb.w) / T), y1 = Math.floor(hb.y / T), y2 = Math.floor((hb.y + hb.h) / T);
       for (let tx = x1; tx <= x2; tx++) for (let ty = y1; ty <= y2; ty++) {
         const v = at(tx, ty);
@@ -377,7 +387,7 @@
         if (this.hitstop > 0) { this.hitstop -= dt; if (this.hitstop <= 0) this.physics.world.resume(); }
         else {
           this.run.time += dt;
-          this.updPlayer(this.pl, dt); this.updEnemies(dt);
+          this.updPlayer(this.pl, dt); this.updEnemies(dt); if (this.boss) this.updBoss(dt);
           if (this.etat === 'play' || this.etat === 'dying') { this.updPickups(dt); }
           this.updParts(dt); this.updCam(dt);
           for (const z of this.secrets) z.a = approach(z.a, z.rev ? 0 : 1, dt * 1.8);
@@ -385,7 +395,7 @@
           if (this.portail && Math.random() < 0.3) this.part({ x: this.portail.x + (Math.random() - .5) * 50, y: this.portail.y - 34 + (Math.random() - .5) * 70, life: 0.9, s: 1.6, c: C.CW, dr: 1, toX: this.portail.x, toY: this.portail.y - 34 });
         }
         COA.ui.majChrono();
-      } else if (e === 'dying') { this.updParts(dt); this.updEnemies(dt); }
+      } else if (e === 'dying') { this.updParts(dt); this.updEnemies(dt); if (this.boss) this.updBoss(dt); }
       else if (e === 'title' || e === 'select' || e === 'shop' || e === 'help') {
         this.attract += dt; this.cam.x = (Math.sin(this.attract * 0.035 - 1.4) * 0.5 + 0.5) * (this.MAPW - this.W); this.cam.y = this.MAPH - this.H; this.updParts(dt);
       }
@@ -394,13 +404,16 @@
     }
 
     /* ---------- États de partie ---------- */
-    startLevel() {
+    // cle = 'niveau1', 'arene'… ; sans cle : on rejoue le niveau en cours
+    startLevel(cle) {
       this.physics.world.resume(); this.hitstop = 0;
+      if (cle && cle !== this.niv.cle) this.chargerNiveau(cle);
       this.resetWorld(); this.etat = 'play'; COA.ui.debutNiveau(); COA.viderAppuis();
+      if (this.boss) this.debutCombat();
     }
     pause() { if (this.etat !== 'play') return; this.etat = 'pause'; this.physics.world.pause(); COA.ui.show('sPause'); }
     resume() { this.etat = 'play'; if (this.hitstop <= 0) this.physics.world.resume(); COA.ui.show(null); COA.viderAppuis(); }
-    reprendreSauvegarde() { this.physics.world.resume(); this.spawnPlayer(); this.pl.hp = COA.maxHp(); this.etat = 'play'; COA.ui.show(null); COA.ui.majHUD(); }
+    reprendreSauvegarde() { if (this.boss) return this.startLevel(); this.physics.world.resume(); this.spawnPlayer(); this.pl.hp = COA.maxHp(); this.etat = 'play'; COA.ui.show(null); COA.ui.majHUD(); }
     menu(etat) { this.etat = etat; this.physics.world.resume(); }
     clearLevel() {
       if (this.etat !== 'play') return;
@@ -408,7 +421,7 @@
       const PG = COA.PG, run = this.run;
       PG.bank += run.cr; PG.plays++; PG.best = PG.done ? Math.min(PG.best, run.time) : run.time; PG.done = true; COA.sauver();
       COA.SFX.clear(); this.burst(this.portail.x, this.portail.y - 34, 60, C.CW, 300);
-      this.time.delayedCall(700, () => { if (this.etat === 'clear') COA.ui.ecranVictoire(run, this.runes.filter(r => r.got).length, this.runes.length); });
+      this.time.delayedCall(700, () => { if (this.etat === 'clear') COA.ui.ecranVictoire(run, this.runes.filter(r => r.got).length, this.runes.length, this.niv.cle); });
     }
 
     /* ---------- Taille de l'écran (appelée par main.js) ---------- */
@@ -422,7 +435,7 @@
     /* ---------- Affichage ---------- */
     dessiner() {
       const W = this.W, H = this.H, tm = this.tm, Hl = this.halos, D = COA.PROF;
-      const enJeu = ['play', 'pause', 'dying', 'dead', 'clear'].includes(this.etat);
+      const enJeu = ['play', 'pause', 'dying', 'dead', 'clear', 'carte'].includes(this.etat);
       const sx = (Math.random() - .5) * this.shakeA, sy = (Math.random() - .5) * this.shakeA;
       const ox = this.cam.x + sx, oy = this.cam.y + sy;
       this.cameras.main.centerOn(ox + W / 2, oy + H / 2);
@@ -468,6 +481,7 @@
       for (const c of this.crystals) if (!c.got && inView(c.x, 30)) COA.dessinerEclat(po, Hl, tm, c);
       for (const r of this.runes) if (!r.got && inView(r.x, 40)) COA.dessinerRune(po, Hl, tm, r);
       for (const e of this.enemies) { if (e.spr) e.spr.setVisible(false); if (e.dead || !inView(e.x, 80)) continue; if (e.k === 's' || e.k === 'b') COA.dessinerGobelin(po, Hl, e); else if (e.k === 'w') COA.dessinerChauveSouris(po, Hl, e); else COA.dessinerGolem(po, Hl, e); }
+      if (this.dessinerBoss) this.dessinerBoss(Hl, enJeu);
 
       // Kairo
       const pk = this.pKairo; pk.clear();

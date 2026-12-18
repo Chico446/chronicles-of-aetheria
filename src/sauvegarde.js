@@ -1,7 +1,7 @@
 /* Sauvegarde de la progression dans le navigateur (localStorage) */
 (function () {
   const CLE = 'coa-phaser-v1';
-  const defaut = () => ({ bank: 0, upg: { hp: 0, dmg: 0, dash: 0, jump: 0 }, best: 0, runes: [], done: false, plays: 0 });
+  const defaut = () => ({ bank: 0, upg: { hp: 0, dmg: 0, dash: 0, jump: 0 }, best: 0, runes: [], done: false, plays: 0, boss: false, bossBest: 0 });
 
   COA.PG = defaut();
   COA.muted = false;

@@ -51,3 +51,8 @@ Même limite : en double-clic, les PNG ne peuvent pas être lus par le moteur We
 - Ennemis propres à chaque monde (31 types) : `src/scenes/ennemis.js` ; boss du niveau 2 : `src/scenes/boss-griffon.js` (réglages `COA.R.GRIFFON`).
 - Visuels (tuiles, fonds, ennemis) générés en Python dans `assets/mondes/source/` : `python3 generer_js.py ../../../src/art/mondes` ; planches dans `assets/bestiaire/`.
 - Cartes : générées par `python3 niveaux.py ../../../niveaux` (vérifie que tout est atteignable), puis modifiables dans Tiled (`niveaux/niveauN.tmj`, export « JavaScript map files »). Attention : relancer le générateur écrase les retouches faites dans Tiled.
+
+## Boss des niveaux 3 à 11
+- Un moteur commun : `src/scenes/boss-mondes.js`. Chaque boss a sa fiche dans `COA.BOSS_MONDES` (PV, attaques par phase, attaque après laquelle il est épuisé et vulnérable, conseils de la carte d'annonce).
+- Arènes `niveaux/arene3` à `arene11` (générées par `niveaux.py`, avec la mécanique du monde). Le portail de chaque niveau mène à son arène.
+- Sprites : `assets/mondes/source/boss_mondes.py` (planche : `assets/bestiaire/planche_boss_3-11.png`).

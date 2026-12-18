@@ -5,6 +5,7 @@
 (function () {
   const inp = COA.inp = {
     kl: 0, kr: 0, tl: 0, tr: 0,   // gauche / droite (k = clavier, t = tactile)
+    joyX: 0, joyY: 0,             // inclinaison du joystick, de -1 à 1
     kjh: 0, tjh: 0,               // bouton saut maintenu
     jp: 0, ap: 0, dp: 0           // appuis « une fois » : saut, attaque, dash
   };
@@ -34,21 +35,42 @@
     addEventListener('pointerdown', COA.audioOn, { capture: true });
     document.addEventListener('contextmenu', e => e.preventDefault());
 
-    // --- Croix directionnelle tactile : on glisse le pouce de gauche à droite ---
+    // --- Joystick virtuel (déplacement) ---
+    // Pose le pouce n'importe où dans la zone de gauche : le joystick apparaît
+    // sous le pouce, puis on l'incline. Au-delà de la zone morte, Kairo avance.
     const $ = id => document.getElementById(id);
-    const dp = $('dpad'), sp = dp.querySelectorAll('span');
-    let pid = null;
-    function setDir(e) {
-      const r = dp.getBoundingClientRect(), d = (e.clientX - r.left) < r.width / 2 ? -1 : 1;
-      inp.tl = d < 0 ? 1 : 0; inp.tr = d > 0 ? 1 : 0;
-      sp[0].classList.toggle('on', d < 0); sp[1].classList.toggle('on', d > 0);
+    const zone = $('joy'), base = $('joyBase'), knob = $('joyKnob');
+    const RAYON = 46, ZONE_MORTE = 0.28;
+    let pid = null, cx = 0, cy = 0;
+    function placer(x, y) { base.style.left = x + 'px'; base.style.top = y + 'px'; }
+    function centreParDefaut() { const r = zone.getBoundingClientRect(); placer(r.width / 2, r.height / 2); }
+    function bouger(e) {
+      let dx = e.clientX - cx, dy = e.clientY - cy;
+      const d = Math.hypot(dx, dy);
+      if (d > RAYON) { dx = dx / d * RAYON; dy = dy / d * RAYON; }
+      knob.style.transform = `translate(${dx}px, ${dy}px)`;
+      const ax = dx / RAYON;
+      inp.joyX = ax; inp.joyY = dy / RAYON;
+      inp.tl = ax < -ZONE_MORTE ? 1 : 0; inp.tr = ax > ZONE_MORTE ? 1 : 0;
     }
-    function end() { pid = null; inp.tl = inp.tr = 0; sp[0].classList.remove('on'); sp[1].classList.remove('on'); }
-    dp.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; try { dp.setPointerCapture(pid); } catch (_) {} setDir(e); });
-    dp.addEventListener('pointermove', e => { if (e.pointerId === pid) setDir(e); });
-    dp.addEventListener('pointerup', e => { if (e.pointerId === pid) end(); });
-    dp.addEventListener('pointercancel', end);
-    dp.addEventListener('lostpointercapture', end);
+    function fin() {
+      pid = null; inp.tl = inp.tr = 0; inp.joyX = inp.joyY = 0;
+      knob.style.transform = ''; zone.classList.remove('on'); centreParDefaut();
+    }
+    zone.addEventListener('pointerdown', e => {
+      e.preventDefault(); if (pid !== null) return;
+      pid = e.pointerId; try { zone.setPointerCapture(pid); } catch (_) {}
+      const r = zone.getBoundingClientRect();
+      // le joystick reste entier dans la zone
+      const x = COA.clamp(e.clientX - r.left, 60, r.width - 60), y = COA.clamp(e.clientY - r.top, 60, r.height - 60);
+      placer(x, y); cx = r.left + x; cy = r.top + y; zone.classList.add('on'); bouger(e);
+    });
+    zone.addEventListener('pointermove', e => { if (e.pointerId === pid) bouger(e); });
+    zone.addEventListener('pointerup', e => { if (e.pointerId === pid) fin(); });
+    zone.addEventListener('pointercancel', fin);
+    zone.addEventListener('lostpointercapture', fin);
+    addEventListener('resize', () => { if (pid === null) centreParDefaut(); });
+    requestAnimationFrame(centreParDefaut);
 
     // --- Boutons SAUT / ÉPÉE / DASH ---
     function btn(el, down, up) {

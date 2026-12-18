@@ -51,15 +51,59 @@
     p.restore(); p.globalAlpha = 1;
   }
 
+  // ---------- Kairo en sprites pixel art (src/art/kairo-sprites.js) ----------
+  // Tant que l'image n'est pas prête, Kairo reste dessiné par code (corps ci-dessus).
+  const ORIG_Y = S => (S.piedY + 1) / S.taille;
+  function spriteKairo(scene) {
+    const S = COA.KAIRO_SPRITES; if (!S || !scene) return null;
+    const tex = scene.textures;
+    if (!tex.exists('kairo')) {
+      if (!S.enChargement) {
+        S.enChargement = true; const img = new Image();
+        img.onload = () => {
+          if (!tex.exists('kairo')) tex.addSpriteSheet('kairo', img, { frameWidth: S.taille, frameHeight: S.taille });
+          tex.get('kairo').setFilter(Phaser.Textures.FilterMode.NEAREST); // pixels nets
+        };
+        img.src = S.png;
+      }
+      return null;
+    }
+    let sp = scene.sprKairo;
+    if (!sp || !sp.scene) {
+      sp = scene.sprKairo = scene.add.sprite(0, 0, 'kairo', 0).setOrigin(0.5, ORIG_Y(S)).setDepth(D.KAIRO);
+      scene.ombresKairo = [];
+      for (let i = 0; i < 12; i++) scene.ombresKairo.push(scene.add.sprite(0, 0, 'kairo', S.dash).setOrigin(0.5, ORIG_Y(S))
+        .setDepth(D.KAIRO - 0.05).setTint(0x5ab4ff).setTintMode(Phaser.TintModes.FILL).setBlendMode(Phaser.BlendModes.ADD).setVisible(false));
+    }
+    return sp;
+  }
+  COA.cacherKairo = function (scene) {
+    if (!scene.sprKairo || !scene.sprKairo.scene) return;
+    scene.sprKairo.setVisible(false); for (const o of scene.ombresKairo) o.setVisible(false);
+  };
+  // Choix de l'image selon l'état de Kairo
+  function imageKairo(k, tm) {
+    const S = COA.KAIRO_SPRITES;
+    if (k.dashT) return S.dash;
+    if (k.atkT > 0) { const pr = 1 - k.atkT / k.atkDur; return S.attaque[pr < 0.18 ? 0 : pr < 0.6 ? 1 : 2]; }
+    if (!k.onGround) return k.vy < 0 ? S.saut : S.chute;
+    if (Math.abs(k.vx) > 20) return S.course[Math.floor(k.runT * 13 / (Math.PI / 2)) % 4];
+    return S.repos[Math.floor(tm * 1.6) % 2];
+  }
+
   COA.dessinerKairo = function (p, fx, H, tm, k) {
     const cx = k.x + k.w / 2, fy = k.y + k.h;
-    for (const g of k.ghosts) corps(p, tm, g.x, g.y, g.face, null, true, g.a * 0.55);
-    if (k.dead) return;
+    const sp = spriteKairo(p.g.scene);
+    if (sp) {
+      const om = p.g.scene.ombresKairo;
+      om.forEach((o, i) => { const g = k.ghosts[i]; o.setVisible(!!g); if (g) o.setPosition(g.x, g.y).setFlipX(g.face < 0).setAlpha(g.a * 0.5); });
+    } else for (const g of k.ghosts) corps(p, tm, g.x, g.y, g.face, null, true, g.a * 0.55);
+    if (k.dead) { if (sp) sp.setVisible(false); return; }
     const blink = k.inv > 0 && !k.dashT && ((tm * 18 | 0) % 2);
     H.ajoute(cx, fy - 17, 36 + Math.sin(tm * 5) * 4, C.CY, 0.2 + (k.dashT ? 0.3 : 0) + (k.atkT > 0 ? 0.1 : 0), D.KAIRO_HALO);
     const al = blink ? 0.35 : 1;
     // écharpe
-    if (k.scarf) {
+    if (!sp && k.scarf) {
       for (let i = 1; i < k.scarf.length; i++) {
         const a = k.scarf[i - 1], b = k.scarf[i];
         p.globalAlpha = al; p.strokeStyle = i < 4 ? '#2b8cff' : '#7fd4ff'; p.lineWidth = 4.2 - i * 0.45;
@@ -67,8 +111,14 @@
       }
       p.globalAlpha = 1;
     }
-    corps(p, tm, cx, fy, k.face, k, false, al);
-    H.ajoute(cx + k.face * 4.5, fy - 30.5, 6, C.CW, 0.5, D.KAIRO_HALO_AVANT);
+    if (sp) {
+      sp.setVisible(true).setPosition(Math.round(cx), Math.round(fy)).setFrame(imageKairo(k, tm))
+        .setFlipX(k.face < 0).setAlpha(al).setScale(1 / Math.sqrt(k.sq), k.sq);
+      H.ajoute(cx + k.face * 1, fy - 33, 6, C.CW, 0.35, D.KAIRO_HALO_AVANT);
+    } else {
+      corps(p, tm, cx, fy, k.face, k, false, al);
+      H.ajoute(cx + k.face * 4.5, fy - 30.5, 6, C.CW, 0.5, D.KAIRO_HALO_AVANT);
+    }
     if (Math.random() < (k.dashT ? 0.9 : 0.12)) {
       const a = Math.random() * 6.28, r = 12 + Math.random() * 8;
       COA.eclair(fx, cx + Math.cos(a) * r * 0.5, fy - 17 + Math.sin(a) * r * 0.7, cx + Math.cos(a) * r, fy - 17 + Math.sin(a) * r * 1.1, 3, 5, '#9fe8ff', 1, 0.9);

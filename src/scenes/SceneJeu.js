@@ -74,9 +74,10 @@
       // 2) Décor dessiné
       (this.tranches || []).forEach(im => im.destroy());
       this.tranches = COA.construireTerrain(this, niv).map(c => this.add.image(c.x, 0, c.key).setOrigin(0).setDisplaySize(c.w, c.h).setDepth(COA.PROF.TERRAIN));
-      if (this.fauxMurImg) this.fauxMurImg.destroy();
-      this.fauxB = COA.construireFauxMur(this, niv);
-      this.fauxMurImg = this.fauxB ? this.add.image(this.fauxB.x, this.fauxB.y, this.fauxB.key).setOrigin(0).setDisplaySize(this.fauxB.w, this.fauxB.h).setDepth(COA.PROF.FAUX_MUR) : null;
+      (this.secrets || []).forEach(z => z.img.destroy());
+      // Passages secrets : chaque groupe de faux murs s'efface séparément
+      this.secrets = COA.construireFauxMurs(this, niv).map(B => ({ B, rev: false, a: 1,
+        img: this.add.image(B.x, B.y, B.key).setOrigin(0).setDisplaySize(B.w, B.h).setDepth(COA.PROF.FAUX_MUR) }));
 
       // 3) Monde physique : murs à gauche/droite, vide en bas
       this.physics.world.setBounds(0, -2000, this.MAPW, this.MAPH + 4000);
@@ -111,7 +112,7 @@
         else if (o.type === 'golem') this.enemies.push(this.creerEnnemi({ k: 'g', x: o.x - 23, y: o.y - 54, w: 46, h: 54, vx: 0, vy: 0, dir: -1, hp: 7, t: 0, st: 'walk', stT: 2.2, minX: COA.prop(o.o, 'zone_min', o.x - 300), maxX: COA.prop(o.o, 'zone_max', o.x + 300) }));
       }
       this.orbs = []; this.parts = []; this.cpIdx = 0;
-      this.fakeRev = false; this.fakeA = 1;
+      this.secrets.forEach(z => { z.rev = false; z.a = 1; });
       this.run = { cr: 0, runes: 0, kills: 0, time: 0 };
       this.spawnPlayer();
     }
@@ -255,7 +256,7 @@
       for (let tx = x1; tx <= x2; tx++) for (let ty = y1; ty <= y2; ty++) {
         const v = at(tx, ty);
         if (v === 3 && k.y + k.h > ty * T + 14) { this.hurt(k, k.x + k.w / 2 - k.face * 8, -420); b.setVelocity(k.vx, k.vy); }
-        if (v === 4 && !this.fakeRev) { this.fakeRev = true; COA.SFX.secret(); COA.ui.toast('Passage secret découvert !', true); }
+        if (v === 4) { const z = this.secrets.find(z => tx >= z.B.tx1 && tx <= z.B.tx2 && ty >= z.B.ty1 && ty <= z.B.ty2); if (z && !z.rev) { z.rev = true; COA.SFX.secret(); COA.ui.toast('Passage secret découvert !', true); } }
       }
       if (k.dead) return;
       b.setVelocity(k.vx, k.vy);
@@ -356,7 +357,7 @@
           this.updPlayer(this.pl, dt); this.updEnemies(dt);
           if (this.etat === 'play' || this.etat === 'dying') { this.updPickups(dt); }
           this.updParts(dt); this.updCam(dt);
-          this.fakeA = approach(this.fakeA, this.fakeRev ? 0 : 1, dt * 1.8);
+          for (const z of this.secrets) z.a = approach(z.a, z.rev ? 0 : 1, dt * 1.8);
           for (const c of this.cps) if (c.on && Math.random() < 0.08) this.part({ x: c.x + (Math.random() - .5) * 10, y: c.y - 24, vy: -40, life: 0.8, s: 1.6, c: C.CY, dr: 1 });
           if (this.portail && Math.random() < 0.3) this.part({ x: this.portail.x + (Math.random() - .5) * 50, y: this.portail.y - 34 + (Math.random() - .5) * 70, life: 0.9, s: 1.6, c: C.CW, dr: 1, toX: this.portail.x, toY: this.portail.y - 34 });
         }
@@ -433,8 +434,11 @@
       for (const c of this.cps) if (inView(c.x, 40)) COA.dessinerSauvegarde(pd, Hl, tm, c);
       this.gPortail.clear(); const fx = this.pFx; fx.clear();
       if (this.portail && inView(this.portail.x, 100)) COA.dessinerPortail(this.gPortail, fx, Hl, tm, this.portail);
-      if (this.fauxB && inView(this.fauxB.x, 200)) { pd.fillStyle = 'rgba(12,8,6,.9)'; pd.fillRect(this.fauxB.x, this.fauxB.y, this.fauxB.w, this.fauxB.h); Hl.ajoute(this.fauxB.x + this.fauxB.w / 2, this.fauxB.y + this.fauxB.h - 20, 70, C.CY, 0.12, D.DECOR_HALO); }
-      if (this.fauxMurImg) this.fauxMurImg.setAlpha(this.fakeA).setVisible(this.fakeA > 0.01);
+      for (const z of this.secrets) {
+        const B = z.B;
+        if (inView(B.x, 200)) { pd.fillStyle = 'rgba(12,8,6,.9)'; pd.fillRect(B.x, B.y, B.w, B.h); Hl.ajoute(B.x + B.w / 2, B.y + B.h - 20, 70, C.CY, 0.12, D.DECOR_HALO); }
+        z.img.setAlpha(z.a).setVisible(z.a > 0.01);
+      }
 
       // Objets et ennemis
       const po = this.pObjets; po.clear();
@@ -444,6 +448,7 @@
 
       // Kairo
       const pk = this.pKairo; pk.clear();
+      COA.cacherKairo(this);
       if (this.pl && enJeu) COA.dessinerKairo(pk, fx, Hl, tm, this.pl);
 
       // Orbes et particules

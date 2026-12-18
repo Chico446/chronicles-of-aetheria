@@ -86,6 +86,34 @@
     return B;
   };
 
+
+  /* Plusieurs passages secrets : un groupe de faux murs voisins = une zone */
+  COA.construireFauxMurs = function (scene, niv) {
+    const vu = new Uint8Array(niv.COLS * niv.ROWS), zones = [];
+    for (let i = 0; i < vu.length; i++) {
+      if (niv.grid[i] !== 4 || vu[i]) continue;
+      let x1 = 1e9, x2 = -1, y1 = 1e9, y2 = -1; const pile = [i]; vu[i] = 1;
+      while (pile.length) {
+        const j = pile.pop(), tx = j % niv.COLS, ty = (j / niv.COLS) | 0;
+        x1 = Math.min(x1, tx); x2 = Math.max(x2, tx); y1 = Math.min(y1, ty); y2 = Math.max(y2, ty);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = tx + dx, ny = ty + dy, k = ny * niv.COLS + nx;
+          if (nx >= 0 && nx < niv.COLS && ny >= 0 && ny < niv.ROWS && !vu[k] && niv.grid[k] === 4) { vu[k] = 1; pile.push(k); }
+        }
+      }
+      const B = { x: x1 * T, y: y1 * T, w: (x2 - x1 + 1) * T, h: (y2 - y1 + 1) * T, tx1: x1, tx2: x2, ty1: y1, ty2: y2, key: 'fauxmur-' + niv.cle + '-' + zones.length };
+      if (!scene.textures.exists(B.key)) {
+        const c = toile(B.w * RS, B.h * RS), g = c.getContext('2d');
+        g.setTransform(RS, 0, 0, RS, -B.x * RS, -B.y * RS);
+        for (let ty = y1; ty <= y2; ty++) for (let tx = x1; tx <= x2; tx++) if (niv.grid[ty * niv.COLS + tx] === 4) drawSolid(g, niv.at, tx, ty);
+        g.strokeStyle = 'rgba(170,220,235,.22)'; g.lineWidth = 1; g.beginPath(); g.moveTo(B.x + 8, B.y + 10); g.lineTo(B.x + 16, B.y + Math.min(30, B.h - 4)); g.lineTo(B.x + 11, B.y + Math.min(52, B.h - 4)); g.stroke();
+        scene.textures.addCanvas(B.key, c);
+      }
+      zones.push(B);
+    }
+    return zones;
+  };
+
   // ---------- Fond (parallaxe) ----------
   const BW = 1600, H = 360;
   COA.LARGEUR_FOND = BW;

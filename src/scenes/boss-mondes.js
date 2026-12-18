@@ -27,7 +27,7 @@
       astuce: 'Sa peau est trop glissante : attends qu\'elle s\'étouffe'
     },
     ver_cristal: {
-      nom: 'Le Ver de Cristal', pv: 42, w: 70, h: 50, coul: [255, 120, 180], proj: null, sbire: 'araignee', chute: true,
+      nom: 'Le Ver de Cristal', pv: 44, w: 70, h: 50, coul: [255, 120, 180], proj: null, sbire: 'araignee', chute: true,
       cycles: [['creuse', 'pluie'], ['creuse', 'pluie', 'invoque'], ['creuse', 'creuse', 'pluie']],
       vuln: { creuse: 2.4 }, phases: ['Les stalactites se détachent…', 'Le Ver de Cristal enrage !'],
       conseils: ['Il <b>creuse</b> sous l\'arène : une traînée de poussière te suit, puis il jaillit sous tes pieds. Dashe dès qu\'il tremble !',
@@ -36,7 +36,7 @@
       astuce: 'Ses cristaux te renvoient : frappe-le quand il est coincé après avoir jailli'
     },
     pharaon: {
-      nom: 'Le Pharaon-Scarabée', pv: 44, w: 58, h: 74, coul: [255, 210, 100], proj: 'dard', sbire: 'scarabee', chute: false,
+      nom: 'Le Pharaon-Scarabée', pv: 50, w: 58, h: 74, coul: [255, 210, 100], proj: 'dard', sbire: 'scarabee', chute: false,
       cycles: [['tir', 'charge'], ['tir', 'invoque', 'charge'], ['tir', 'charge', 'tir', 'invoque']],
       vuln: { charge: 2.4 }, phases: ['Le sable se met à couler…', 'Le Pharaon-Scarabée enrage !'],
       conseils: ['Son sceptre lance des <b>dards</b> en éventail : saute entre eux ou coupe-les à l\'épée.',
@@ -45,7 +45,7 @@
       astuce: 'Sa carapace d\'or est trop dure : fais-le foncer dans un mur'
     },
     mere_champignon: {
-      nom: 'La Mère-Champignon', pv: 40, w: 70, h: 70, coul: [120, 255, 220], proj: 'spore', sbire: 'champi', chute: true, fixe: true,
+      nom: 'La Mère-Champignon', pv: 56, w: 70, h: 70, coul: [120, 255, 220], proj: 'spore', sbire: 'champi', chute: true, fixe: true,
       cycles: [['pluie', 'tir', 'repos'], ['pluie', 'invoque', 'tir', 'repos'], ['tir', 'pluie', 'invoque', 'repos']],
       vuln: { repos: 2.6 }, phases: ['Les spores s\'épaississent…', 'La Mère-Champignon enrage !'],
       conseils: ['Elle lâche des <b>spores</b> qui retombent du ciel : surveille les lueurs au sol.',
@@ -54,7 +54,7 @@
       astuce: 'Elle est trop spongieuse : attends qu\'elle reprenne son souffle'
     },
     leviathan: {
-      nom: 'Le Léviathan-Lanterne', pv: 44, w: 76, h: 50, coul: [255, 240, 140], proj: 'bulle', sbire: 'meduse', chute: false, vol: true,
+      nom: 'Le Léviathan-Lanterne', pv: 62, w: 76, h: 50, coul: [255, 240, 140], proj: 'bulle', sbire: 'meduse', chute: false, vol: true,
       cycles: [['plongeon', 'tir', 'aspire'], ['aspire', 'plongeon', 'tir', 'invoque'], ['plongeon', 'plongeon', 'aspire', 'tir']],
       vuln: { plongeon: 2.4 }, phases: ['Les courants se renforcent…', 'Le Léviathan enrage !'],
       conseils: ['Il nage au-dessus de toi puis <b>fonce</b> : son appât s\'allume juste avant, écarte-toi.',
@@ -63,7 +63,7 @@
       astuce: 'Il est trop rapide : attends qu\'il s\'écrase au fond'
     },
     yeti: {
-      nom: 'Le Yéti des Glaces', pv: 46, w: 62, h: 74, coul: [170, 220, 250], proj: 'glacon', sbire: 'esprit_neige', chute: true,
+      nom: 'Le Yéti des Glaces', pv: 68, w: 62, h: 74, coul: [170, 220, 250], proj: 'glacon', sbire: 'esprit_neige', chute: true,
       cycles: [['charge', 'tir'], ['charge', 'tir', 'pluie'], ['charge', 'pluie', 'charge', 'tir']],
       vuln: { charge: 2.4 }, phases: ['La glace craque au plafond…', 'Le Yéti des Glaces enrage !'],
       conseils: ['Il <b>glisse</b> d\'un bout à l\'autre de l\'arène gelée : saute par-dessus.',
@@ -72,7 +72,7 @@
       astuce: 'Sa fourrure est trop épaisse : fais-le glisser jusqu\'au mur'
     },
     roi_spectral: {
-      nom: 'Le Roi Spectral', pv: 46, w: 48, h: 80, coul: [140, 240, 200], proj: 'ame', sbire: 'squelette', chute: false,
+      nom: 'Le Roi Spectral', pv: 74, w: 48, h: 80, coul: [140, 240, 200], proj: 'ame', sbire: 'squelette', chute: false,
       cycles: [['teleport', 'tir', 'invoque'], ['teleport', 'tir', 'teleport', 'invoque'], ['teleport', 'tir', 'teleport', 'tir', 'invoque']],
       vuln: { teleport: 1.9 }, phases: ['Les morts se relèvent…', 'Le Roi Spectral enrage !'],
       conseils: ['Il <b>disparaît</b> et réapparaît près de toi, épée levée.',
@@ -81,7 +81,7 @@
       astuce: 'Tes coups le traversent : frappe-le juste après qu\'il réapparaît'
     },
     seigneur_magma: {
-      nom: 'Le Seigneur de Magma', pv: 50, w: 66, h: 78, coul: [255, 130, 50], proj: 'boule_feu', sbire: 'braisillon', chute: true,
+      nom: 'Le Seigneur de Magma', pv: 82, w: 66, h: 78, coul: [255, 130, 50], proj: 'boule_feu', sbire: 'braisillon', chute: true,
       cycles: [['saut', 'tir'], ['saut', 'pluie', 'tir'], ['saut', 'saut', 'pluie', 'invoque']],
       vuln: { saut: 2.2 }, phases: ['La lave gronde…', 'Le Seigneur de Magma enrage !'],
       conseils: ['Il <b>bondit</b> et fait trembler le sol : saute par-dessus les ondes de lave.',
@@ -90,7 +90,7 @@
       astuce: 'Il est trop brûlant : attends qu\'il refroidisse après un saut'
     },
     horloger: {
-      nom: "L'Horloger", pv: 54, w: 50, h: 84, coul: [240, 200, 120], proj: 'boulet', sbire: 'rouage', chute: false,
+      nom: "L'Horloger", pv: 90, w: 50, h: 84, coul: [240, 200, 120], proj: 'boulet', sbire: 'rouage', chute: false,
       cycles: [['balayage', 'tir', 'midi'], ['balayage', 'invoque', 'teleport', 'midi'], ['balayage', 'balayage', 'tir', 'teleport', 'midi']],
       vuln: { midi: 2.6 }, phases: ['Les rouages s\'emballent…', "L'Horloger enrage !"],
       conseils: ['Ses <b>aiguilles</b> balaient le sol : saute au bon moment.',

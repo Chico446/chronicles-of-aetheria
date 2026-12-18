@@ -131,6 +131,13 @@ body.portrait .tb{width:calc(70px*var(--tbs));height:calc(70px*var(--tbs))}body.
 .keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:14px;margin:8px 0 0}
 .keys kbd{font:600 13px 'Exo 2',sans-serif;background:#0b2230;border:1px solid var(--line);border-radius:6px;padding:1px 7px;white-space:nowrap}
 .gold{color:var(--gold)}
+.tt{font-family:Cinzel,Georgia,serif;margin:16px 0 2px;font-size:18px}
+#tenues{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:8px}
+.ten{background:#071722;border:1px solid rgba(79,209,255,.2);border-radius:10px;padding:6px 6px 8px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
+.ten.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.ten img{width:96px;height:96px;image-rendering:pixelated}
+.ten b{font-size:13px}.ten small{font-size:11px;color:var(--mute)}
+.ten .b{padding:6px 10px;font-size:13px;min-height:0}
 </style>
 <section class="scr" id="sTitle">
  <div class="pan">
@@ -157,6 +164,9 @@ body.portrait .tb{width:calc(70px*var(--tbs));height:calc(70px*var(--tbs))}body.
   <h2>Évolution de Kairo</h2>
   <p class="sub">Dépense tes éclats d'Aether · <span class="bank"><svg viewBox="0 0 12 16"><path d="M6 0 12 7 6 16 0 7Z" fill="#5fe3ff"/></svg><span class="bk">0</span></span></p>
   <div id="ups"></div>
+  <h3 class="tt">Tenues de Kairo</h3>
+  <p class="note">Pour le style uniquement : certaines s'achètent, d'autres sont offertes par les boss.</p>
+  <div id="tenues"></div>
   <div class="row"><button class="b" id="shopPlay">Continuer l'aventure</button><button class="b gh" id="shopBack">Sélection des niveaux</button></div>
  </div>
 </section>
@@ -294,6 +304,7 @@ body.portrait .tb{width:calc(70px*var(--tbs));height:calc(70px*var(--tbs))}body.
 <script src="src/art/mondes/volcan.js"></script>
 <script src="src/art/mondes/horloge.js"></script>
 <script src="src/art/personnages.js"></script>
+<script src="src/art/tenues.js"></script>
 <script src="src/interface.js"></script>
 <script src="src/scenes/SceneJeu.js"></script>
 <script src="src/scenes/boss.js"></script>

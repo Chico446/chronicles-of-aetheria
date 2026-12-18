@@ -164,7 +164,7 @@
       const k = this.pl = {
         x: c.x - 9, y: c.y - 30, w: 18, h: 30, vx: 0, vy: 0, face: 1, onGround: false, coyote: 0, buf: 0, air: 0,
         dashT: 0, dashCD: 0, airDash: 1, dashDir: 1, atkT: 0, atkDur: R.COUP_DUREE, combo: 0, atkQ: false, atkIdle: 0,
-        hit: new Set(), hp: COA.maxHp(), inv: 1, toucheT: 0, flashT: 0, en: R.ENERGIE_MAX, runT: 0, sq: 1, ghosts: [], scarf: null, dead: false, vyAvant: 0
+        hit: new Set(), hp: COA.maxHp(), inv: 1, toucheT: 0, flashT: 0, en: COA.maxEnergie(), runT: 0, sq: 1, ghosts: [], scarf: null, dead: false, vyAvant: 0
       };
       if (!this.kZone) {
         this.kZone = this.add.zone(0, 0, k.w, k.h);
@@ -256,7 +256,7 @@
       if (k.onGround) { k.coyote = R.TEMPS_COYOTE; k.air = 0; k.airDash = 1; if (!wasG && k.vyAvant > 300) { k.sq = 0.78; this.dust(k.x + k.w / 2, k.y + k.h, 8); } }
 
       const dir = (COA.droite() ? 1 : 0) - (COA.gauche() ? 1 : 0);
-      k.inv = Math.max(0, k.inv - dt); k.toucheT = Math.max(0, k.toucheT - dt); k.flashT = Math.max(0, k.flashT - dt); k.en = Math.min(R.ENERGIE_MAX, k.en + dt / COA.rechargeEnergie()); k.dashCD = Math.max(0, k.dashCD - dt); k.coyote = Math.max(0, k.coyote - dt); k.buf = Math.max(0, k.buf - dt);
+      k.inv = Math.max(0, k.inv - dt); k.toucheT = Math.max(0, k.toucheT - dt); k.flashT = Math.max(0, k.flashT - dt); k.en = Math.min(COA.maxEnergie(), k.en + dt / COA.rechargeEnergie()); k.dashCD = Math.max(0, k.dashCD - dt); k.coyote = Math.max(0, k.coyote - dt); k.buf = Math.max(0, k.buf - dt);
       if (inp.jp) { k.buf = R.TAMPON_SAUT; inp.jp = 0; }
       if (inp.dp) {
         inp.dp = 0;
@@ -371,7 +371,7 @@
       const k = this.pl, pcx = k.x + k.w / 2, pcy = k.y + k.h / 2;
       for (const c of this.crystals) {
         if (c.got) continue; const dx = pcx - c.x, dy = pcy - c.y, d = Math.hypot(dx, dy) || 0.001;
-        if (d < 46 && !k.dead) { c.x += dx / d * Math.min(d, 320 * dt); c.y += dy / d * Math.min(d, 320 * dt); }
+        if (d < COA.porteeAimant() && !k.dead) { c.x += dx / d * Math.min(d, (260 + COA.porteeAimant() * 1.5) * dt); c.y += dy / d * Math.min(d, 320 * dt); }
         if (d < 16 && !k.dead) { c.got = true; this.run.cr += c.v; COA.SFX.coin(); this.burst(c.x, c.y, c.v > 1 ? 16 : 7, C.CY, 120); COA.ui.majHUD(); }
       }
       for (const r of this.runes) {

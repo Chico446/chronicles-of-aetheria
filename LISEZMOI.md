@@ -56,3 +56,8 @@ Même limite : en double-clic, les PNG ne peuvent pas être lus par le moteur We
 - Un moteur commun : `src/scenes/boss-mondes.js`. Chaque boss a sa fiche dans `COA.BOSS_MONDES` (PV, attaques par phase, attaque après laquelle il est épuisé et vulnérable, conseils de la carte d'annonce).
 - Arènes `niveaux/arene3` à `arene11` (générées par `niveaux.py`, avec la mécanique du monde). Le portail de chaque niveau mène à son arène.
 - Sprites : `assets/mondes/source/boss_mondes.py` (planche : `assets/bestiaire/planche_boss_3-11.png`).
+
+## Économie et tenues
+- Améliorations (boutique « Évolution de Kairo ») : `COA.AMELIORATIONS` dans `src/reglages.js` (prix par palier). Un premier passage des 11 niveaux rapporte environ 3 500 éclats ; tout acheter en coûte 3 430.
+- Tenues (cosmétiques) : `COA.TENUES` dans `src/reglages.js` (prix, ou boss qui l'offre, couleurs remplacées, couleur d'aura). Recoloration de la feuille de Kairo au chargement : `src/art/tenues.js`.
+- Les PV des boss 3 à 11 montent de 40 à 90 (`COA.BOSS_MONDES`) et les ennemis gagnent 1 PV tous les 3 niveaux, pour suivre la Lame foudroyante.

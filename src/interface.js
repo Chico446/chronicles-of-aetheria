@@ -35,7 +35,7 @@
     // Jauge d'énergie : une case par charge, remplie selon la recharge
     majEnergie() {
       const j = jeu(); if (!j || !j.pl) return;
-      const n = COA.R.ENERGIE_MAX, el = $('energie');
+      const n = COA.maxEnergie(), el = $('energie');
       if (el.children.length !== n) el.innerHTML = '<i><b></b></i>'.repeat(n);
       const en = j.pl.en, cles = Math.round(en * 50);
       if (cles === ui._enCle) return; ui._enCle = cles;
@@ -94,10 +94,28 @@
         '<span><kbd>Joystick</kbd></span><span>Se déplacer : pose le pouce à gauche de l\'écran et incline-le</span><span><kbd>SAUT</kbd></span><span>Sauter · 2e appui en l\'air : double saut · maintenir : saut plus haut</span><span><kbd>ÉPÉE</kbd></span><span>Attaquer · 3 appuis rapides : combo électrique</span><span><kbd>DASH</kbd></span><span>Ruée électrique, invulnérable · coûte 1 charge d\'énergie (jauge bleue, 1 charge revient par seconde)</span><span><kbd>II</kbd></span><span>Pause</span>' :
         '<span><kbd>← →</kbd> <kbd>Q D</kbd></span><span>Se déplacer</span><span><kbd>Espace</kbd> <kbd>Z</kbd> <kbd>↑</kbd></span><span>Sauter · 2e appui en l\'air : double saut · maintenir : saut plus haut</span><span><kbd>X</kbd> <kbd>J</kbd></span><span>Attaquer · 3 appuis rapides : combo électrique</span><span><kbd>C</kbd> <kbd>K</kbd> <kbd>Maj</kbd></span><span>Dash, invulnérable · coûte 1 charge d\'énergie (jauge bleue, 1 charge revient par seconde)</span><span><kbd>Échap</kbd> <kbd>P</kbd></span><span>Pause</span>';
     },
+    listeTenues() {
+      const PG = COA.PG, act = COA.tenueActive();
+      if (!Object.keys(COA.TENUES_IMG).length && COA.preparerTenues) COA.preparerTenues(() => ui.listeTenues());
+      $('tenues').innerHTML = COA.TENUES.map(t => {
+        const a = COA.TENUES_IMG[t.id], ok = COA.tenuePossedee(t), on = t.id === act.id;
+        const info = t.boss ? 'Offerte : bats ' + ((COA.infoNiveau(t.boss) || {}).arene || 'le boss').replace(/^L/, 'l') : t.prix ? t.prix + ' éclats' : 'Tenue de départ';
+        const btn = on ? '<button class="b gh" disabled>Portée</button>'
+          : ok ? `<button class="b" data-tenue="${t.id}">Porter</button>`
+          : t.boss ? '<button class="b gh" disabled>Verrouillée</button>'
+          : `<button class="b" data-tenue="${t.id}" ${PG.bank < t.prix ? 'disabled' : ''}>Acheter · ${t.prix}</button>`;
+        return `<div class="ten${on ? ' on' : ''}">${a ? `<img src="${a.apercu}" alt="">` : '<div style="height:96px"></div>'}<b>${t.nom}</b><small>${info}</small>${btn}</div>`;
+      }).join('');
+    },
     rafraichir() {
       const PG = COA.PG;
       document.querySelectorAll('.bk').forEach(e => e.textContent = PG.bank);
       ui.listeNiveaux();
+      $('ups').innerHTML = COA.AMELIORATIONS.map(u => {
+        const lv = PG.upg[u.id] || 0, mx = lv >= u.max, cost = mx ? 0 : u.c[lv];
+        return `<div class="up"><div><b>${u.n}</b><span class="pips">${Array.from({ length: u.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span><small>${u.d}</small></div><button class="b${mx ? ' gh' : ''}" data-u="${u.id}" ${mx || PG.bank < cost ? 'disabled' : ''}>${mx ? 'Maximum' : 'Acheter · ' + cost}</button></div>`;
+      }).join('');
+      ui.listeTenues();
       $('deadSub').textContent = jeu() && jeu().boss ? 'Le combat contre le boss recommence depuis le début.' : 'Les éclats ramassés depuis le début du niveau sont conservés.';
       $('pMute').textContent = 'Son : ' + (COA.muted ? 'coupé' : 'activé');
       $('keys1').innerHTML = $('keys2').innerHTML = ui.keysHTML();
@@ -149,6 +167,15 @@
       const u = COA.AMELIORATIONS.find(x => x.id === b.dataset.u), lv = COA.PG.upg[u.id];
       if (lv >= u.max || COA.PG.bank < u.c[lv]) return;
       COA.PG.bank -= u.c[lv]; COA.PG.upg[u.id]++; COA.sauver(); COA.SFX.buy(); ui.toast(u.n + ' débloqué !', true); ui.rafraichir();
+    });
+    $('tenues').addEventListener('click', e => {
+      const b = e.target.closest('button[data-tenue]'); if (!b || b.disabled) return;
+      const t = COA.TENUES.find(x => x.id === b.dataset.tenue), PG = COA.PG;
+      if (!COA.tenuePossedee(t)) {
+        if (t.boss || PG.bank < t.prix) return;
+        PG.bank -= t.prix; PG.tenues = (PG.tenues || []).concat(t.id); COA.SFX.buy(); ui.toast(t.nom + ' achetée !', true);
+      }
+      PG.tenue = t.id; COA.sauver(); ui.rafraichir();
     });
     // Mise en pause automatique si on quitte l'appli ou l'onglet
     addEventListener('blur', () => { COA.relacherTout(); if (jeu() && jeu().etat === 'play') jeu().pause(); });

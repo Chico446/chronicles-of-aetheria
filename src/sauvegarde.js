@@ -1,7 +1,7 @@
 /* Sauvegarde de la progression dans le navigateur (localStorage) */
 (function () {
   const CLE = 'coa-phaser-v1';
-  const defaut = () => ({ bank: 0, upg: { hp: 0, dmg: 0, dash: 0, jump: 0 }, best: 0, runes: [], done: false, plays: 0, boss: false, bossBest: 0, niv: {} });
+  const defaut = () => ({ bank: 0, upg: { hp: 0, dmg: 0, dash: 0, jump: 0, energie: 0, aimant: 0 }, tenue: 'orage', tenues: ['orage'], best: 0, runes: [], done: false, plays: 0, boss: false, bossBest: 0, niv: {} });
 
   COA.PG = defaut();
   COA.muted = false;
@@ -48,6 +48,11 @@
   // Valeurs qui dépendent des améliorations achetées
   COA.maxHp = () => COA.R.VIE_DE_BASE + COA.PG.upg.hp;
   COA.dmgBase = () => 1 + COA.PG.upg.dmg;
-  COA.rechargeEnergie = () => COA.PG.upg.dash ? COA.R.ENERGIE_RECHARGE_AMELIOREE : COA.R.ENERGIE_RECHARGE; // s par charge
+  COA.rechargeEnergie = () => COA.R.ENERGIE_RECHARGE / COA.R.ENERGIE_RECHARGE_PALIERS[COA.PG.upg.dash || 0]; // s par charge
+  COA.maxEnergie = () => COA.R.ENERGIE_MAX + (COA.PG.upg.energie || 0);
+  COA.porteeAimant = () => COA.R.AIMANT_PORTEE[COA.PG.upg.aimant || 0];
+  /* Tenues : achetées ou offertes par un boss vaincu */
+  COA.tenuePossedee = t => t.prix === 0 || (COA.PG.tenues || []).includes(t.id) || (t.boss && COA.etatNiveau(t.boss).fait);
+  COA.tenueActive = () => COA.TENUES.find(t => t.id === COA.PG.tenue && COA.tenuePossedee(t)) || COA.TENUES[0];
   COA.maxAir = () => 1 + COA.PG.upg.jump;
 })();

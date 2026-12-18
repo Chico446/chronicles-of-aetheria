@@ -136,7 +136,55 @@
     }
   };
 
-  // ---------- Ennemis ----------
+  // ---------- Ennemis en pixel art (src/art/ennemis-decor-sprites.js) ----------
+  // Un sprite Phaser par ennemi, créé à la demande. Repli sur l'ancien dessin par code si l'image manque.
+  function spriteEnnemi(scene, e, nom, ox, oy) {
+    const key = 'px-' + nom;
+    if (!COA.SPRITES_PX || !scene.textures.exists(key)) return null;
+    if (!e.spr || !e.spr.scene) {
+      const S = COA.SPRITES_PX[nom];
+      e.spr = scene.add.sprite(0, 0, key, 0).setOrigin(ox, oy == null ? (S.piedY + 1) / S.taille : oy).setDepth(D.OBJETS);
+      scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
+    return e.spr;
+  }
+  // Flash blanc quand l'ennemi est touché
+  function flash(sp, f) { if (f) sp.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else sp.clearTint().setTintMode(Phaser.TintModes.MULTIPLY); }
+
+  COA.dessinerGobelin = function (p, H, e) {
+    const S = COA.SPRITES_PX, nom = e.k === 'b' ? 'gobelin_bouclier' : 'gobelin';
+    const sp = spriteEnnemi(p.g.scene, e, nom, 0.5);
+    if (!sp) return COA.dessinerSpore(p, H, e);
+    const cx = e.x + e.w / 2, fy = e.y + e.h, f = e.flash > 0;
+    const im = e.k === 'b' && e.garde > 0 ? S[nom].parade : S[nom].marche[Math.floor(e.t * (e.k === 'b' ? 7 : 9)) % 4];
+    sp.setVisible(true).setPosition(Math.round(cx), Math.round(fy)).setFrame(im).setFlipX(e.dir < 0);
+    flash(sp, f);
+    if (!f) H.ajoute(cx + e.dir * 4, fy - 23, 10, C.ORA, 0.22, D.OBJETS_HALO_AVANT);
+  };
+
+  COA.dessinerChauveSouris = function (p, H, e) {
+    const S = COA.SPRITES_PX, cx = e.x + e.w / 2, cy = e.y + e.h / 2, f = e.flash > 0;
+    const sp = spriteEnnemi(p.g.scene, e, 'chauve_souris', 0.5, 0.5);
+    if (!sp) return COA.dessinerFeuFollet(p, H, e);
+    sp.setVisible(true).setPosition(Math.round(cx), Math.round(cy)).setFrame(S.chauve_souris.vol[Math.floor(e.t * 10) % 4]).setFlipX(e.dir < 0);
+    flash(sp, f);
+    H.ajoute(cx, cy, 24, C.MAG, f ? 0.6 : 0.16, D.OBJETS_HALO);
+    if (!f) H.ajoute(cx, cy - 6, 8, C.ORA, 0.45, D.OBJETS_HALO_AVANT);
+  };
+
+  // Golem : marche, se prépare (yeux rouges), puis charge
+  COA.dessinerGolemPx = function (p, H, e) {
+    const S = COA.SPRITES_PX.golem, cx = e.x + e.w / 2, fy = e.y + e.h, f = e.flash > 0, w = e.st === 'wind';
+    const sp = spriteEnnemi(p.g.scene, e, 'golem', 0.5); if (!sp) return false;
+    const sh = w ? Math.round((Math.random() - .5) * 2) : 0;
+    const im = w ? S.prepare : e.st === 'lunge' ? S.charge : S.marche[Math.floor(e.t * 5) % 4];
+    sp.setVisible(true).setPosition(Math.round(cx + sh), Math.round(fy)).setFrame(im).setFlipX(e.dir < 0);
+    flash(sp, f);
+    if (!f) H.ajoute(cx + e.dir * 7, fy - 37, w ? 20 : 12, w ? [255, 70, 70] : C.ORA, w ? 0.7 : 0.35, D.OBJETS_HALO_AVANT);
+    return true;
+  };
+
+  // ---------- Anciens dessins par code (repli) ----------
   COA.dessinerSpore = function (p, H, e) {
     const cx = e.x + e.w / 2, fy = e.y + e.h, f = e.flash > 0, b = Math.abs(Math.sin(e.t * 8)) * 2;
     p.save(); p.translate(cx, fy);
@@ -162,6 +210,7 @@
   };
 
   COA.dessinerGolem = function (p, H, e) {
+    if (COA.dessinerGolemPx(p, H, e)) return;
     const cx = e.x + e.w / 2, fy = e.y + e.h, f = e.flash > 0, w = e.st === 'wind', sh = w ? (Math.random() - .5) * 2.5 : 0, lean = e.st === 'lunge' ? e.dir * 4 : 0;
     p.save(); p.translate(cx + sh, fy); p.scale(e.dir, 1);
     const stone = f ? '#ffffff' : '#3a4641', dk = f ? '#ffffff' : '#26302c', moss = f ? '#ffffff' : '#4f9a4f';

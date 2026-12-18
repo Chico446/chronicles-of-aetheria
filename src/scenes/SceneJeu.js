@@ -11,6 +11,14 @@
   class SceneJeu extends Phaser.Scene {
     constructor() { super('Jeu'); }
 
+    // Sprites pixel art (ennemis + tuiles), intégrés en base64 : marche aussi en double-clic
+    preload() {
+      const S = COA.SPRITES_PX; if (!S) return;
+      for (const n of ['gobelin', 'gobelin_bouclier', 'golem', 'chauve_souris'])
+        this.load.spritesheet('px-' + n, S[n].png, { frameWidth: S[n].taille, frameHeight: S[n].taille });
+      this.load.image('px-tuiles', S.tuiles.png);
+    }
+
     create() {
       COA.jeu = this;
       this.W = R.LARGEUR; this.H = R.HAUTEUR;
@@ -104,12 +112,15 @@
       const p = parType('portail')[0]; this.portail = p ? { x: p.x, y: p.y } : null;
       this.panneaux = parType('panneau').map(o => ({ x: o.x, y: o.y, t: COA.prop(o.o, COA.isTouch ? 'texte_tactile' : 'texte_clavier', '') }));
 
-      (this.enemies || []).forEach(e => e.zone && e.zone.destroy());
+      (this.enemies || []).forEach(e => { if (e.zone) e.zone.destroy(); if (e.spr) e.spr.destroy(); });
       this.enemies = [];
       for (const o of niv.objets) {
-        if (o.type === 'spore') this.enemies.push(this.creerEnnemi({ k: 's', x: o.x - 11, y: o.y - 22, w: 22, h: 22, vx: 0, vy: 0, dir: -1, hp: 2, t: h2(o.x, 1) * 5 }));
-        else if (o.type === 'feu_follet') this.enemies.push({ k: 'w', ax: o.x, ay: o.y, x: o.x - 10, y: o.y - 10, w: 20, h: 20, hp: 1, flash: 0, dead: false, t: h2(o.x, 2) * 6, ox: 0, oy: 0 });
-        else if (o.type === 'golem') this.enemies.push(this.creerEnnemi({ k: 'g', x: o.x - 23, y: o.y - 54, w: 46, h: 54, vx: 0, vy: 0, dir: -1, hp: 7, t: 0, st: 'walk', stT: 2.2, minX: COA.prop(o.o, 'zone_min', o.x - 300), maxX: COA.prop(o.o, 'zone_max', o.x + 300) }));
+        const t = o.type;
+        // « spore » et « feu_follet » : anciens noms, gardés pour les vieilles cartes
+        if (t === 'gobelin' || t === 'spore') this.enemies.push(this.creerEnnemi({ k: 's', x: o.x - 10, y: o.y - 28, w: 20, h: 28, vx: 0, vy: 0, dir: -1, hp: 2, t: h2(o.x, 1) * 5 }));
+        else if (t === 'gobelin_bouclier') this.enemies.push(this.creerEnnemi({ k: 'b', x: o.x - 11, y: o.y - 30, w: 22, h: 30, vx: 0, vy: 0, dir: -1, hp: 3, t: h2(o.x, 1) * 5, garde: 0 }));
+        else if (t === 'chauve_souris' || t === 'feu_follet') this.enemies.push({ k: 'w', ax: o.x, ay: o.y, x: o.x - 13, y: o.y - 10, w: 26, h: 20, hp: 1, flash: 0, dead: false, t: h2(o.x, 2) * 6, ox: 0, oy: 0 });
+        else if (t === 'golem') this.enemies.push(this.creerEnnemi({ k: 'g', x: o.x - 23, y: o.y - 54, w: 46, h: 54, vx: 0, vy: 0, dir: -1, hp: 7, t: 0, st: 'walk', stT: 2.2, minX: COA.prop(o.o, 'zone_min', o.x - 300), maxX: COA.prop(o.o, 'zone_max', o.x + 300) }));
       }
       this.orbs = []; this.parts = []; this.cpIdx = 0;
       this.secrets.forEach(z => { z.rev = false; z.a = 1; });
@@ -175,8 +186,19 @@
       const hp = k.hp; this.spawnPlayer(); this.pl.hp = hp; this.pl.inv = 1.3; COA.ui.majHUD(); COA.ui.toast('Chute ! −1 point de vie');
     }
     hitEnemy(e, d, face, big) {
+      // Gobelin à bouclier : pare les coups portés de face (sauf le 3e coup du combo)
+      if (e.k === 'b' && !big && face === -e.dir) {
+        e.garde = 0.45; e.vx = face * 90;
+        const k = this.pl; k.vx = -face * 200; this.kZone.body.setVelocity(k.vx, k.vy);
+        this.figer(0.04); this.shake(2); COA.SFX.hit();
+        const sx = e.x + e.w / 2 + e.dir * 10, sy = e.y + e.h / 2;
+        this.burst(sx, sy, 10, C.ORA, 190);
+        if (!this.astuceBouclier) { this.astuceBouclier = true; COA.ui.toast('Paré ! Frappe-le dans le dos ou finis ton combo'); }
+        return;
+      }
+      if (e.k === 'b' && big) e.garde = 0;
       e.hp -= d; e.flash = 0.13;
-      if (e.k === 's') { e.vx = face * (big ? 330 : 210); e.vy = -(big ? 260 : 150); }
+      if (e.k === 's' || e.k === 'b') { e.vx = face * (big ? 330 : 210); e.vy = -(big ? 260 : 150); }
       else if (e.k === 'w') e.ox += face * (big ? 44 : 26);
       else e.vx = face * (big ? 140 : 60);
       this.figer(big ? 0.09 : 0.05); this.shake(big ? 5 : 2.5); COA.SFX.hit();
@@ -187,8 +209,8 @@
     killEnemy(e) {
       e.dead = true; this.run.kills++; COA.SFX.kill();
       if (e.zone) e.zone.body.enable = false;
-      const cx = e.x + e.w / 2, cy = e.y + e.h / 2, n = e.k === 's' ? 2 : e.k === 'w' ? 1 : 12;
-      this.burst(cx, cy, e.k === 'g' ? 50 : 22, e.k === 's' ? C.ORA : e.k === 'w' ? C.MAG : C.GRN, e.k === 'g' ? 280 : 200);
+      const cx = e.x + e.w / 2, cy = e.y + e.h / 2, n = e.k === 's' ? 2 : e.k === 'b' ? 4 : e.k === 'w' ? 1 : 12;
+      this.burst(cx, cy, e.k === 'g' ? 50 : 22, e.k === 's' || e.k === 'b' ? C.ORA : e.k === 'w' ? C.MAG : C.GRN, e.k === 'g' ? 280 : 200);
       for (let i = 0; i < n; i++) this.orbs.push({ x: cx, y: cy, vx: (Math.random() - .5) * 240, vy: -120 - Math.random() * 200, t: 0 });
       if (e.k === 'g') { this.shake(9); COA.ui.toast('Golem de mousse vaincu !', true); }
     }
@@ -279,18 +301,19 @@
         if (e.dead) continue;
         e.t += dt; e.flash = Math.max(0, e.flash - dt);
         if (e.zone) { const b = e.zone.body; e.x = b.x; e.y = b.y; e.vx = b.velocity.x; e.vy = b.velocity.y; e.onGround = b.blocked.down; e.hitWall = b.blocked.left || b.blocked.right; }
-        if (e.k === 's') {        // Spore : marche, fait demi-tour au mur ou au bord du vide
+        if (e.k === 's' || e.k === 'b') { // Gobelins : marchent, font demi-tour au mur ou au bord du vide
+          if (e.k === 'b') e.garde = Math.max(0, e.garde - dt);
           if (e.hitWall) e.dir = (e.zone.body.blocked.left ? 1 : -1);
           if (e.onGround) { const fx = e.dir > 0 ? e.x + e.w + 2 : e.x - 2, b = at(Math.floor(fx / T), Math.floor((e.y + e.h + 4) / T)); if (b !== 1 && b !== 2) e.dir *= -1; }
-          e.vx = approach(e.vx, e.dir * 45, 500 * dt); e.vy = Math.min(e.vy + 2000 * dt, 700);
+          e.vx = approach(e.vx, e.garde > 0 ? 0 : e.dir * (e.k === 'b' ? 35 : 55), 500 * dt); e.vy = Math.min(e.vy + 2000 * dt, 700);
           e.zone.body.setVelocity(e.vx, e.vy);
           if (e.y > this.MAPH + 60) { e.dead = true; e.zone.body.enable = false; }
-        } else if (e.k === 'w') { // Feu follet : flotte et s'approche de Kairo
+        } else if (e.k === 'w') { // Chauve-souris : vole et fonce vers Kairo
           const dx = k.x + k.w / 2 - (e.x + 10), dy = k.y + 12 - (e.y + 10), d = Math.hypot(dx, dy);
           if (d < 170 && !k.dead) { e.ox = approach(e.ox, clamp(dx * 0.6, -70, 70), 55 * dt); e.oy = approach(e.oy, clamp(dy * 0.6, -50, 60), 55 * dt); }
           else { e.ox = approach(e.ox, 0, 40 * dt); e.oy = approach(e.oy, 0, 40 * dt); }
-          e.x = e.ax + Math.sin(e.t * 1.2) * 42 + e.ox - 10; e.y = e.ay + Math.sin(e.t * 2.1) * 16 + e.oy - 10;
-          if (Math.random() < 0.25) this.part({ x: e.x + 10 + (Math.random() - .5) * 10, y: e.y + 10 + (Math.random() - .5) * 10, vy: -20, life: 0.5, s: 2.5, c: [120, 40, 140], glow: false });
+          e.x = e.ax + Math.sin(e.t * 1.2) * 42 + e.ox - 13; e.y = e.ay + Math.sin(e.t * 2.1) * 16 + e.oy - 10; e.dir = Math.cos(e.t * 1.2) + e.ox * 0.02 >= 0 ? 1 : -1;
+          
         } else {                  // Golem : marche, se prépare (yeux rouges), puis charge
           e.vy = Math.min(e.vy + 2000 * dt, 700);
           const px = k.x + k.w / 2, ex = e.x + e.w / 2, near = !k.dead && Math.abs(px - ex) < 330 && Math.abs(k.y - e.y) < 170;
@@ -444,7 +467,7 @@
       const po = this.pObjets; po.clear();
       for (const c of this.crystals) if (!c.got && inView(c.x, 30)) COA.dessinerEclat(po, Hl, tm, c);
       for (const r of this.runes) if (!r.got && inView(r.x, 40)) COA.dessinerRune(po, Hl, tm, r);
-      for (const e of this.enemies) { if (e.dead || !inView(e.x, 80)) continue; if (e.k === 's') COA.dessinerSpore(po, Hl, e); else if (e.k === 'w') COA.dessinerFeuFollet(po, Hl, e); else COA.dessinerGolem(po, Hl, e); }
+      for (const e of this.enemies) { if (e.spr) e.spr.setVisible(false); if (e.dead || !inView(e.x, 80)) continue; if (e.k === 's' || e.k === 'b') COA.dessinerGobelin(po, Hl, e); else if (e.k === 'w') COA.dessinerChauveSouris(po, Hl, e); else COA.dessinerGolem(po, Hl, e); }
 
       // Kairo
       const pk = this.pKairo; pk.clear();

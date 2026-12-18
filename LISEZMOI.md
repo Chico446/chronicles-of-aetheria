@@ -17,7 +17,7 @@ L'ancien prototype reste intact dans `../Code du jeu/`.
 | `src/controles.js` | Clavier et boutons tactiles |
 | `src/interface.js` | Menus, écran d'évolution, HUD |
 | `src/niveau.js` | Lecture des cartes Tiled |
-| `src/art/` | Visuels **provisoires** dessinés par code (à remplacer par des PNG) |
+| `src/art/` | Visuels : sprites pixel art intégrés (Kairo, ennemis, tuiles) + effets dessinés par code |
 | `src/sons.js` | Sons synthétisés provisoires |
 | `niveaux/` | Le niveau 1 au format Tiled |
 | `assets/` | Futurs PNG (sprites, tuiles) et sons |
@@ -25,7 +25,7 @@ L'ancien prototype reste intact dans `../Code du jeu/`.
 ## Modifier un niveau avec Tiled (gratuit : https://www.mapeditor.org)
 1. Ouvre `niveaux/niveau1.tmj` dans Tiled.
 2. Calques : **Terrain** (sol, plateformes, ronces), **Secrets** (faux murs), **Objets** (points).
-3. Types d'objets reconnus : `checkpoint`, `eclat` (propriété `valeur`), `rune` (`id`), `spore`, `feu_follet`, `golem` (`zone_min`, `zone_max` en pixels), `panneau` (`texte_tactile`, `texte_clavier`), `portail`.
+3. Types d'objets reconnus : `checkpoint`, `eclat` (propriété `valeur`), `rune` (`id`), `gobelin`, `gobelin_bouclier` (pare les coups de face : frappe-le dans le dos ou avec le 3e coup du combo), `chauve_souris`, `golem` (`zone_min`, `zone_max` en pixels), `panneau` (`texte_tactile`, `texte_clavier`), `portail`.
 4. Enregistre (`.tmj`), puis **Fichier > Exporter sous… > JavaScript map files (*.js)** vers `niveaux/niveau1.js` (écrase l'ancien). C'est ce fichier `.js` que le jeu lit.
 5. Recharge la page.
 

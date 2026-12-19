@@ -85,14 +85,14 @@
           : e.fait ? (n.arene ? 'Vaincu · record ' : 'Record ') + COA.fmt(e.best) + (runes.length ? ' · runes ' + nr + '/' + runes.length : '')
           : n.arene ? 'Le boss t\'attend' : 'Jamais terminé';
         const art = M ? `style="background-image:url(${M.fonds[M.fonds.length - 1]}),url(${M.fonds[0]}),linear-gradient(180deg,${M.config.ciel[0]},${M.config.ciel[1]})"` : '';
-        return `<button class="card${n.arene ? ' lb' : ''}${M ? ' monde' : ''}" data-niv="${n.cle}" ${ouvert ? '' : 'disabled'}><div class="art" ${art}><i></i>${n.arene ? '<em data-boss="' + (n.cle === 'arene' ? 'geolier' : n.cle === 'arene2' ? 'griffon' : '') + '"></em>' : ''}</div><div class="tx"><b>${titre}</b><small>${detail}</small></div></button>`;
+        return `<button class="card${n.arene ? ' lb' : ''}${M ? ' monde' : ''}" data-niv="${n.cle}" ${ouvert ? '' : 'disabled'}><div class="art" ${art}><i></i>${n.arene ? '<em data-boss="' + (((COA.lireNiveau(n.cle).objets || []).find(o => COA.BOSS_INFO[o.type]) || {}).type || '') + '"></em>' : ''}</div><div class="tx"><b>${titre}</b><small>${detail}</small></div></button>`;
       }).join('');
       L.querySelectorAll('em[data-boss]').forEach(e => ui.imageBoss(e, e.dataset.boss, 1));
     },
     keysHTML() {
       return COA.isTouch ?
-        '<span><kbd>Joystick</kbd></span><span>Se déplacer : pose le pouce à gauche de l\'écran et incline-le</span><span><kbd>SAUT</kbd></span><span>Sauter · 2e appui en l\'air : double saut · maintenir : saut plus haut</span><span><kbd>ÉPÉE</kbd></span><span>Attaquer · 3 appuis rapides : combo électrique</span><span><kbd>DASH</kbd></span><span>Ruée électrique, invulnérable · coûte 1 charge d\'énergie (jauge bleue, 1 charge revient par seconde)</span><span><kbd>II</kbd></span><span>Pause</span>' :
-        '<span><kbd>← →</kbd> <kbd>Q D</kbd></span><span>Se déplacer</span><span><kbd>Espace</kbd> <kbd>Z</kbd> <kbd>↑</kbd></span><span>Sauter · 2e appui en l\'air : double saut · maintenir : saut plus haut</span><span><kbd>X</kbd> <kbd>J</kbd></span><span>Attaquer · 3 appuis rapides : combo électrique</span><span><kbd>C</kbd> <kbd>K</kbd> <kbd>Maj</kbd></span><span>Dash, invulnérable · coûte 1 charge d\'énergie (jauge bleue, 1 charge revient par seconde)</span><span><kbd>Échap</kbd> <kbd>P</kbd></span><span>Pause</span>';
+        '<span><kbd>Joystick</kbd></span><span>Se déplacer : pose le pouce à gauche de l\'écran et incline-le</span><span><kbd>SAUT</kbd></span><span>Sauter · 2e appui en l\'air : double saut · maintenir : saut plus haut</span><span><kbd>ÉPÉE</kbd></span><span>Attaquer · 3 appuis rapides : combo électrique</span><span><kbd>DASH</kbd></span><span>Ruée électrique, invulnérable · coûte 1 charge d\'énergie (jauge bleue, qui se recharge toute seule)</span><span><kbd>II</kbd></span><span>Pause</span>' :
+        '<span><kbd>← →</kbd> <kbd>Q D</kbd></span><span>Se déplacer</span><span><kbd>Espace</kbd> <kbd>Z</kbd> <kbd>↑</kbd></span><span>Sauter · 2e appui en l\'air : double saut · maintenir : saut plus haut</span><span><kbd>X</kbd> <kbd>J</kbd></span><span>Attaquer · 3 appuis rapides : combo électrique</span><span><kbd>C</kbd> <kbd>K</kbd> <kbd>Maj</kbd></span><span>Dash, invulnérable · coûte 1 charge d\'énergie (jauge bleue, qui se recharge toute seule)</span><span><kbd>Échap</kbd> <kbd>P</kbd></span><span>Pause</span>';
     },
     listeTenues() {
       const PG = COA.PG, act = COA.tenueActive();

@@ -403,7 +403,15 @@
       this.parts = this.parts.filter(p => p.t < p.life); if (this.parts.length > 500) this.parts.splice(0, this.parts.length - 500);
     }
     updCam(dt) {
-      const k = this.pl, tx = clamp(k.x + k.w / 2 - this.W * 0.42 + k.face * 46, 0, this.MAPW - this.W), ty = clamp(k.y + k.h - this.H * 0.62, 0, this.MAPH - this.H);
+      const k = this.pl, kx = k.x + k.w / 2;
+      let tx = clamp(kx - this.W * 0.42 + k.face * 46, 0, this.MAPW - this.W);
+      // Combat de boss : la caméra cadre Kairo ET le boss (Kairo reste à l'écran)
+      const b = this.boss;
+      if (b && b.st !== 'vaincu' && b.vis !== false) {
+        const bx = b.x + b.w / 2, mid = kx * 0.55 + bx * 0.45;
+        tx = clamp(clamp(mid - this.W / 2, kx - this.W * 0.82, kx - this.W * 0.18), 0, this.MAPW - this.W);
+      }
+      const ty = clamp(k.y + k.h - this.H * 0.62, 0, this.MAPH - this.H);
       this.cam.x += (tx - this.cam.x) * Math.min(1, dt * 5); this.cam.y += (ty - this.cam.y) * Math.min(1, dt * 4);
     }
 

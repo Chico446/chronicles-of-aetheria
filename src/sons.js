@@ -1,15 +1,17 @@
 /* Effets sonores synthétisés (aucun fichier audio pour l'instant).
    Plus tard : remplace-les par de vrais sons avec this.load.audio() dans Phaser. */
 (function () {
-  let ac = null, master = null, coinT = 0;
+  let ac = null, master = null, racine = null, coinT = 0;
   COA.audioOn = function () {
     try {
-      if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0.32; master.connect(ac.destination); }
+      if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); racine = ac.createGain(); racine.gain.value = 0.32; racine.connect(ac.destination); master = ac.createGain(); master.connect(racine); }
+      master.gain.value = COA.volEffets ? COA.volEffets() : 1;
       if (ac.state === 'suspended') ac.resume();
     } catch (e) { ac = null; }
     if (ac && COA.musique) COA.musique.demarrer();
   };
-  COA.audio = () => ac && { ac, master };
+  COA.audio = () => ac && { ac, master, racine };   // master = effets (volume réglable), racine = sortie générale
+  COA.majVolumes = () => { if (ac) master.gain.setTargetAtTime(COA.volEffets(), ac.currentTime, 0.05); };
   function tone(f, d, type, v, f2) {
     if (!ac || COA.muted) return;
     try {

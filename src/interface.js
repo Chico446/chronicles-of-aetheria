@@ -223,7 +223,7 @@
       COA.boutons[i.dataset.k] = +i.value; i.nextElementSibling.textContent = i.value + i.nextElementSibling.dataset.u;
       COA.appliquerBoutons(); dispatchEvent(new Event('resize'));
     });
-    on('btnDefaut', () => { COA.boutons = Object.assign({}, COA.BOUTONS_DEFAUT, { pos: {}, zoom: COA.boutons.zoom, calme: COA.boutons.calme }); COA.appliquerBoutons(); COA.placerBoutons(); majCurseurs(); dispatchEvent(new Event('resize')); });
+    on('btnDefaut', () => { COA.boutons = Object.assign({}, COA.BOUTONS_DEFAUT, { pos: {}, zoom: COA.boutons.zoom, calme: COA.boutons.calme, musique: COA.boutons.musique, effets: COA.boutons.effets }); COA.appliquerBoutons(); COA.placerBoutons(); majCurseurs(); dispatchEvent(new Event('resize')); });
     on('btnOk', () => { COA.sauver(); ui.show(retourBoutons); });
     $('ups').addEventListener('click', e => {
       const g = e.target.closest('button[data-g]');

@@ -300,6 +300,8 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
  <div class="pan">
   <h2>Réglages</h2>
   <div class="reg2"><span>Caméra <small style="color:var(--mute)">(hors boss)</small></span><div class="diffs" id="zooms"><button data-z="100">Normale</button><button data-z="120">Proche</button><button data-z="140">Très proche</button></div>
+  <span>Musique</span><div class="diffs" id="volMus"><button data-v="0">Coupée</button><button data-v="35">Basse</button><button data-v="70">Moyenne</button><button data-v="100">Forte</button></div>
+  <span>Effets sonores</span><div class="diffs" id="volEff"><button data-v="0">Coupés</button><button data-v="35">Bas</button><button data-v="70">Moyens</button><button data-v="100">Forts</button></div>
   <span>Réduire secousses et flashs</span><div class="diffs"><button id="calme">Désactivé</button></div></div>
   <p class="sub">Boutons tactiles : ils s'affichent en bas pour que tu voies le résultat.</p>
   <div class="reg" id="regBtn">
@@ -413,5 +415,6 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
 <script src="src/scenes/histoire-moteur.js"></script>
 <script src="src/extras.js"></script>
 <script src="src/main.js"></script>
+<script>if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>

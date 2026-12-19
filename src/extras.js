@@ -271,6 +271,8 @@
     on('goRuee', () => { COA.audioOn(); COA.lancerRuee(); });
     // Réglages : zoom et confort
     $('zooms').addEventListener('click', e => { const b = e.target.closest('button[data-z]'); if (!b) return; COA.boutons.zoom = +b.dataset.z; COA.sauver(); majReglages(); dispatchEvent(new Event('resize')); });
+    $('volMus').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; COA.boutons.musique = +b.dataset.v; COA.sauver(); majReglages(); });
+    $('volEff').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; COA.boutons.effets = +b.dataset.v; COA.sauver(); COA.majVolumes && COA.majVolumes(); majReglages(); COA.SFX.dj && COA.SFX.dj(); });
     on('calme', () => { COA.boutons.calme = !COA.boutons.calme; COA.sauver(); majReglages(); });
     on('btnDeplacer', debutDeplacer);
     on('depOk', finDeplacer);
@@ -279,6 +281,8 @@
   };
   function majReglages() {
     document.querySelectorAll('#zooms button').forEach(b => b.classList.toggle('on', +b.dataset.z === (COA.boutons.zoom || 100)));
+    document.querySelectorAll('#volMus button').forEach(b => b.classList.toggle('on', +b.dataset.v === (COA.boutons.musique ?? 100)));
+    document.querySelectorAll('#volEff button').forEach(b => b.classList.toggle('on', +b.dataset.v === (COA.boutons.effets ?? 100)));
     $('calme').textContent = COA.boutons.calme ? 'Activé' : 'Désactivé'; $('calme').classList.toggle('on', !!COA.boutons.calme);
   }
   COA.majReglages = majReglages;

@@ -88,7 +88,7 @@
   const M = COA.musique;
   if (M) {
     let audio = null, pisteCle = null, fondu = null;
-    const volume = () => (COA.R_PISTES || {}).VOLUME || 0.6;
+    const volume = () => ((COA.R_PISTES || {}).VOLUME || 0.6) * (COA.volMusique ? COA.volMusique() : 1);
     function couper(a) {
       if (!a) return; const v0 = a.volume, d = ((COA.R_PISTES || {}).FONDU || 0.8) * 1000, t0 = Date.now();
       const id = setInterval(() => { const u = Math.min(1, (Date.now() - t0) / d); try { a.volume = v0 * (1 - u); } catch (e) {} if (u >= 1) { clearInterval(id); a.pause(); } }, 50);
@@ -115,7 +115,7 @@
     M.demarrer = function () { if (audio && audio.paused) audio.play().catch(() => {}); else demarrer0(); };
     M.arreter = function () { if (audio) { couper(audio); audio = null; pisteCle = null; } arreter0(); };
     // bouton Son : coupe aussi les fichiers
-    setInterval(() => { if (audio) audio.muted = !!COA.muted; }, 300);
+    setInterval(() => { if (audio) { audio.muted = !!COA.muted || (COA.volMusique && COA.volMusique() === 0); if (!fondu || audio.volume > 0) try { audio.volume = volume(); } catch (e) {} } }, 300);
     M.pisteActuelle = () => pisteCle;
   }
 })();

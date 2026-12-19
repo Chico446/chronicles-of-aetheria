@@ -1,0 +1,11 @@
+{
+  "name": "chronicles-of-aetheria",
+  "private": true,
+  "description": "Chronicles of Aetheria : jeu de plates-formes Phaser 4, sans étape de construction (index.html s'ouvre directement).",
+  "scripts": {
+    "test": "node tests/suite.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

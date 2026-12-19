@@ -70,3 +70,11 @@ Même limite : en double-clic, les PNG ne peuvent pas être lus par le moteur We
 - **Récompenses** : prime de `PRIME_RUNES` éclats quand toutes les runes d'un niveau sont trouvées, tenue « Gardien des runes » avec toutes les runes du jeu ; rejouer un niveau déjà fini rapporte `REJOUER_GAIN` (50 %) sauf nouveau record.
 - **Donner mon avis** : mettre le lien du formulaire dans `COA.AVIS_URL` (src/reglages.js). Vide = les infos sont copiées dans le presse-papier.
 - **Musique** : src/musique.js, un thème généré par monde + un thème de boss (volume `COA.R_MUSIQUE.VOLUME`). Bruitages de boss (cri, impact, défaite) dans src/sons.js.
+
+## Bêta 0.7 (19/12) : journal, confort, contenu
+- **Journal des morts** (src/extras.js) : chaque mort est notée (niveau, colonne, %, cause, phase de boss, difficulté). Écran depuis le titre ou la pause, bouton « Copier pour Claude ». Stocké à part (clé `coa-journal-v1`), 400 entrées max.
+- **Réglages** (ancien écran « Boutons tactiles ») : caméra Normale / Proche / Très proche (hors boss), « Réduire secousses et flashs », bouton « Déplacer les boutons » (glisser au doigt chaque bouton et la zone du joystick).
+- **Médailles de temps** : seuils calculés dans `COA.tempsOr` (src/sauvegarde.js), réglages `MEDAILLE_*` dans src/reglages.js. Ce sont des estimations : à ajuster avec les vrais temps.
+- **Autels cachés** : un par niveau, posé automatiquement dans le dernier passage secret (ou objet Tiled `autel` pour le placer à la main). 3 fragments = 1 palier gratuit dans l'Évolution de Kairo.
+- **Ruée des boss** : ouverte quand les 11 boss sont vaincus (bouton sur la carte du monde). Vie conservée d'un boss à l'autre (+1 cœur), une mort = on recommence. 1re victoire : +300 éclats et tenue « Champion de la Ruée ».
+- **Fond de la forêt en pixel art** : assets/foret-fond/source/fond_foret.py génère src/art/foret-fond.js.

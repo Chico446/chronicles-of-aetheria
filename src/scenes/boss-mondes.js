@@ -342,7 +342,7 @@
   };
 
   /* ---------- Dessin ---------- */
-  function flash(sp, f) { if (f) sp.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else sp.clearTint().setTintMode(Phaser.TintModes.MULTIPLY); }
+  function flash(sp, f) { if (f && !COA.calme()) sp.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else if (f) sp.setTint(0xff9a9a).setTintMode(Phaser.TintModes.MULTIPLY); else sp.clearTint().setTintMode(Phaser.TintModes.MULTIPLY); }
   P.dessinerBossMonde = function (Hl) {
     const b = this.boss, D = COA.PROF, key = 'px-' + b.kind;
     if (!this.textures.exists(key)) return;

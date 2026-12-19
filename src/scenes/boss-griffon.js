@@ -171,7 +171,7 @@
     for (const p of this.plumes) if (!p.fini && ov(hb, { x: p.x - 5, y: p.y - 5, w: 10, h: 10 })) { p.fini = true; this.hurt(k, p.x, -260); break; }
   };
 
-  function flash(sp, f) { if (f) sp.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else sp.clearTint().setTintMode(Phaser.TintModes.MULTIPLY); }
+  function flash(sp, f) { if (f && !COA.calme()) sp.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else if (f) sp.setTint(0xff9a9a).setTintMode(Phaser.TintModes.MULTIPLY); else sp.clearTint().setTintMode(Phaser.TintModes.MULTIPLY); }
   P.dessinerGriffon = function (Hl) {
     const b = this.boss, D = COA.PROF, S = COA.defSpriteEnnemi('griffon');
     if (!b || !S || !this.textures.exists('px-griffon')) return;

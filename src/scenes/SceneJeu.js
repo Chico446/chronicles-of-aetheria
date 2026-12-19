@@ -17,6 +17,8 @@
       for (const n of ['gobelin', 'gobelin_bouclier', 'golem', 'chauve_souris'])
         this.load.spritesheet('px-' + n, S[n].png, { frameWidth: S[n].taille, frameHeight: S[n].taille });
       this.load.image('px-tuiles', S.tuiles.png);
+      // Fond de la forêt en pixel art (src/art/foret-fond.js) ; sinon il est dessiné par code (decor.js)
+      if (COA.FOND_FORET) for (const k of ['collines', 'sapins', 'troncs']) this.load.image('fond-' + k, COA.FOND_FORET[k]);
       // Mondes des niveaux 2 et suivants : tuiles, fonds, ennemis (src/art/mondes/*.js)
       for (const [id, M] of Object.entries(COA.MONDES_PX || {})) {
         this.load.spritesheet('tuiles-' + id, M.tuiles, { frameWidth: 32, frameHeight: 32 });
@@ -118,6 +120,7 @@
         const s = 0.7 + h2(x, 2) * 0.6;
         this.fougeres.push({ x, s, im: this.add.image(0, 0, 'fougere').setOrigin(0.5, 0.92).setDisplaySize(180 * s, 100 * s).setDepth(COA.PROF.PREMIER_PLAN).setFlipX(h2(x, 3) > 0.5) });
       }
+      if (this.Wbase) this.redimensionner(this.Wbase, this.K);   // zoom de caméra selon le niveau
       this.cam.y = this.MAPH - this.H;
     }
 
@@ -145,6 +148,7 @@
       this.projs = [];
       if (this.creerMecaniques) this.creerMecaniques();
       if (this.creerBoss) this.creerBoss();
+      this.autel = COA.trouverAutel ? COA.trouverAutel(this) : null;
       const rp = this.repriseBoss; this.repriseBoss = null;
       if (rp && this.boss && rp.cle === this.niv.cle) {
         const b = this.boss; b.phase = rp.phase; b.suite = 0; b.pv = Math.ceil(b.max * (rp.phase === 2 ? 2 / 3 : 1 / 3));
@@ -193,7 +197,7 @@
     part(o) { this.parts.push(Object.assign({ vx: 0, vy: 0, g: 0, life: 0.5, t: 0, s: 2, c: C.CY, glow: true, dr: 0.92 }, o)); }
     burst(x, y, n, c, sp, o) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = sp * (0.3 + Math.random() * 0.7); this.part(Object.assign({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.35 + Math.random() * 0.4, s: 1.5 + Math.random() * 2.5, c }, o || {})); } }
     dust(x, y, n) { for (let i = 0; i < n; i++) this.part({ x: x + (Math.random() - .5) * 14, y, vx: (Math.random() - .5) * 80, vy: -Math.random() * 60, life: 0.35, s: 2 + Math.random() * 2, c: [150, 170, 160], glow: false, g: 120 }); }
-    shake(a) { this.shakeA = Math.max(this.shakeA, a); }
+    shake(a) { if (COA.calme()) a *= 0.12; this.shakeA = Math.max(this.shakeA, a); }
     figer(t) { this.hitstop = Math.max(this.hitstop, t); this.physics.world.pause(); }
 
     /* ---------- Combat ---------- */
@@ -203,17 +207,20 @@
     }
     hurt(k, sx, knockY) {
       if (k.inv > 0 || k.dashT > 0 || k.dead) return;
-      k.hp--; k.inv = R.INVULNERABLE_APRES_COUP; k.toucheT = R.TOUCHE_DUREE; k.flashT = R.TOUCHE_FLASH; k.vx = (k.x + k.w / 2 < sx ? -1 : 1) * 250; k.vy = knockY || -300; k.atkT = 0;
+      // Cause du coup (journal des morts)
+      this.derniereCause = this.causeCoup || (this.boss && COA.BOSS_INFO && COA.BOSS_INFO[this.boss.kind] ? COA.BOSS_INFO[this.boss.kind].nom : 'Tir ou piège'); this.causeCoup = null;
+      k.hp--; k.inv = R.INVULNERABLE_APRES_COUP; k.toucheT = R.TOUCHE_DUREE; k.flashT = COA.calme() ? 0 : R.TOUCHE_FLASH; k.vx = (k.x + k.w / 2 < sx ? -1 : 1) * 250; k.vy = knockY || -300; k.atkT = 0;
       this.figer(0.08); this.shake(6); COA.SFX.hurt(); this.burst(k.x + k.w / 2, k.y + k.h / 2, 14, [255, 80, 110], 160); COA.ui.majHUD();
       if (k.hp <= 0) this.die();
     }
     die() {
-      const k = this.pl; k.dead = true; this.etat = 'dying'; this.kZone.body.stop(); this.kZone.body.enable = false;
+      const k = this.pl; k.dead = true; this.etat = 'dying';
+      if (COA.noterMort) COA.noterMort(this, this.derniereCause || 'Inconnue'); this.kZone.body.stop(); this.kZone.body.enable = false;
       this.burst(k.x + k.w / 2, k.y + k.h / 2, 40, C.CY, 260); this.shake(8);
       this.time.delayedCall(900, () => { if (this.etat === 'dying') { this.etat = 'dead'; COA.ui.show('sDead'); } });
     }
     fallPit() {
-      const k = this.pl; k.hp--; COA.SFX.hurt(); this.shake(5);
+      const k = this.pl; k.hp--; COA.SFX.hurt(); this.shake(5); this.derniereCause = 'Chute dans le vide';
       if (k.hp <= 0) { this.die(); return; }
       const hp = k.hp; this.spawnPlayer(); this.pl.hp = hp; this.pl.inv = 1.3; COA.ui.majHUD(); COA.ui.toast('Chute ! −1 point de vie');
     }
@@ -317,12 +324,12 @@
       }
       // Contacts : ennemis, ronces, faux murs
       const hb = { x: k.x + 3, y: k.y + 4, w: k.w - 6, h: k.h - 6 };
-      for (const e of this.enemies) if (!e.dead && ov(hb, e)) { this.hurt(k, e.x + e.w / 2); break; }
+      for (const e of this.enemies) if (!e.dead && ov(hb, e)) { this.causeCoup = COA.nomEnnemi(e); this.hurt(k, e.x + e.w / 2); break; }
       if (this.boss) this.contactBoss(k, hb);
       const at = this.niv.at, x1 = Math.floor(hb.x / T), x2 = Math.floor((hb.x + hb.w) / T), y1 = Math.floor(hb.y / T), y2 = Math.floor((hb.y + hb.h) / T);
       for (let tx = x1; tx <= x2; tx++) for (let ty = y1; ty <= y2; ty++) {
         const v = at(tx, ty);
-        if (v === 3 && k.y + k.h > ty * T + 14) { this.hurt(k, k.x + k.w / 2 - k.face * 8, -420); b.setVelocity(k.vx, k.vy); }
+        if (v === 3 && k.y + k.h > ty * T + 14) { this.causeCoup = 'Piques'; this.hurt(k, k.x + k.w / 2 - k.face * 8, -420); b.setVelocity(k.vx, k.vy); }
         if (v === 4) { const z = this.secrets.find(z => tx >= z.B.tx1 && tx <= z.B.tx2 && ty >= z.B.ty1 && ty <= z.B.ty2); if (z && !z.rev) { z.rev = true; COA.SFX.secret(); COA.ui.toast('Passage secret découvert !', true); } }
       }
       if (k.dead) return;
@@ -401,6 +408,8 @@
           COA.ui.toast('Point de sauvegarde · Kairo reprend des forces'); COA.ui.majHUD();
         }
       }
+      const A = this.autel;
+      if (A && !A.pris && !k.dead && Math.hypot(pcx - A.x, pcy - (A.y - 22)) < 24) COA.prendreAutel(this, A);
       if (this.portail && !k.dead && Math.hypot(pcx - this.portail.x, pcy - (this.portail.y - 34)) < 28) this.clearLevel();
       this.panneauActif = null;
       for (const s of this.panneaux) if (Math.abs(pcx - s.x) < 56 && Math.abs(k.y + k.h - s.y) < 70) { this.panneauActif = s; break; }
@@ -473,8 +482,9 @@
       const suite = COA.infoNiveau(this.niv.cle).suite;
       if (suite) {
         const cam = this.cameras.main;
-        this.time.delayedCall(450, () => cam.fadeOut(450, 255, 255, 255));
-        this.time.delayedCall(950, () => { if (this.etat !== 'clear') return; this.startLevel(suite); cam.fadeIn(500, 255, 255, 255); });
+        const v = COA.calme() ? 0 : 255; // fondu noir si « réduire les flashs »
+        this.time.delayedCall(450, () => cam.fadeOut(450, v, v, v));
+        this.time.delayedCall(950, () => { if (this.etat !== 'clear') return; this.startLevel(suite); cam.fadeIn(500, v, v, v); });
         return;
       }
       this.time.delayedCall(700, () => { if (this.etat === 'clear') COA.ui.ecranVictoire(run, this.runes.filter(r => r.got).length, this.runes.length, this.niv.cle); });
@@ -482,8 +492,12 @@
 
     /* ---------- Taille de l'écran (appelée par main.js) ---------- */
     redimensionner(W, K) {
-      this.W = W; this.K = K;
-      const cam = this.cameras.main; cam.setSize(Math.round(W * K), Math.round(this.H * K)); cam.setZoom(K);
+      // Zoom de caméra (réglage « Caméra ») : la vue montre moins de monde, en plus gros
+      // (pas dans les arènes : le combat de boss a besoin de toute la largeur)
+      this.Wbase = W;
+      const z = this.niv && COA.infoNiveau(this.niv.cle).arene ? 1 : (COA.boutons.zoom || 100) / 100;
+      this.W = W / z; this.H = R.HAUTEUR / z; this.K = K;
+      const cam = this.cameras.main; cam.setSize(Math.round(W * K), Math.round(R.HAUTEUR * K)); cam.setZoom(K * z);
       this.vignette.setDisplaySize(W, this.H);
       if (this.pl && this.etat !== 'title') this.snapCam();
     }
@@ -514,7 +528,7 @@
         }
         if (M.aurore) for (let i = 0; i < 7; i++) Hl.ajoute(ox + (i * 140 - (this.cam.x * 0.05) % 140) , oy + 70 + Math.sin(tm * 0.3 + i) * 14, 90, [90, 255, 180], 0.08, D.CIEL + 0.1);
       }
-      for (const f of this.fonds) { if (!f.ok) continue; const off = ((this.cam.x * f.f) % BW + BW) % BW, yy = oy + vy * f.yf; f.a.setPosition(ox - off, yy).setDisplaySize(BW, H); f.b.setPosition(ox + BW - off, yy).setDisplaySize(BW, H); }
+      for (const f of this.fonds) { if (!f.ok) continue; const off = ((this.cam.x * f.f) % BW + BW) % BW, yy = oy + vy * f.yf - (R.HAUTEUR - H); f.a.setPosition(ox - off, yy).setDisplaySize(BW, R.HAUTEUR); f.b.setPosition(ox + BW - off, yy).setDisplaySize(BW, R.HAUTEUR); }
       const b = this.gBrume; b.clear();
       const brume = M ? M.brume : [140, 200, 210], bc = brume ? COA.rgb(brume) : 0;
       if (!M) { b.fillStyle(0x78c8dc, 0.035); b.beginPath(); b.moveTo(mx - 20, oy); b.lineTo(mx + 30, oy); b.lineTo(mx - 90, oy + H); b.lineTo(mx - 200, oy + H); b.closePath(); b.fillPath(); }
@@ -556,6 +570,7 @@
       const po = this.pObjets; po.clear();
       for (const c of this.crystals) if (!c.got && inView(c.x, 30)) COA.dessinerEclat(po, Hl, tm, c);
       for (const r of this.runes) if (!r.got && inView(r.x, 40)) COA.dessinerRune(po, Hl, tm, r);
+      if (this.autel && inView(this.autel.x, 40) && COA.dessinerAutel) COA.dessinerAutel(po, Hl, tm, this.autel);
       for (const e of this.enemies) { if (e.spr) e.spr.setVisible(false); if (e.dead || !inView(e.x, 80)) continue; if (e.def && this.dessinerEnnemiMonde(Hl, e)) continue; if (e.k === 's' || e.k === 'b') COA.dessinerGobelin(po, Hl, e); else if (e.k === 'w') COA.dessinerChauveSouris(po, Hl, e); else COA.dessinerGolem(po, Hl, e); }
       if (this.dessinerProjs) this.dessinerProjs(Hl);
       if (this.dessinerMecaniques) this.dessinerMecaniques(Hl, ox, oy);

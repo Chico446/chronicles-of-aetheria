@@ -78,3 +78,4 @@ Même limite : en double-clic, les PNG ne peuvent pas être lus par le moteur We
 - **Autels cachés** : un par niveau, posé automatiquement dans le dernier passage secret (ou objet Tiled `autel` pour le placer à la main). 3 fragments = 1 palier gratuit dans l'Évolution de Kairo.
 - **Ruée des boss** : ouverte quand les 11 boss sont vaincus (bouton sur la carte du monde). Vie conservée d'un boss à l'autre (+1 cœur), une mort = on recommence. 1re victoire : +300 éclats et tenue « Champion de la Ruée ».
 - **Fond de la forêt en pixel art** : assets/foret-fond/source/fond_foret.py génère src/art/foret-fond.js.
+- **Sauvegarde exportable** (0.7.1) : écran « Sauvegarde » depuis le titre. Code texte `COA1-<somme>-<base64 du JSON>` à copier, partager ou coller ; le chargement demande une confirmation et vérifie la somme de contrôle.

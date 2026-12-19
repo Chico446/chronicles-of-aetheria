@@ -79,3 +79,9 @@ Même limite : en double-clic, les PNG ne peuvent pas être lus par le moteur We
 - **Ruée des boss** : ouverte quand les 11 boss sont vaincus (bouton sur la carte du monde). Vie conservée d'un boss à l'autre (+1 cœur), une mort = on recommence. 1re victoire : +300 éclats et tenue « Champion de la Ruée ».
 - **Fond de la forêt en pixel art** : assets/foret-fond/source/fond_foret.py génère src/art/foret-fond.js.
 - **Sauvegarde exportable** (0.7.1) : écran « Sauvegarde » depuis le titre. Code texte `COA1-<somme>-<base64 du JSON>` à copier, partager ou coller ; le chargement demande une confirmation et vérifie la somme de contrôle.
+
+## Passages signature (bêta 0.8)
+Un moment fort par monde, vers 55 % du niveau (zone Tiled `signature`, propriété `genre`) : logique dans src/scenes/signatures.js, réglages `COA.R.SIG`.
+- 1 Forêt : La Ronce géante (poursuite) · 2 Îles : La Tempête (rafales + foudre) · 3 Marais : Le Brouillard (obscurité + lumières) · 4 Mines : Le Ver de Cristal (poursuite) · 5 Temple : Le Puits de sable (montée) · 6 Lueurs : La Nuit des Lueurs (obscurité) · 7 Cité : La Marée montante (montée) · 8 Pics : L'Avalanche (poursuite) · 9 Nécropole : La Brume des âmes (poursuite) · 10 Volcan : La Lave qui monte (montée) · 11 Horloger : La Course des aiguilles (compte à rebours).
+- Niveaux 2 à 11 : générés par niveaux.py (le passage a sa propre graine : le reste du niveau est identique, simplement décalé de 72 colonnes). Niveau 1 : passage inséré une seule fois par signature_niveau1.py (colonne 310).
+- 1re réussite d'un passage : +25 éclats. Mort ou chute : le passage recommence depuis le point de sauvegarde juste avant.

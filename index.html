@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Chronicles of Aetheria — version Phaser</title>
+<title>Chronicles of Aetheria</title>
+<!-- Jeu installable : Safari > Partager > « Sur l'écran d'accueil » lance le jeu en plein écran -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="icon" href="icones/icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aetheria">
+<meta name="theme-color" content="#040c12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
@@ -48,6 +57,7 @@ body.portrait #app{justify-content:flex-start;padding-top:env(safe-area-inset-to
 </style>
 <div id="app">
  <div id="stage">
+  <div id="prog" class="hide"><i id="progBar"></i><b id="progK"></b></div>
   <div id="hud" class="hide">
    <div id="hearts"></div>
    <div id="energie" aria-label="Énergie"></div>
@@ -131,6 +141,25 @@ body.portrait .tb{width:calc(70px*var(--tbs));height:calc(70px*var(--tbs))}body.
 .keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:14px;margin:8px 0 0}
 .keys kbd{font:600 13px 'Exo 2',sans-serif;background:#0b2230;border:1px solid var(--line);border-radius:6px;padding:1px 7px;white-space:nowrap}
 .gold{color:var(--gold)}
+.diffs{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}.diffs button{border:1px solid var(--line);background:#071722;border-radius:999px;padding:4px 12px;font-size:13px}.diffs button.on{background:var(--acc);color:#04202c;font-weight:700}.diffs small{align-self:center;color:var(--mute);font-size:12px}
+.carte{position:relative;overflow-x:auto;overflow-y:hidden;height:176px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(120% 120% at 20% 0%,#13394a 0%,#071722 60%);-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.carte .mc{position:relative;height:100%}
+.carte svg{position:absolute;inset:0;pointer-events:none}
+.nd{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid var(--acc);background-size:cover;background-position:center bottom;image-rendering:pixelated;padding:0;box-shadow:0 0 14px rgba(79,209,255,.35)}
+.nd span{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:700;text-shadow:0 1px 2px #000}
+.nd b{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:#04202c;border:2px solid var(--acc);font-size:12px;line-height:18px}
+.nd.fait b{background:var(--gold);color:#3a2600;border-color:var(--gold)}
+.nd.boss{width:40px;height:40px;margin:-20px 0 0 -20px;border-color:#ff5a8c;background:#2a0c18;box-shadow:0 0 12px rgba(255,90,140,.35);overflow:visible}
+.nd.boss em{position:absolute;left:50%;top:50%;margin:0!important;background-repeat:no-repeat;image-rendering:pixelated;transform:translate(-50%,-50%) scale(.42);transform-origin:center}
+.nd[disabled]{filter:grayscale(.85) brightness(.75);opacity:.8;cursor:default}
+.nd.sel{outline:3px solid var(--gold);outline-offset:3px}
+#carteInfo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#071722;min-height:58px}
+#carteInfo .tx{flex:1 1 180px}#carteInfo b{display:block}#carteInfo small{color:var(--mute)}
+#prog{position:absolute;top:40px;left:50%;transform:translateX(-50%);width:min(36%,260px);height:6px;border-radius:4px;background:rgba(4,16,24,.6);border:1px solid rgba(79,209,255,.25);pointer-events:none;z-index:3}
+#prog i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#2a8fc0,#4fd1ff);border-radius:3px}
+#prog b{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;box-shadow:0 0 6px #4fd1ff}
+#prog s{position:absolute;top:-2px;width:2px;height:8px;background:rgba(255,211,110,.8)}
+#prog s.fin{width:6px;height:10px;top:-3px;border-radius:2px;background:#c9f6ff}
 .tt{font-family:Cinzel,Georgia,serif;margin:16px 0 2px;font-size:18px}
 #tenues{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:8px}
 .ten{background:#071722;border:1px solid rgba(79,209,255,.2);border-radius:10px;padding:6px 6px 8px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
@@ -145,7 +174,7 @@ body.portrait .tb{width:calc(70px*var(--tbs));height:calc(70px*var(--tbs))}body.
   <p class="sub">Version bêta · 11 mondes · 11 boss</p>
   <p style="margin:0">Kairo s'éveille dans une forêt où l'orage dort sous les racines. Traverse les onze mondes d'Aetheria, des îles du ciel jusqu'à la Tour de l'Horloger, récolte les éclats d'Aether et deviens plus fort à chaque partie.</p>
   <div class="row"><button class="b" id="goSelect">Jouer</button><button class="b gh" id="goHelp">Commandes</button></div>
-  <p class="note">Version Phaser 4 · Kairo, ennemis et décor en pixel art.</p>
+  <p class="note">Version <span class="ver"></span> · Phaser 4 · pixel art.</p>
  </div>
 </section>
 
@@ -153,9 +182,12 @@ body.portrait .tb{width:calc(70px*var(--tbs));height:calc(70px*var(--tbs))}body.
  <div class="pan">
   <h2>Sélection des niveaux</h2>
   <p class="sub">Aetheria · <span class="bank"><svg viewBox="0 0 12 16"><path d="M6 0 12 7 6 16 0 7Z" fill="#5fe3ff"/></svg><span class="bk">0</span> éclats en réserve</span></p>
-  <div class="lv" id="lvList"></div>
+  <div class="diffs" id="diffs" role="group" aria-label="Difficulté"></div>
+  <div class="carte" id="carte"></div>
+  <div id="carteInfo"></div>
+  <div class="lv hide" id="lvList"></div>
   <div class="row"><button class="b" id="goShop">Évolution de Kairo</button><button class="b gh" id="selBack">Retour</button></div>
-  <p class="note">Chaque niveau s'ouvre quand le précédent est terminé. Chaque monde se termine par son boss.</p>
+  <p class="note">Touche un monde sur la carte. Chaque niveau s'ouvre quand le précédent est terminé, et chaque monde se termine par son boss.</p>
  </div>
 </section>
 
@@ -174,8 +206,9 @@ body.portrait .tb{width:calc(70px*var(--tbs));height:calc(70px*var(--tbs))}body.
 <section class="scr hide" id="sPause">
  <div class="pan">
   <h2>Pause</h2>
-  <div class="row"><button class="b" id="pRes">Reprendre</button><button class="b gh" id="pRestart">Recommencer le niveau</button><button class="b gh" id="pMenu">Sélection des niveaux</button><button class="b gh" id="pMute">Son : activé</button><button class="b gh" id="pBtn">Boutons tactiles</button></div>
+  <div class="row"><button class="b" id="pRes">Reprendre</button><button class="b gh" id="pRestart">Recommencer le niveau</button><button class="b gh" id="pMenu">Sélection des niveaux</button><button class="b gh" id="pMute">Son : activé</button><button class="b gh" id="pBtn">Boutons tactiles</button><button class="b gh avis">Donner mon avis</button></div>
   <div class="keys" id="keys2"></div>
+  <p class="note">Version <span class="ver"></span></p>
  </div>
 </section>
 
@@ -197,7 +230,7 @@ body.portrait .tb{width:calc(70px*var(--tbs));height:calc(70px*var(--tbs))}body.
    <div class="st"><span id="cRl">Runes secrètes</span><b id="cR">0/2</b></div>
    <div class="st"><span>Ennemis vaincus</span><b id="cK">0</b></div>
   </div>
-  <div class="row"><button class="b hide" id="cBoss">Niveau suivant</button><button class="b" id="cShop">Évolution de Kairo</button><button class="b gh" id="cAgain">Rejouer</button><button class="b gh" id="cMenu">Sélection des niveaux</button></div>
+  <div class="row"><button class="b hide" id="cBoss">Niveau suivant</button><button class="b" id="cShop">Évolution de Kairo</button><button class="b gh" id="cAgain">Rejouer</button><button class="b gh" id="cMenu">Sélection des niveaux</button><button class="b gh avis">Donner mon avis</button></div>
  </div>
 </section>
 

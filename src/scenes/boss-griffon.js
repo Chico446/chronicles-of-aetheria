@@ -36,7 +36,7 @@
 
   P.creerGriffon = function (o) {
     this.boss = {
-      kind: 'griffon', x: o.x - 30, y: o.y - 120, w: 60, h: 44, dir: -1, pv: RG().PV, max: RG().PV,
+      kind: 'griffon', x: o.x - 30, y: o.y - 120, w: 60, h: 44, dir: -1, pv: COA.pvBoss(RG().PV), max: COA.pvBoss(RG().PV),
       t: 0, st: 'attente', stT: 99, flash: 0, phase: 1, suite: 0, plongeons: 0, sol: o.y, cx0: o.x
     };
     this.plumes = [];
@@ -146,8 +146,8 @@
       this.figer(big ? 0.1 : 0.06); this.shake(big ? 6 : 3); COA.SFX.coeur(); this.burst(hx, hy, big ? 22 : 12, ORAGE, big ? 260 : 180);
       COA.ui.majBarreBoss(b);
       if (b.pv <= 0) return this.vaincreGriffon();
-      if (b.phase === 1 && b.pv <= RG().PV * 2 / 3) { b.phase = 2; b.suite = 0; COA.ui.toast("Le ciel s'assombrit…", true); }
-      else if (b.phase === 2 && b.pv <= RG().PV / 3) { b.phase = 3; b.suite = 0; COA.ui.toast("Le Griffon d'Orage enrage !", true); this.shake(8); }
+      if (b.phase === 1 && b.pv <= b.max * 2 / 3) { b.phase = 2; b.suite = 0; COA.ui.toast("Le ciel s'assombrit…", true); }
+      else if (b.phase === 2 && b.pv <= b.max / 3) { b.phase = 3; b.suite = 0; COA.ui.toast("Le Griffon d'Orage enrage !", true); this.shake(8); }
     } else {
       COA.SFX.armure(); this.burst(k.face > 0 ? b.x : b.x + b.w, k.y + 12, 8, CIEL, 160);
       if (!this.astuceGriffon2) { this.astuceGriffon2 = true; COA.ui.toast('Il esquive en vol : attends qu\'il se plante au sol'); }

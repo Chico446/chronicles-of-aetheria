@@ -39,6 +39,14 @@ COA.R = {
   ENERGIE_DASH: 1,         // charges consommées par un dash
   ENERGIE_RECHARGE: 1.0,   // secondes pour regagner 1 charge
   ENERGIE_RECHARGE_PALIERS: [1, 1.5, 2], // vitesse de recharge selon « Pas de l'éclair »
+  REJOUER_GAIN: 0.5,       // part des éclats gardée en rejouant un niveau déjà fini (sauf record battu)
+  PRIME_RUNES: 100,        // éclats offerts la 1re fois qu'on finit un niveau avec toutes ses runes
+  // Difficulté : cœurs en plus, PV des boss (×), PV des ennemis (+), cœurs rendus aux points de sauvegarde
+  DIFFICULTES: {
+    facile:    { nom: 'Facile',    coeurs: 2, boss: 0.7, ennemis: 0, soin: true },
+    normal:    { nom: 'Normal',    coeurs: 0, boss: 1,   ennemis: 0, soin: true },
+    difficile: { nom: 'Difficile', coeurs: 0, boss: 1.3, ennemis: 1, soin: false }
+  },
   AIMANT_PORTEE: [46, 92, 184],  // distance à laquelle les éclats sont attirés (px) selon « Aimant à éclats »
 
   // --- Kairo : épée ---
@@ -69,6 +77,11 @@ COA.R.BOSS = {
 /* Évolution de Kairo (boutique). c = prix de chaque palier, en éclats.
    Repère : un premier passage des 11 niveaux rapporte environ 3 500 éclats ;
    tout acheter coûte 3 430 éclats, les tenues servent à dépenser le reste. */
+/* Numéro de version affiché (écran titre, pause, formulaire d'avis) : à changer à chaque mise en ligne */
+COA.VERSION = 'bêta 0.6 · 19/12/2026';
+/* Lien du formulaire de retours (Tally ou Google Forms, à créer par okba). Vide = le bouton copie les infos de version. */
+COA.AVIS_URL = '';
+
 COA.AMELIORATIONS = [
   { id: 'hp',      n: "Cœur d'orage",     d: '+1 point de vie',                          max: 4, c: [60, 150, 300, 500] },
   { id: 'dmg',     n: 'Lame foudroyante', d: '+1 dégât à chaque coup',                   max: 2, c: [150, 500] },
@@ -101,6 +114,8 @@ COA.TENUES = [
     pal: { G: [40, 70, 66], g: [24, 44, 42], l: [150, 250, 210], Y: [140, 240, 200], y: [80, 180, 150], R: [120, 230, 190], r: [60, 160, 130], S: [200, 220, 214], s: [150, 176, 170], q: [90, 170, 150] } },
   { id: 'magma',   nom: 'Écailles de magma', boss: 'arene10', aura: [255, 110, 40],
     pal: { G: [70, 46, 44], g: [44, 28, 28], l: [255, 130, 50], Y: [255, 120, 40], y: [200, 60, 20], R: [255, 90, 30], r: [190, 50, 20], H: [30, 26, 30], h: [16, 14, 18], L: [255, 120, 40], q: [180, 80, 40] } },
+  { id: 'runes', nom: 'Gardien des runes', runes: true, aura: [120, 255, 230],
+    pal: { G: [30, 60, 64], g: [18, 38, 42], l: [255, 220, 120], Y: [255, 210, 90], y: [200, 150, 40], R: [110, 240, 220], r: [50, 170, 160], P: [24, 40, 46], p: [14, 24, 28], q: [90, 170, 160], O: [120, 255, 230], o: [60, 180, 170] } },
   { id: 'horloger', nom: "Livrée de l'Horloger", boss: 'arene11', aura: [240, 200, 120],
     pal: { G: [110, 70, 50], g: [70, 44, 34], l: [240, 204, 120], Y: [220, 170, 80], y: [160, 110, 40], R: [200, 150, 70], r: [140, 96, 40], P: [60, 44, 36], p: [40, 28, 24], q: [180, 140, 90] } }
 ];

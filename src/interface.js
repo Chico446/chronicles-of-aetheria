@@ -12,6 +12,7 @@
 
   const ui = COA.ui = {
     show(id) {
+      if (id === 'sSelect') { ui._sel = undefined; ui._carteCentree = false; }
       SCR.forEach(s => $(s).classList.toggle('hide', s !== id));
       const playing = !id;
       $('hud').classList.toggle('hide', !(playing || id === 'sPause'));
@@ -19,6 +20,7 @@
       document.body.classList.toggle('apercu', id === 'sBoutons');
       if (playing || id === 'sBoutons') requestAnimationFrame(() => dispatchEvent(new Event('resize'))); // recentre le joystick une fois visible
       $('bossbar').classList.toggle('hide', !(jeu() && jeu().boss && (playing || id === 'sPause')));
+      $('prog').classList.toggle('hide', !(jeu() && !jeu().boss && jeu().portail && (playing || id === 'sPause')));
       if (id) { ui.rafraichir(); const b = $(id).querySelector('.b'); if (b && !COA.isTouch) setTimeout(() => b.focus(), 30); }
     },
     toast(msg, gold) {
@@ -42,16 +44,30 @@
       [...el.children].forEach((c, i) => { const f = COA.clamp(en - i, 0, 1); c.firstChild.style.width = (f * 100) + '%'; c.classList.toggle('plein', f >= 1); });
     },
     energieVide() { const el = $('energie'); el.classList.remove('vide'); void el.offsetWidth; el.classList.add('vide'); },
-    majChrono() { const j = jeu(), s = Math.floor(j.run.time); if (s !== lastSec) { lastSec = s; $('ht').textContent = COA.fmt(j.run.time); } },
-    debutNiveau() { lastSec = -1; ui._enCle = -1; ui.show(null); ui.majHUD(); ui.majEnergie(); },
+    // Barre de progression du niveau (sauvegardes, portail, position de Kairo)
+    preparerProg() {
+      const j = jeu(), P = $('prog'); if (!j || !j.portail) return;
+      const fin = j.portail.x; ui._progFin = fin; ui._progV = -1;
+      P.querySelectorAll('s').forEach(e => e.remove());
+      for (const c of j.cps) { const e = document.createElement('s'); e.style.left = (100 * c.x / fin) + '%'; P.appendChild(e); }
+      const f = document.createElement('s'); f.className = 'fin'; f.style.left = 'calc(100% - 3px)'; P.appendChild(f);
+    },
+    majProg() {
+      const j = jeu(); if (!j || !j.portail || !ui._progFin) return;
+      const v = Math.round(1000 * COA.clamp((j.pl.x + j.pl.w / 2) / ui._progFin, 0, 1)); if (v === ui._progV) return; ui._progV = v;
+      $('progBar').style.width = (v / 10) + '%'; $('progK').style.left = (v / 10) + '%';
+    },
+    majChrono() { ui.majProg(); const j = jeu(), s = Math.floor(j.run.time); if (s !== lastSec) { lastSec = s; $('ht').textContent = COA.fmt(j.run.time); } },
+    debutNiveau() { lastSec = -1; ui._enCle = -1; ui.preparerProg(); ui.show(null); ui.majHUD(); ui.majEnergie(); },
     ecranVictoire(run, runesNiveau, runesTotal, cle) {
       const info = COA.infoNiveau(cle), boss = !!info.arene, suiv = COA.niveauSuivant(cle);
-      $('cT').textContent = COA.fmt(run.time); $('cC').textContent = '+' + run.cr; $('cK').textContent = run.kills;
+      $('cT').textContent = COA.fmt(run.time); $('cC').textContent = '+' + (run.gain !== undefined ? run.gain : run.cr); $('cK').textContent = run.kills;
       $('clrT').textContent = boss ? 'Kairo triomphe !' : 'Niveau terminé';
       $('cRl').textContent = boss ? 'Vie restante' : 'Runes secrètes';
       $('cR').textContent = boss ? jeu().pl.hp + '/' + COA.maxHp() : runesNiveau + '/' + runesTotal;
       $('clrSub').textContent = boss ? info.arene + ' est vaincu !'
         : runesNiveau < runesTotal ? 'Des runes secrètes sont encore cachées dans ce niveau…' : 'Toutes les runes secrètes de ce niveau sont trouvées.';
+      if (run.notes && run.notes.length) $('clrSub').textContent += ' · ' + run.notes.join(' · ');
       ui._suivant = suiv ? suiv.cle : null;
       $('cBoss').textContent = suiv ? (suiv.arene ? 'Affronter le boss' : 'Niveau ' + suiv.n + ' · ' + suiv.nom) : 'Niveau suivant';
       $('cBoss').classList.toggle('hide', !suiv);
@@ -73,8 +89,38 @@
     },
     barreBoss(b) { ui.majBarreBoss(b); },
     majBarreBoss(b) { if (b) $('bossfill').style.width = (100 * b.pv / b.max) + '%'; },
-    // Cartes de la sélection des niveaux (une par niveau et par boss)
+    // Carte du monde : un nœud par niveau, un petit nœud par boss, une fiche pour le nœud choisi
+    carteMonde() {
+      const C = $('carte'); if (!C) return;
+      const L = COA.NIVEAUX.filter(n => window.TileMaps && TileMaps[n.cle]);
+      const PAS = 132, X0 = 60, W = X0 * 2 + PAS * (L.filter(n => !n.arene).length - 1) + 40;
+      let i = -1; const pos = L.map(n => { if (!n.arene) i++; const x = X0 + i * PAS + (n.arene ? 62 : 0), y = n.arene ? 88 + Math.sin(i * 1.3 + 0.9) * 30 - 26 : 88 + Math.sin(i * 1.3) * 30; return { n, x, y }; });
+      if (ui._sel === undefined) { const k = L.findIndex(n => COA.niveauOuvert(n.cle) && !COA.etatNiveau(n.cle).fait); ui._sel = k < 0 ? L.length - 1 : k; }
+      const chemin = pos.map((p, k) => (k ? 'L' : 'M') + p.x + ' ' + p.y).join(' ');
+      let h = `<div class="mc" style="width:${W}px"><svg width="${W}" height="176"><path d="${chemin}" fill="none" stroke="rgba(255,211,110,.45)" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/></svg>`;
+      pos.forEach((p, k) => {
+        const n = p.n, M = (COA.MONDES_PX || {})[n.monde], ouvert = COA.niveauOuvert(n.cle), fait = COA.etatNiveau(n.cle).fait;
+        const art = !n.arene && M ? `background-image:url(${M.fonds[M.fonds.length - 1]}),linear-gradient(180deg,${M.config.ciel[0]},${M.config.ciel[1]});` : !n.arene ? 'background-image:linear-gradient(180deg,#0e2c2a,#14301f 70%,#3d8a4b);' : '';
+        const boss = n.arene ? (((COA.lireNiveau(n.cle).objets || []).find(o => COA.BOSS_INFO[o.type]) || {}).type || '') : '';
+        h += `<button class="nd${n.arene ? ' boss' : ''}${fait ? ' fait' : ''}${k === ui._sel ? ' sel' : ''}" data-sel="${k}" style="left:${p.x}px;top:${p.y}px;${art}" ${ouvert ? '' : 'disabled'} aria-label="${n.nom}">${n.arene ? '<em data-boss="' + boss + '"></em>' : '<b>' + (fait ? '✓' : n.n) + '</b><span>' + n.nom.replace(/^(Le |La |Les |L')/, '') + '</span>'}</button>`;
+      });
+      C.innerHTML = h + '</div>';
+      C.querySelectorAll('em[data-boss]').forEach(e => ui.imageBoss(e, e.dataset.boss, 1));
+      if (!ui._carteCentree) { ui._carteCentree = true; requestAnimationFrame(() => { C.scrollLeft = Math.max(0, pos[ui._sel].x - C.clientWidth / 2); }); }
+      // fiche du nœud choisi
+      const n = L[ui._sel], e = COA.etatNiveau(n.cle), ouvert = COA.niveauOuvert(n.cle);
+      const runes = COA.runesDuNiveau(n.cle), nr = runes.filter(id => COA.PG.runes.includes(id)).length;
+      const titre = n.arene ? 'Boss · ' + n.arene : 'Niveau ' + n.n + ' · ' + n.nom;
+      const detail = !ouvert ? 'Termine le niveau précédent pour l\'ouvrir'
+        : e.fait ? (n.arene ? 'Vaincu · record ' : 'Record ') + COA.fmt(e.best) + (runes.length ? ' · runes ' + nr + '/' + runes.length + ((COA.PG.runesPrimes || []).includes(n.cle) ? ' ✓' : '') : '')
+        : n.arene ? n.nom + ' · le boss t\'attend' : 'Jamais terminé' + (runes.length ? ' · ' + runes.length + ' runes cachées' : '');
+      $('carteInfo').innerHTML = `<div class="tx"><b>${titre}</b><small>${detail}</small></div><button class="b" data-niv="${n.cle}" ${ouvert ? '' : 'disabled'}>${n.arene ? 'Combattre' : e.fait ? 'Rejouer' : 'Jouer'}</button>`;
+      // difficulté
+      $('diffs').innerHTML = Object.entries(COA.R.DIFFICULTES).map(([id, d]) => `<button data-diff="${id}" class="${(COA.PG.difficulte || 'normal') === id ? 'on' : ''}">${d.nom}</button>`).join('') + '<small>' + ({ facile: '+2 cœurs, boss moins résistants', normal: 'Le jeu tel qu\'il est pensé', difficile: 'Boss plus résistants, ennemis +1 PV, pas de soin aux sauvegardes' })[COA.PG.difficulte || 'normal'] + '</small>';
+    },
+    // Ancienne liste des niveaux (gardée cachée, au cas où)
     listeNiveaux() {
+      ui.carteMonde();
       const L = $('lvList'); if (!L) return;
       L.innerHTML = COA.NIVEAUX.filter(n => window.TileMaps && TileMaps[n.cle]).map(n => {
         const e = COA.etatNiveau(n.cle), ouvert = COA.niveauOuvert(n.cle), M = (COA.MONDES_PX || {})[n.monde];
@@ -116,7 +162,7 @@
         return `<div class="up"><div><b>${u.n}</b><span class="pips">${Array.from({ length: u.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span><small>${u.d}</small></div><button class="b${mx ? ' gh' : ''}" data-u="${u.id}" ${mx || PG.bank < cost ? 'disabled' : ''}>${mx ? 'Maximum' : 'Acheter · ' + cost}</button></div>`;
       }).join('');
       ui.listeTenues();
-      $('deadSub').textContent = jeu() && jeu().boss ? 'Le combat contre le boss recommence depuis le début.' : 'Les éclats ramassés depuis le début du niveau sont conservés.';
+      $('deadSub').textContent = jeu() && jeu().boss ? (jeu().boss.phase >= 2 ? 'Tu reprendras le combat à la phase ' + jeu().boss.phase + '.' : 'Le combat contre le boss recommence depuis le début.') : 'Les éclats ramassés depuis le début du niveau sont conservés.';
       $('pMute').textContent = 'Son : ' + (COA.muted ? 'coupé' : 'activé');
       $('keys1').innerHTML = $('keys2').innerHTML = ui.keysHTML();
     }
@@ -124,12 +170,23 @@
 
   // Boutons des menus
   COA.initInterface = function () {
+    document.querySelectorAll('.ver').forEach(e => e.textContent = COA.VERSION);
     const on = (id, f) => $(id).addEventListener('click', f);
     const versMenu = (etat, ecran) => () => { jeu().menu(etat); ui.show(ecran); };
     on('goSelect', () => { COA.audioOn(); versMenu('select', 'sSelect')(); });
     on('goHelp', versMenu('help', 'sHelp'));
     on('helpBack', versMenu('title', 'sTitle'));
     on('selBack', versMenu('title', 'sTitle'));
+    $('carte').addEventListener('click', e => { const b = e.target.closest('button[data-sel]'); if (!b || b.disabled) return; ui._sel = +b.dataset.sel; ui.carteMonde(); });
+    $('carteInfo').addEventListener('click', e => { const b = e.target.closest('button[data-niv]'); if (!b || b.disabled) return; COA.audioOn(); jeu().startLevel(b.dataset.niv); });
+    $('diffs').addEventListener('click', e => { const b = e.target.closest('button[data-diff]'); if (!b) return; COA.PG.difficulte = b.dataset.diff; COA.sauver(); ui.carteMonde(); });
+    // « Donner mon avis » : formulaire en ligne (COA.AVIS_URL), version et niveau remplis automatiquement
+    document.querySelectorAll('.avis').forEach(b => b.addEventListener('click', () => {
+      const j = jeu(), niv = j && j.niv ? j.niv.cle : '', infos = 'version=' + encodeURIComponent(COA.VERSION) + '&niveau=' + encodeURIComponent(niv) + '&difficulte=' + encodeURIComponent(COA.PG.difficulte || 'normal') + '&appareil=' + encodeURIComponent(navigator.userAgent.slice(0, 120));
+      if (COA.AVIS_URL) { window.open(COA.AVIS_URL + (COA.AVIS_URL.includes('?') ? '&' : '?') + infos, '_blank'); return; }
+      const txt = 'Chronicles of Aetheria – ' + COA.VERSION + ' – niveau : ' + (niv || '-') + ' – difficulté : ' + (COA.PG.difficulte || 'normal');
+      try { navigator.clipboard.writeText(txt); ui.toast('Formulaire pas encore relié : infos de version copiées', true); } catch (err) { ui.toast(txt); }
+    }));
     $('lvList').addEventListener('click', e => { const b = e.target.closest('button[data-niv]'); if (!b || b.disabled) return; COA.audioOn(); jeu().startLevel(b.dataset.niv); });
     on('cBoss', () => { if (ui._suivant) jeu().startLevel(ui._suivant); });
     on('bossGo', () => { const f = ui._suiteBoss; ui._suiteBoss = null; if (f) f(); });

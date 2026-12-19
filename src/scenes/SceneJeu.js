@@ -143,6 +143,11 @@
       this.projs = [];
       if (this.creerMecaniques) this.creerMecaniques();
       if (this.creerBoss) this.creerBoss();
+      const rp = this.repriseBoss; this.repriseBoss = null;
+      if (rp && this.boss && rp.cle === this.niv.cle) {
+        const b = this.boss; b.phase = rp.phase; b.suite = 0; b.pv = Math.ceil(b.max * (rp.phase === 2 ? 2 / 3 : 1 / 3));
+        COA.ui.majBarreBoss(b); this.time.delayedCall(300, () => COA.ui.toast('Tu reprends le combat à la phase ' + rp.phase, true));
+      }
       this.orbs = []; this.parts = []; this.cpIdx = 0;
       this.secrets.forEach(z => { z.rev = false; z.a = 1; });
       this.run = { cr: 0, runes: 0, kills: 0, time: 0 };
@@ -390,7 +395,7 @@
       for (let i = this.cpIdx + 1; i < this.cps.length; i++) {
         const c = this.cps[i];
         if (k.x + k.w / 2 > c.x - 8 && Math.abs(k.y + k.h - c.y) < 90) {
-          this.cpIdx = i; c.on = true; k.hp = COA.maxHp(); COA.SFX.cp(); this.burst(c.x, c.y - 20, 24, C.CY, 150);
+          this.cpIdx = i; c.on = true; if (COA.diff().soin) k.hp = COA.maxHp(); COA.SFX.cp(); this.burst(c.x, c.y - 20, 24, C.CY, 150);
           COA.ui.toast('Point de sauvegarde · Kairo reprend des forces'); COA.ui.majHUD();
         }
       }
@@ -451,13 +456,16 @@
     }
     pause() { if (this.etat !== 'play') return; this.etat = 'pause'; this.physics.world.pause(); COA.ui.show('sPause'); }
     resume() { this.etat = 'play'; if (this.hitstop <= 0) this.physics.world.resume(); COA.ui.show(null); COA.viderAppuis(); }
-    reprendreSauvegarde() { if (this.boss) return this.startLevel(); this.physics.world.resume(); this.spawnPlayer(); this.pl.hp = COA.maxHp(); this.etat = 'play'; COA.ui.show(null); COA.ui.majHUD(); }
+    reprendreSauvegarde() {
+      // Boss : on reprend à la phase atteinte (sauvegarde à mi-combat)
+      if (this.boss) { const b = this.boss; this.repriseBoss = b.phase >= 2 && b.st !== 'vaincu' ? { cle: this.niv.cle, phase: b.phase } : null; return this.startLevel(); }
+      this.physics.world.resume(); this.spawnPlayer(); this.pl.hp = COA.maxHp(); this.etat = 'play'; COA.ui.show(null); COA.ui.majHUD(); }
     menu(etat) { this.etat = etat; this.physics.world.resume(); }
     clearLevel() {
       if (this.etat !== 'play') return;
       this.etat = 'clear'; this.physics.world.pause();
       const PG = COA.PG, run = this.run;
-      PG.bank += run.cr; PG.plays++; COA.finirNiveau(this.niv.cle, run.time); COA.sauver();
+      PG.plays++; const notes = COA.finPartie(this.niv.cle, run); COA.sauver(); notes.forEach((n, i) => this.time.delayedCall(400 + i * 1800, () => COA.ui.toast(n, true)));
       COA.SFX.clear(); this.burst(this.portail.x, this.portail.y - 34, 60, C.CW, 300);
       // Niveau suivi d'une « suite » (réglée dans COA.NIVEAUX) : le portail y mène directement
       const suite = COA.infoNiveau(this.niv.cle).suite;

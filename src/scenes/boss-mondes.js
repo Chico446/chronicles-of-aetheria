@@ -119,7 +119,7 @@
     while (gx > 0 && at(gx - 1, ty) !== 1) gx--;
     while (dx < this.niv.COLS - 1 && at(dx + 1, ty) !== 1) dx++;
     const b = this.boss = {
-      kind: o.type, gen: true, D, x: o.x - D.w / 2, y: o.y - D.h, w: D.w, h: D.h, vx: 0, vy: 0, dir: -1, pv: D.pv, max: D.pv,
+      kind: o.type, gen: true, D, x: o.x - D.w / 2, y: o.y - D.h, w: D.w, h: D.h, vx: 0, vy: 0, dir: -1, pv: COA.pvBoss(D.pv), max: COA.pvBoss(D.pv),
       t: 0, st: 'attente', stT: 99, flash: 0, phase: 1, suite: 0, sol: o.y, minX: gx * T, maxX: (dx + 1) * T,
       vis: true, x0: o.x
     };

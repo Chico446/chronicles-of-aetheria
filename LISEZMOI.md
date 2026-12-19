@@ -85,3 +85,16 @@ Un moment fort par monde, vers 55 % du niveau (zone Tiled `signature`, propriét
 - 1 Forêt : La Ronce géante (poursuite) · 2 Îles : La Tempête (rafales + foudre) · 3 Marais : Le Brouillard (obscurité + lumières) · 4 Mines : Le Ver de Cristal (poursuite) · 5 Temple : Le Puits de sable (montée) · 6 Lueurs : La Nuit des Lueurs (obscurité) · 7 Cité : La Marée montante (montée) · 8 Pics : L'Avalanche (poursuite) · 9 Nécropole : La Brume des âmes (poursuite) · 10 Volcan : La Lave qui monte (montée) · 11 Horloger : La Course des aiguilles (compte à rebours).
 - Niveaux 2 à 11 : générés par niveaux.py (le passage a sa propre graine : le reste du niveau est identique, simplement décalé de 72 colonnes). Niveau 1 : passage inséré une seule fois par signature_niveau1.py (colonne 310).
 - 1re réussite d'un passage : +25 éclats. Mort ou chute : le passage recommence depuis le point de sauvegarde juste avant.
+
+## Mécaniques complètes des boss (bêta 0.9)
+Fichier `src/scenes/boss-mecaniques.js` (chiffres dans `COA.R.BOSS_MECA`). Chaque boss 3 à 11 garde son moteur commun et gagne une mécanique d'arène, surtout à partir de la phase 2 :
+- Reine Crapaude : ses sauts font déborder la vase (Kairo ralenti au sol) ; sa langue est visible quand elle aspire.
+- Ver de Cristal : plante des cristaux tranchants quand il jaillit (cassables à l'épée, 2 éclats chacun).
+- Pharaon-Scarabée : les sables mouvants s'étendent à chaque phase ; rester 1,6 s dedans = enlisé (1 cœur).
+- Mère-Champignon : l'arène devient noire ; le boss, les spores, ses enfants et les champignons rebondis éclairent.
+- Léviathan : courants qui poussent vers le mur le plus proche (annoncés par des bulles).
+- Yéti : une boule de neige dévale après chaque choc contre un mur ; si elle le touche quand il est étourdi, 3 dégâts.
+- Roi Spectral : copies fantômes à chaque téléportation (le vrai a une ombre) ; frapper une copie libère une âme.
+- Seigneur de Magma : nouvelle attaque « lave » (la lave monte, il tire des boules de feu sur Kairo réfugié en hauteur).
+- Horloger : nouvelle attaque « ralenti » (Kairo vit au ralenti pendant ~3 s ; le dash y échappe).
+La carte d'annonce de chaque boss gagne un 4e conseil qui explique sa mécanique.

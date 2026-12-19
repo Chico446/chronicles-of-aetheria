@@ -233,5 +233,6 @@
     const k = sc.pl; trou(k.x + k.w / 2, k.y + k.h / 2, SIG.LUMIERE_KAIRO);
     for (const l of sc.lumieres) trou(l.x, l.y - 18, l.on ? SIG.LUMIERE : 26);
     for (const r of sc.runes || []) if (!r.got) trou(r.x, r.y, 14);
+    for (const l of sc.lumiTemp || []) trou(l.x, l.y, l.r);
   }
 })();

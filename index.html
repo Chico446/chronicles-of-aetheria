@@ -23,6 +23,15 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .hide{display:none!important}
+body.en-scene #pad,body.en-scene #hud,body.en-scene #prog,body.en-scene #bossbar{visibility:hidden}
+#scene{position:fixed;inset:0;z-index:7;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px max(16px,env(safe-area-inset-bottom));background:linear-gradient(transparent 40%,rgba(2,8,12,.55));cursor:pointer;user-select:none;-webkit-user-select:none}
+#scene .bulle{display:flex;gap:12px;align-items:flex-end;width:min(94%,640px);background:rgba(8,18,26,.94);border:2px solid rgba(120,220,255,.55);border-radius:14px;padding:12px 16px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#scene .bulle.droite{flex-direction:row-reverse;border-color:rgba(255,190,120,.6)}
+#scene .portrait{flex:0 0 auto;width:72px;height:72px;background:center/contain no-repeat;image-rendering:pixelated}
+#scene .tx{flex:1;min-width:0}#scene .qui{color:#9fe8ff;font-size:14px;letter-spacing:.06em}#scene .bulle.droite .qui{color:#ffcf8a}
+#scene .texte{margin:4px 0 2px;font-size:17px;line-height:1.35;min-height:2.7em}#scene .suite{color:var(--mute);font-size:12px}
+#scene .passer{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));background:rgba(8,18,26,.8);color:#cfe;border:1px solid rgba(120,220,255,.4);border-radius:10px;padding:8px 14px;font:inherit;font-size:14px}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -53,7 +62,7 @@ body.portrait #app{justify-content:flex-start;padding-top:env(safe-area-inset-to
 #nuit{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #hud,#toast{z-index:2}
 #toast.gold{border-color:rgba(255,211,110,.6);color:var(--gold)}
-#bossbar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(70%,340px);pointer-events:none;text-align:center;font-size:12px;letter-spacing:.06em;color:#ffb3c9;text-shadow:0 1px 2px #000}
+#bossbar{position:absolute;z-index:2;left:50%;bottom:10px;transform:translateX(-50%);width:min(70%,340px);pointer-events:none;text-align:center;font-size:12px;letter-spacing:.06em;color:#ffb3c9;text-shadow:0 1px 2px #000}
 #bossbar b{font-family:Cinzel,Georgia,serif;font-weight:800}
 .bbar{position:relative;height:9px;margin-top:2px;border-radius:5px;background:rgba(20,6,14,.8);border:1px solid rgba(255,90,140,.6);overflow:hidden}
 .bbar i{position:absolute;inset:0 auto 0 0;width:100%;background:linear-gradient(#ff7aa6,#d02e66);transition:width .2s}
@@ -172,7 +181,7 @@ body.portrait .tb{width:calc(70px*var(--tbs));height:calc(70px*var(--tbs))}body.
 .ten img{width:96px;height:96px;image-rendering:pixelated}
 .ten b{font-size:13px}.ten small{font-size:11px;color:var(--mute)}
 .ten .b{padding:6px 10px;font-size:13px;min-height:0}
-.med{margin:6px 0 0;font-weight:700;color:var(--gold);font-size:15px}.med small{color:var(--mute);font-weight:400;font-size:13px}
+.med{margin:6px 0 0;font-weight:700;color:var(--gold);font-size:15px}.med.capa{color:#9fe8ff}.med small{color:var(--mute);font-weight:400;font-size:13px}
 .frag{margin:4px 0 8px;padding:8px 10px;border:1px solid rgba(199,155,255,.5);border-radius:10px;background:rgba(60,30,90,.35);font-size:14px}
 .up .b.gratuit{background:#c79bff;color:#1d0b33}
 .jl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:8px 0;border-top:1px solid rgba(79,209,255,.15)}
@@ -250,6 +259,7 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
    <div class="st"><span>Ennemis vaincus</span><b id="cK">0</b></div>
   </div>
   <p class="med" id="cMed"></p>
+  <p class="med capa hide" id="cCap"></p>
   <div class="row"><button class="b hide" id="cBoss">Niveau suivant</button><button class="b" id="cShop">Évolution de Kairo</button><button class="b gh" id="cAgain">Rejouer</button><button class="b gh" id="cMenu">Sélection des niveaux</button><button class="b gh avis">Donner mon avis</button></div>
  </div>
 </section>
@@ -397,6 +407,10 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
 <script src="src/scenes/ennemis.js"></script>
 <script src="src/scenes/mecaniques.js"></script>
 <script src="src/scenes/signatures.js"></script>
+<script src="src/scenes/boss-mecaniques.js"></script>
+<script src="src/scenes/capacites.js"></script>
+<script src="src/histoire.js"></script>
+<script src="src/scenes/histoire-moteur.js"></script>
 <script src="src/extras.js"></script>
 <script src="src/main.js"></script>
 </body>

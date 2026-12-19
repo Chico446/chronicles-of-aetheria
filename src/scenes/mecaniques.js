@@ -92,7 +92,7 @@
       g.actif = c < R.GEYSER_ACTIF; g.alerte = !g.actif && c > per - 0.7;
       g.h = g.actif ? Math.min(g.hauteur, g.h + 900 * dt) : Math.max(0, g.h - 600 * dt);
       if (g.alerte && Math.random() < 0.4) this.part({ x: g.x + (Math.random() - .5) * 18, y: g.y - 2, vy: -60 - Math.random() * 60, life: 0.4, s: 2, c: this.couleurDanger(), g: 100 });
-      if (g.h > 10 && !k.dead && ov({ x: k.x + 3, y: k.y + 4, w: k.w - 6, h: k.h - 6 }, { x: g.x - 12, y: g.y - g.h, w: 24, h: g.h })) { this.hurt(k, g.x, -520); }
+      if (g.h > 10 && !k.dead && ov({ x: k.x + 3, y: k.y + 4, w: k.w - 6, h: k.h - 6 }, { x: g.x - 12, y: g.y - g.h, w: 24, h: g.h })) { if (COA.aCapacite && COA.aCapacite('braise')) { if (!k.dashT) { k.vy = -COA.R.CAPA.BRAISE; k.air = 0; k.airDash = 1; this.kZone.body.setVelocity(k.vx, k.vy); } } else { this.causeCoup = 'Geyser'; this.hurt(k, g.x, -520); } }
       if (g.h > 10 && Math.random() < 0.6) this.part({ x: g.x + (Math.random() - .5) * 20, y: g.y - g.h + Math.random() * 20, vy: -80, vx: (Math.random() - .5) * 60, life: 0.35, s: 3, c: this.couleurDanger(), g: 300 });
     }
     // Objets qui tombent

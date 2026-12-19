@@ -85,3 +85,29 @@ Un moment fort par monde, vers 55 % du niveau (zone Tiled `signature`, propriét
 - 1 Forêt : La Ronce géante (poursuite) · 2 Îles : La Tempête (rafales + foudre) · 3 Marais : Le Brouillard (obscurité + lumières) · 4 Mines : Le Ver de Cristal (poursuite) · 5 Temple : Le Puits de sable (montée) · 6 Lueurs : La Nuit des Lueurs (obscurité) · 7 Cité : La Marée montante (montée) · 8 Pics : L'Avalanche (poursuite) · 9 Nécropole : La Brume des âmes (poursuite) · 10 Volcan : La Lave qui monte (montée) · 11 Horloger : La Course des aiguilles (compte à rebours).
 - Niveaux 2 à 11 : générés par niveaux.py (le passage a sa propre graine : le reste du niveau est identique, simplement décalé de 72 colonnes). Niveau 1 : passage inséré une seule fois par signature_niveau1.py (colonne 310).
 - 1re réussite d'un passage : +25 éclats. Mort ou chute : le passage recommence depuis le point de sauvegarde juste avant.
+
+## Mécaniques complètes des boss (bêta 0.9)
+Fichier `src/scenes/boss-mecaniques.js` (chiffres dans `COA.R.BOSS_MECA`). Chaque boss 3 à 11 garde son moteur commun et gagne une mécanique d'arène, surtout à partir de la phase 2 :
+- Reine Crapaude : ses sauts font déborder la vase (Kairo ralenti au sol) ; sa langue est visible quand elle aspire.
+- Ver de Cristal : plante des cristaux tranchants quand il jaillit (cassables à l'épée, 2 éclats chacun).
+- Pharaon-Scarabée : les sables mouvants s'étendent à chaque phase ; rester 1,6 s dedans = enlisé (1 cœur).
+- Mère-Champignon : l'arène devient noire ; le boss, les spores, ses enfants et les champignons rebondis éclairent.
+- Léviathan : courants qui poussent vers le mur le plus proche (annoncés par des bulles).
+- Yéti : une boule de neige dévale après chaque choc contre un mur ; si elle le touche quand il est étourdi, 3 dégâts.
+- Roi Spectral : copies fantômes à chaque téléportation (le vrai a une ombre) ; frapper une copie libère une âme.
+- Seigneur de Magma : nouvelle attaque « lave » (la lave monte, il tire des boules de feu sur Kairo réfugié en hauteur).
+- Horloger : nouvelle attaque « ralenti » (Kairo vit au ralenti pendant ~3 s ; le dash y échappe).
+La carte d'annonce de chaque boss gagne un 4e conseil qui explique sa mécanique.
+
+## Capacités des boss et reliques (bêta 0.10)
+Fichier `src/scenes/capacites.js` (chiffres dans `COA.R.CAPA`, liste dans `COA.CAPACITES`). Chaque boss vaincu donne une capacité (annoncée sur l'écran de victoire) :
+- Geôlier : Dash brise-cristal · Griffon : Plané (après le double saut, SAUT maintenu) · Reine Crapaude : Pattes de crapaud (glissade et rebond sur les murs) · Roi Spectral : Pas spectral (le dash traverse les barrières spectrales). Ces quatre-là ouvrent les salles de relique.
+- Atouts : Ver de Cristal = Flair du mineur (passages secrets qui scintillent), Pharaon = Pas du désert, Mère-Champignon = Lueur, Léviathan = Nageur, Yéti = Crampons, Magma = Peau de braise (les geysers propulsent), Horloger = Sablier (+8 s aux passages chronométrés).
+Salle de relique : 30 colonnes insérées au début de chaque niveau (générateur `niveaux.py`, clé `relique=` ; niveau 1 : `relique_niveau1.py`, déjà appliqué, ne pas relancer). Types : `cristal` / `spectre` (chambre suspendue fermée par une barrière), `griffes` (cheminée), `plane` (îlot lointain). Relique = +100 éclats la 1re fois (PG.reliques). Le reste des niveaux est identique, décalé de 30 colonnes.
+Niveaux : 1 plané, 2 cristal, 3 griffes, 4 spectre, 5 plané, 6 griffes, 7 spectre, 8 plané, 9 griffes, 10 spectre, 11 plané.
+
+## Histoire et musiques à brancher (bêta 0.11)
+Tout se remplit dans `src/histoire.js`, sans toucher au reste du code :
+- `COA.SCENES` : bulles de dialogue montrées une fois (bouton « Passer ») : `intro`, `<niveau>:avant`, `<niveau>:apres`, `<arène>:avant` (avant la carte du boss), `<arène>:apres`.
+- `COA.PISTES` : un fichier par monde (`foret`…) ou par boss (`arene`, `arene2`… ou `boss`), dans le dossier `musique/`. Sans fichier, la musique générée par code continue. Sur iPhone, le volume se règle dans le fichier lui-même.
+Moteur : `src/scenes/histoire-moteur.js`. Les deux tables sont vides : le jeu se comporte comme avant.

@@ -20,8 +20,16 @@ TXT = {
     'tombe': ("Ça tremble au plafond… Passe vite dessous !", "Ça tremble au plafond… Passe vite dessous !"),
     'tourelle': ("Elle tire à distance : avance entre deux tirs, ou frappe le projectile.", "Elle tire à distance : avance entre deux tirs, ou frappe le projectile avec X."),
     'charge': ("Il gratte le sol avant de charger : saute par-dessus !", "Il gratte le sol avant de charger : saute par-dessus !"),
+    'sig-poursuite': ("Ça gronde derrière toi… Quand ça arrive, ne t'arrête pas !", "Ça gronde derrière toi… Quand ça arrive, ne t'arrête pas !"),
+    'sig-montee': ("Le puits se remplit par le bas : grimpe vite jusqu'à la sortie en haut !", "Le puits se remplit par le bas : grimpe vite jusqu'à la sortie en haut !"),
+    'sig-tempete': ("Tempête ! Accroche-toi pendant les rafales et fuis les zones marquées par la foudre.", "Tempête ! Accroche-toi pendant les rafales et fuis les zones marquées par la foudre."),
+    'sig-obscur': ("Il fait noir plus loin. Touche les lumières pour éclairer le chemin.", "Il fait noir plus loin. Touche les lumières pour éclairer le chemin."),
+    'sig-chrono': ("Les rouages se mettent en marche : traverse avant la fin du compte à rebours !", "Les rouages se mettent en marche : traverse avant la fin du compte à rebours !"),
     'charge_n': ("Quand il crépite, ne le frappe pas : attends qu'il se calme.", "Quand il crépite, ne le frappe pas : attends qu'il se calme."),
 }
+
+
+SIG_TXT = {k[4:]: v for k, v in TXT.items() if k.startswith('sig-')}
 
 
 class Gen:
@@ -105,6 +113,95 @@ class Gen:
         e = s.ennemi('marche')
         if e: c.au_sol(e, x + 7, g2)
         return x + 10, g2
+
+    # ---- passage signature (un par monde, vers 55 % du niveau ; graine à part pour ne rien changer au reste) ----
+    SIG_L = 72
+
+    def signature(s, x, g):
+        c = s.c; kind, nom = s.cfg['sig']; rs = random.Random(s.cfg['graine'] * 31 + 7)
+        r0 = c.r; c.r = rs                      # les îles flottantes tirent au sort leur épaisseur : on isole ce tirage
+        x_deb = x; g0 = g
+        c.sol(x, x + 5, g); c.checkpoint(x + 2, g); s.dernier_cp += s.SIG_L
+        c.panneau(x + 4, g, 'sig-' + kind, *SIG_TXT[kind])
+        x += 6
+        x, g, zone = getattr(s, 'sig_' + kind)(x, g, rs)
+        x0, y0, x1, y1, props = zone
+        c.zone('signature', x0, y0, x1, y1, genre=kind, nom=nom, **props)
+        while g != g0:                       # on revient à la hauteur d'entrée : le reste du niveau ne bouge pas
+            g = g + max(-2, min(2, g0 - g)); c.sol(x, x + 2, g); c.eclats(x, x + 2, g, pas=2); x += 3
+        fin = x_deb + s.SIG_L
+        assert x <= fin, (s.cfg['cle'], x - x_deb)
+        if x < fin: c.sol(x, fin - 1, g); c.eclats(x, fin - 2, g, pas=2); x = fin
+        c.r = r0
+        return x, g
+
+    def _parcours(s, x, g, rs, L, trous=True, murets=True):
+        """Course d'obstacles simple : sols, petits trous, murets, marches."""
+        c = s.c; fin = x + L
+        while x < fin - 4:
+            t = rs.random()
+            if t < 0.35 or not trous:
+                n = rs.randint(4, 7); c.sol(x, x + n - 1, g); c.eclats(x, x + n - 1, g, pas=2)
+                if murets and n >= 6 and rs.random() < 0.5: c.bloc(x + n // 2, x + n // 2, g - 1, g - 1)
+                x += n
+            elif t < 0.7:
+                w = rs.randint(2, 3)
+                if not c.flottant: c.danger(x, x + w - 1, g + 2)
+                c.eclats(x, x + w - 1, g, pas=1, arc=1.2); x += w
+            else:
+                g2 = s.clamp_g(g + rs.choice([-2, -1, 1, 2])); n = rs.randint(4, 6)
+                c.sol(x, x + n - 1, g2); c.eclats(x, x + n - 1, g2, pas=2); x += n; g = g2
+        c.sol(x, fin - 1, g); return fin, g
+
+    def sig_poursuite(s, x, g, rs):
+        x0 = x; x, g = s._parcours(x, g, rs, 48)
+        s.c.sol(x, x + 3, g); x += 4
+        return x, g, (x0, 0, x - 1, s.c.H - 1, {'vitesse': 150 + s.d * 5})
+
+    def sig_tempete(s, x, g, rs):
+        c = s.c; x0 = x; fin = x + 50
+        while x < fin - 6:
+            n = rs.randint(4, 7); g2 = s.clamp_g(g + rs.randint(-2, 2)); c.sol(x, x + n - 1, g2); c.eclats(x, x + n - 1, g2 - 1, pas=2)
+            g = g2; x += n + rs.randint(2, 3)
+        c.sol(x, fin - 1, g); x = fin
+        return x, g, (x0, 0, x - 1, c.H - 1, {})
+
+    def sig_montee(s, x, g, rs):
+        """Puits : Kairo saute dedans, le danger monte depuis le fond, il faut grimper jusqu'à la sortie en haut à droite."""
+        c = s.c; w = 10; x0 = x; fond = c.H - 2; top = max(3, g - 8)
+        c.sol(x0, x0 + w - 1, fond)
+        if top - 4 >= 1: c.bloc(x0 + w, x0 + w, 1, top - 4)       # mur droit au-dessus de la sortie
+        c.sol(x0 + w, x0 + w + 5, top)                               # palier de sortie (le sol fait aussi le mur droit)
+        y = fond; i = 0
+        while y - 3 > top:
+            y -= 3; px = x0 + (1 if i % 2 == 0 else w - 4); c.plat(px, px + 2, y); c.eclats(px, px + 2, y, pas=1); i += 1
+        c.plat(x0 + w - 4, x0 + w - 1, top)
+        c.gros_eclat(x0 + w + 3, top)
+        xx = x0 + w + 6; yy = top
+        while yy < g:                                                # redescente en escalier
+            yy = min(g, yy + 2); c.sol(xx, xx + 2, yy); c.eclats(xx, xx + 2, yy, pas=2); xx += 3
+        return xx, g, (x0, max(0, top - 4), x0 + w - 1, fond, {'vitesse': 30 + s.d * 1.5, 'haut': top})
+
+    def sig_obscur(s, x, g, rs):
+        c = s.c; x0 = x; x, g = s._parcours(x, g, rs, 50, murets=False)
+        for k in range(x0 + 4, x - 2, 11):
+            yy = next((y for y in range(2, c.H) if c.get(k, y) == SOL and c.get(k, y - 1) == VIDE), None)
+            if yy: c.au_sol('lumiere', k, yy)
+        return x, g, (x0, 0, x - 1, c.H - 1, {})
+
+    def sig_chrono(s, x, g, rs):
+        c = s.c; x0 = x; fin = x + 56
+        while x < fin - 6:
+            t = rs.random()
+            if t < 0.5:
+                w = rs.randint(5, 8); c.danger(x, x + w - 1, g + 1)
+                k = x + 1
+                while k < x + w - 2: c.plat(k, k + 1, g - rs.randint(0, 2)); k += 3
+                x += w
+            else:
+                n = rs.randint(4, 6); c.sol(x, x + n - 1, g); c.eclats(x, x + n - 1, g, pas=2); x += n
+        c.sol(x, fin - 1, g); x = fin
+        return x, g, (x0, 0, x - 1, c.H - 1, {'duree': 24})
 
     def plafond_bas(s, x, g):
         c = s.c; n = s.r.randint(12, 16)
@@ -261,7 +358,7 @@ class Gen:
         return x + n, g
 
 
-NON_ENNEMIS = {'eclat', 'checkpoint', 'panneau', 'rune', 'portail', 'plateforme', 'courant', 'sable', 'glace', 'geyser', 'tombe', 'grand_eclat', 'griffon'}
+NON_ENNEMIS = {'signature', 'lumiere', 'eclat', 'checkpoint', 'panneau', 'rune', 'portail', 'plateforme', 'courant', 'sable', 'glace', 'geyser', 'tombe', 'grand_eclat', 'griffon'}
 
 
 def peupler(c, G, cfg):
@@ -271,7 +368,9 @@ def peupler(c, G, cfg):
     ens = [o for o in c.objs if o['type'] not in NON_ENNEMIS]
     pos = [o['x'] / T for o in ens]
     cps = [o['x'] / T for o in c.objs if o['type'] in ('checkpoint', 'portail', 'rune')]
-    def libre(x, r): return all(abs(p - x) > r for p in pos)
+    sigs = [(o['x'] / T - 2, (o['x'] + o['width']) / T + 2) for o in c.objs if o['type'] == 'signature']
+    def dans_sig(x): return any(a <= x <= b for a, b in sigs)
+    def libre(x, r): return all(abs(p - x) > r for p in pos) and not dans_sig(x)
     def surface(x):
         for y in range(2, c.H):
             if c.get(x, y) == 1 and c.get(x, y - 1) == 0 and c.get(x, y - 2) == 0 and c.get(x, y - 3) == 0: return y
@@ -297,7 +396,8 @@ def peupler(c, G, cfg):
 
 
 def construire(cfg, dossier, verbose=True):
-    W = cfg['W']; c = Carte(cfg['cle'], cfg['nom'], W, cfg.get('H', 22), cfg['monde'], cfg['graine'], flottant=cfg.get('flottant', False), interieur=cfg.get('interieur', False))
+    W0 = cfg['W']; W = W0 + (Gen.SIG_L if cfg.get('sig') else 0); fin = W0 - 40; sig_fait = not cfg.get('sig')
+    c = Carte(cfg['cle'], cfg['nom'], W, cfg.get('H', 22), cfg['monde'], cfg['graine'], flottant=cfg.get('flottant', False), interieur=cfg.get('interieur', False))
     G = Gen(c, cfg); r = c.r
     g = c.H - 6; x = 0
     # départ
@@ -307,7 +407,10 @@ def construire(cfg, dossier, verbose=True):
     base = ['plat', 'marches', 'gouffre', 'gouffre_plats', 'tour', 'descente', 'plafond_bas', 'tourelle', 'arene']
     poids = {'plat': 3, 'marches': 3, 'gouffre': 4, 'gouffre_plats': 3, 'tour': 2, 'descente': 2, 'plafond_bas': 1 + (cfg['d'] >= 4), 'tourelle': 2, 'arene': 1}
     a_fait = set(); secrets = 0
-    while x < W - 40:
+    while x < fin:
+        # passage signature vers 55 % (une seule fois)
+        if not sig_fait and x > W0 * 0.55:
+            x, g = G.signature(x, g); sig_fait = True; fin += Gen.SIG_L
         # point de sauvegarde régulier
         if x - G.dernier_cp > ecart_cp:
             c.sol(x, x + 5, g); c.checkpoint(x + 2, g); G.dernier_cp = x; x += 6
@@ -322,7 +425,7 @@ def construire(cfg, dossier, verbose=True):
             x, g = getattr(G, b)(x, g)
         ench += 1
         # 2 secrets par niveau, vers 1/3 et 2/3
-        if secrets < 2 and x > W * (0.3 + 0.35 * secrets):
+        if secrets < 2 and x > W0 * (0.3 + 0.35 * secrets) + (Gen.SIG_L if cfg.get('sig') and sig_fait else 0):
             x, g = G.secret(x, g); secrets += 1
         if r.random() < 0.25: x, g = G.plat(x, g, n=r.randint(4, 6), combat=False)
     # fin : boss du monde s'il existe, sinon portail
@@ -402,26 +505,26 @@ def arene_boss(dossier, cle, nom, monde, boss, interieur):
 
 PIEGE_TOMBE = 'tombe'
 NIVEAUX = [
-    dict(cle='niveau2', nom='Les Îles Célestes', monde='iles', d=2, W=600, H=24, graine=202, flottant=True, meca=['courant', 'fragile'],
+    dict(cle='niveau2', sig=('tempete', "La Tempête"), nom='Les Îles Célestes', monde='iles', d=2, W=600, H=24, graine=202, flottant=True, meca=['courant', 'fragile'],
          ennemis={'marche': ['nuageon', 'nuageon'], 'vol': ['piaf'], 'tir': ['gargouille'], 'charge': ['belier']},
          intro=("Les Îles Célestes. Entre les îles, c'est le vide : une chute coûte un cœur.", "Les Îles Célestes. Entre les îles, c'est le vide : une chute coûte un cœur.")),
-    dict(cle='niveau3', nom='Le Marais des Brumes', monde='marais', d=3, W=640, graine=303, meca=['coule', 'fragile'],
+    dict(cle='niveau3', sig=('obscur', "Le Brouillard du marais"), nom='Le Marais des Brumes', monde='marais', d=3, W=640, graine=303, meca=['coule', 'fragile'],
          ennemis={'marche': ['crapaud', 'tortue'], 'vol': ['libellule'], 'tir': [], 'charge': []}),
-    dict(cle='niveau4', nom='Les Mines de Cristal', monde='mines', d=4, W=680, interieur=True, graine=404, meca=['mobile_h', 'mobile_v', 'fragile', 'tombe'],
+    dict(cle='niveau4', sig=('poursuite', "Le Ver de Cristal"), nom='Les Mines de Cristal', monde='mines', d=4, W=680, interieur=True, graine=404, meca=['mobile_h', 'mobile_v', 'fragile', 'tombe'],
          ennemis={'marche': ['gobelin_mineur', 'araignee'], 'vol': ['chauve_souris'], 'tir': [], 'charge': ['golem_cristal']}),
-    dict(cle='niveau5', nom='Le Temple des Sables', monde='temple', d=5, W=720, graine=505, meca=['sable', 'fragile', 'mobile_h'],
+    dict(cle='niveau5', sig=('montee', "Le Puits de sable"), nom='Le Temple des Sables', monde='temple', d=5, W=720, graine=505, meca=['sable', 'fragile', 'mobile_h'],
          ennemis={'marche': ['momie', 'scarabee'], 'vol': [], 'tir': ['serpent'], 'charge': []}),
-    dict(cle='niveau6', nom='Le Bois des Lueurs', monde='lueurs', d=6, W=760, graine=606, meca=['rebond', 'spectre'],
+    dict(cle='niveau6', sig=('obscur', "La Nuit des Lueurs"), nom='Le Bois des Lueurs', monde='lueurs', d=6, W=760, graine=606, meca=['rebond', 'spectre'],
          ennemis={'marche': ['champi', 'feu_spore'], 'vol': ['phalene'], 'tir': [], 'charge': []}),
-    dict(cle='niveau7', nom='La Cité Engloutie', monde='cite', d=7, W=800, graine=707, meca=['courant_h', 'rebond', 'courant'],
+    dict(cle='niveau7', sig=('montee', "La Marée montante"), nom='La Cité Engloutie', monde='cite', d=7, W=800, graine=707, meca=['courant_h', 'rebond', 'courant'],
          ennemis={'marche': ['crabe', 'meduse'], 'vol': ['lanterne'], 'tir': [], 'charge': []}),
-    dict(cle='niveau8', nom='Les Pics Gelés', monde='givre', d=8, W=840, graine=808, meca=['glace', 'tombe', 'fragile'],
+    dict(cle='niveau8', sig=('poursuite', "L'Avalanche"), nom='Les Pics Gelés', monde='givre', d=8, W=840, graine=808, meca=['glace', 'tombe', 'fragile'],
          ennemis={'marche': ['loup'], 'vol': ['esprit_neige'], 'tir': ['lutin'], 'charge': ['loup']}),
-    dict(cle='niveau9', nom='La Nécropole Hantée', monde='necropole', d=9, W=880, graine=909, meca=['spectre', 'fragile', 'tombe'],
+    dict(cle='niveau9', sig=('poursuite', "La Brume des âmes"), nom='La Nécropole Hantée', monde='necropole', d=9, W=880, graine=909, meca=['spectre', 'fragile', 'tombe'],
          ennemis={'marche': ['squelette', 'chevalier'], 'vol': ['fantome'], 'tir': ['gargouille'], 'charge': []}),
-    dict(cle='niveau10', nom='Le Cœur du Volcan', monde='volcan', d=10, W=920, interieur=True, graine=1010, meca=['geyser', 'coule', 'mobile_h'],
+    dict(cle='niveau10', sig=('montee', "La Lave qui monte"), nom='Le Cœur du Volcan', monde='volcan', d=10, W=920, interieur=True, graine=1010, meca=['geyser', 'coule', 'mobile_h'],
          ennemis={'marche': ['salamandre'], 'vol': ['braisillon'], 'tir': ['diablotin'], 'charge': ['golem_magma']}),
-    dict(cle='niveau11', nom="La Tour de l'Horloger", monde='horloge', d=11, W=960, interieur=True, graine=1111, meca=['mobile_v', 'mobile_h', 'tombe', 'rebond'],
+    dict(cle='niveau11', sig=('chrono', "La Course des aiguilles"), nom="La Tour de l'Horloger", monde='horloge', d=11, W=960, interieur=True, graine=1111, meca=['mobile_v', 'mobile_h', 'tombe', 'rebond'],
          ennemis={'marche': ['automate'], 'vol': ['rouage', 'coucou'], 'tir': ['canon'], 'charge': []}),
 ]
 

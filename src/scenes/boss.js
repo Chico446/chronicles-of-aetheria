@@ -41,7 +41,7 @@
     if (m) { this.creerBossMonde(m); COA.ui.barreBoss(this.boss); return; }
     if (!o) { COA.ui.barreBoss(null); return; }
     const b = this.boss = {
-      kind: 'geolier', x: o.x - 28, y: o.y - 76, w: 56, h: 76, vx: 0, vy: 0, dir: -1, pv: RB().PV, max: RB().PV,
+      kind: 'geolier', x: o.x - 28, y: o.y - 76, w: 56, h: 76, vx: 0, vy: 0, dir: -1, pv: COA.pvBoss(RB().PV), max: COA.pvBoss(RB().PV),
       t: 0, st: 'attente', stT: 99, flash: 0, phase: 1, prochain: 'charge', allers: 0, lance: false
     };
     b.zone = this.add.zone(b.x + b.w / 2, b.y + b.h / 2, b.w, b.h);
@@ -187,14 +187,14 @@
     if (big) for (let i = 0; i < 3; i++) this.part({ x: hx, y: hy, life: 0.14, bolt: 1, ang: Math.random() * 6.28, len: 24 + Math.random() * 16, c: C.CY });
     COA.ui.majBarreBoss(b);
     if (b.pv <= 0) return this.vaincreBoss();
-    if (b.phase === 1 && b.pv <= R.PV * 2 / 3) { b.phase = 2; COA.ui.toast('Les ronces se réveillent !', true); }
-    else if (b.phase === 2 && b.pv <= R.PV / 3) { b.phase = 3; COA.ui.toast('Le Geôlier enrage !', true); this.shake(8); }
+    if (b.phase === 1 && b.pv <= b.max * 2 / 3) { b.phase = 2; COA.ui.toast('Les ronces se réveillent !', true); }
+    else if (b.phase === 2 && b.pv <= b.max / 3) { b.phase = 3; COA.ui.toast('Le Geôlier enrage !', true); this.shake(8); }
   };
   P.vaincreBoss = function () {
     const b = this.boss, cx = b.x + b.w / 2, cy = b.y + b.h / 2;
     b.st = 'vaincu'; b.vx = 0; this.run.kills++;
     this.ronces.forEach(r => { r.fini = true; if (r.spr) r.spr.destroy(); }); this.ronces = [];
-    COA.SFX.kill(); COA.SFX.choc(); this.shake(14); this.figer(0.25);
+    COA.SFX.kill(); COA.SFX.defaite('geolier'); this.shake(14); this.figer(0.25);
     this.burst(cx, cy, 70, ROSE, 320); this.burst(cx, cy, 30, C.ORA, 220);
     for (let i = 0; i < 25; i++) this.orbs.push({ x: cx, y: cy, vx: (Math.random() - .5) * 320, vy: -160 - Math.random() * 260, t: 0 });
     COA.ui.toast('Le Geôlier de Cristal est vaincu !', true);
@@ -204,7 +204,7 @@
     if (this.etat !== 'play') return;
     this.etat = 'clear'; this.physics.world.pause();
     const PG = COA.PG, run = this.run;
-    PG.bank += run.cr; COA.finirNiveau(this.niv.cle, run.time); COA.sauver();
+    COA.finPartie(this.niv.cle, run); COA.sauver();
     COA.SFX.triomphe();
     COA.ui.ecranVictoire(run, 0, 0, this.niv.cle);
   };

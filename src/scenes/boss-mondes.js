@@ -27,7 +27,7 @@
       astuce: 'Sa peau est trop glissante : attends qu\'elle s\'étouffe'
     },
     ver_cristal: {
-      nom: 'Le Ver de Cristal', pv: 42, w: 70, h: 50, coul: [255, 120, 180], proj: null, sbire: 'araignee', chute: true,
+      nom: 'Le Ver de Cristal', pv: 44, w: 70, h: 50, coul: [255, 120, 180], proj: null, sbire: 'araignee', chute: true,
       cycles: [['creuse', 'pluie'], ['creuse', 'pluie', 'invoque'], ['creuse', 'creuse', 'pluie']],
       vuln: { creuse: 2.4 }, phases: ['Les stalactites se détachent…', 'Le Ver de Cristal enrage !'],
       conseils: ['Il <b>creuse</b> sous l\'arène : une traînée de poussière te suit, puis il jaillit sous tes pieds. Dashe dès qu\'il tremble !',
@@ -36,7 +36,7 @@
       astuce: 'Ses cristaux te renvoient : frappe-le quand il est coincé après avoir jailli'
     },
     pharaon: {
-      nom: 'Le Pharaon-Scarabée', pv: 44, w: 58, h: 74, coul: [255, 210, 100], proj: 'dard', sbire: 'scarabee', chute: false,
+      nom: 'Le Pharaon-Scarabée', pv: 50, w: 58, h: 74, coul: [255, 210, 100], proj: 'dard', sbire: 'scarabee', chute: false,
       cycles: [['tir', 'charge'], ['tir', 'invoque', 'charge'], ['tir', 'charge', 'tir', 'invoque']],
       vuln: { charge: 2.4 }, phases: ['Le sable se met à couler…', 'Le Pharaon-Scarabée enrage !'],
       conseils: ['Son sceptre lance des <b>dards</b> en éventail : saute entre eux ou coupe-les à l\'épée.',
@@ -45,7 +45,7 @@
       astuce: 'Sa carapace d\'or est trop dure : fais-le foncer dans un mur'
     },
     mere_champignon: {
-      nom: 'La Mère-Champignon', pv: 40, w: 70, h: 70, coul: [120, 255, 220], proj: 'spore', sbire: 'champi', chute: true, fixe: true,
+      nom: 'La Mère-Champignon', pv: 56, w: 70, h: 70, coul: [120, 255, 220], proj: 'spore', sbire: 'champi', chute: true, fixe: true,
       cycles: [['pluie', 'tir', 'repos'], ['pluie', 'invoque', 'tir', 'repos'], ['tir', 'pluie', 'invoque', 'repos']],
       vuln: { repos: 2.6 }, phases: ['Les spores s\'épaississent…', 'La Mère-Champignon enrage !'],
       conseils: ['Elle lâche des <b>spores</b> qui retombent du ciel : surveille les lueurs au sol.',
@@ -54,7 +54,7 @@
       astuce: 'Elle est trop spongieuse : attends qu\'elle reprenne son souffle'
     },
     leviathan: {
-      nom: 'Le Léviathan-Lanterne', pv: 44, w: 76, h: 50, coul: [255, 240, 140], proj: 'bulle', sbire: 'meduse', chute: false, vol: true,
+      nom: 'Le Léviathan-Lanterne', pv: 62, w: 76, h: 50, coul: [255, 240, 140], proj: 'bulle', sbire: 'meduse', chute: false, vol: true,
       cycles: [['plongeon', 'tir', 'aspire'], ['aspire', 'plongeon', 'tir', 'invoque'], ['plongeon', 'plongeon', 'aspire', 'tir']],
       vuln: { plongeon: 2.4 }, phases: ['Les courants se renforcent…', 'Le Léviathan enrage !'],
       conseils: ['Il nage au-dessus de toi puis <b>fonce</b> : son appât s\'allume juste avant, écarte-toi.',
@@ -63,7 +63,7 @@
       astuce: 'Il est trop rapide : attends qu\'il s\'écrase au fond'
     },
     yeti: {
-      nom: 'Le Yéti des Glaces', pv: 46, w: 62, h: 74, coul: [170, 220, 250], proj: 'glacon', sbire: 'esprit_neige', chute: true,
+      nom: 'Le Yéti des Glaces', pv: 68, w: 62, h: 74, coul: [170, 220, 250], proj: 'glacon', sbire: 'esprit_neige', chute: true,
       cycles: [['charge', 'tir'], ['charge', 'tir', 'pluie'], ['charge', 'pluie', 'charge', 'tir']],
       vuln: { charge: 2.4 }, phases: ['La glace craque au plafond…', 'Le Yéti des Glaces enrage !'],
       conseils: ['Il <b>glisse</b> d\'un bout à l\'autre de l\'arène gelée : saute par-dessus.',
@@ -72,7 +72,7 @@
       astuce: 'Sa fourrure est trop épaisse : fais-le glisser jusqu\'au mur'
     },
     roi_spectral: {
-      nom: 'Le Roi Spectral', pv: 46, w: 48, h: 80, coul: [140, 240, 200], proj: 'ame', sbire: 'squelette', chute: false,
+      nom: 'Le Roi Spectral', pv: 74, w: 48, h: 80, coul: [140, 240, 200], proj: 'ame', sbire: 'squelette', chute: false,
       cycles: [['teleport', 'tir', 'invoque'], ['teleport', 'tir', 'teleport', 'invoque'], ['teleport', 'tir', 'teleport', 'tir', 'invoque']],
       vuln: { teleport: 1.9 }, phases: ['Les morts se relèvent…', 'Le Roi Spectral enrage !'],
       conseils: ['Il <b>disparaît</b> et réapparaît près de toi, épée levée.',
@@ -81,7 +81,7 @@
       astuce: 'Tes coups le traversent : frappe-le juste après qu\'il réapparaît'
     },
     seigneur_magma: {
-      nom: 'Le Seigneur de Magma', pv: 50, w: 66, h: 78, coul: [255, 130, 50], proj: 'boule_feu', sbire: 'braisillon', chute: true,
+      nom: 'Le Seigneur de Magma', pv: 82, w: 66, h: 78, coul: [255, 130, 50], proj: 'boule_feu', sbire: 'braisillon', chute: true,
       cycles: [['saut', 'tir'], ['saut', 'pluie', 'tir'], ['saut', 'saut', 'pluie', 'invoque']],
       vuln: { saut: 2.2 }, phases: ['La lave gronde…', 'Le Seigneur de Magma enrage !'],
       conseils: ['Il <b>bondit</b> et fait trembler le sol : saute par-dessus les ondes de lave.',
@@ -90,7 +90,7 @@
       astuce: 'Il est trop brûlant : attends qu\'il refroidisse après un saut'
     },
     horloger: {
-      nom: "L'Horloger", pv: 54, w: 50, h: 84, coul: [240, 200, 120], proj: 'boulet', sbire: 'rouage', chute: false,
+      nom: "L'Horloger", pv: 90, w: 50, h: 84, coul: [240, 200, 120], proj: 'boulet', sbire: 'rouage', chute: false,
       cycles: [['balayage', 'tir', 'midi'], ['balayage', 'invoque', 'teleport', 'midi'], ['balayage', 'balayage', 'tir', 'teleport', 'midi']],
       vuln: { midi: 2.6 }, phases: ['Les rouages s\'emballent…', "L'Horloger enrage !"],
       conseils: ['Ses <b>aiguilles</b> balaient le sol : saute au bon moment.',
@@ -119,7 +119,7 @@
     while (gx > 0 && at(gx - 1, ty) !== 1) gx--;
     while (dx < this.niv.COLS - 1 && at(dx + 1, ty) !== 1) dx++;
     const b = this.boss = {
-      kind: o.type, gen: true, D, x: o.x - D.w / 2, y: o.y - D.h, w: D.w, h: D.h, vx: 0, vy: 0, dir: -1, pv: D.pv, max: D.pv,
+      kind: o.type, gen: true, D, x: o.x - D.w / 2, y: o.y - D.h, w: D.w, h: D.h, vx: 0, vy: 0, dir: -1, pv: COA.pvBoss(D.pv), max: COA.pvBoss(D.pv),
       t: 0, st: 'attente', stT: 99, flash: 0, phase: 1, suite: 0, sol: o.y, minX: gx * T, maxX: (dx + 1) * T,
       vis: true, x0: o.x
     };
@@ -147,6 +147,7 @@
         borne();
         if (b.stT <= 0 && !k.dead) {
           const L = D.cycles[b.phase - 1]; b.att = L[b.suite % L.length]; b.suite++;
+          if (b.att !== 'repos' && (b.suite % 2 === 1 || b.phase === 3)) COA.SFX.cri(b.kind);
           b.st = 'annonce'; b.stT = b.att === 'repos' ? 0.05 : ANNONCE * (enrage ? 0.8 : 1);
           if (b.att === 'creuse' || b.att === 'teleport') b.stT = 0.4;
         }
@@ -159,14 +160,14 @@
         const v = (enrage ? 460 : 380);
         b.x += b.dir * v * dt; auSol();
         if (Math.random() < 0.6) this.part({ x: cx - b.dir * b.w / 2, y: b.sol - 4, life: 0.4, s: 3, c: D.coul, dr: 0.9 });
-        if (b.x <= b.minX || b.x + b.w >= b.maxX) { borne(); this.shake(10); COA.SFX.choc(); this.burst(b.dir > 0 ? b.maxX : b.minX, b.sol - b.h / 2, 24, D.coul, 220); if (D.chute && b.phase >= 2) this.pluie(b, 4); this.finAttaque(b); }
+        if (b.x <= b.minX || b.x + b.w >= b.maxX) { borne(); this.shake(10); COA.SFX.impact(b.kind); this.burst(b.dir > 0 ? b.maxX : b.minX, b.sol - b.h / 2, 24, D.coul, 220); if (D.chute && b.phase >= 2) this.pluie(b, 4); this.finAttaque(b); }
         else if (b.stT <= 0) this.finAttaque(b);
         break;
       }
       case 'saut': {
         b.vy += GRAV * dt; b.x += b.vx * dt; b.y += b.vy * dt; borne();
         if (b.vy > 0 && b.y + b.h >= b.sol) {
-          auSol(); this.shake(9); COA.SFX.choc();
+          auSol(); this.shake(9); COA.SFX.impact(b.kind);
           this.burst(cx, b.sol, 26, D.coul, 220);
           this.ondes.push({ x: cx, dir: -1, v: 280, t: 0, h: 18 }, { x: cx, dir: 1, v: 280, t: 0, h: 18 });
           if (D.chute && b.phase >= 2) this.pluie(b, 3);
@@ -180,7 +181,7 @@
         if (Math.random() < 0.7) this.part({ x: cx, y: b.y + b.h / 2, life: 0.3, s: 2.5, c: D.coul, dr: 0.9 });
         if (b.y + b.h >= b.sol || b.x <= b.minX || b.x + b.w >= b.maxX || b.stT <= 0) {
           if (b.y + b.h >= b.sol) auSol();
-          this.shake(10); COA.SFX.choc(); this.burst(cx, b.y + b.h, 24, D.coul, 220); this.finAttaque(b);
+          this.shake(10); COA.SFX.impact(b.kind); this.burst(cx, b.y + b.h, 24, D.coul, 220); this.finAttaque(b);
         }
         break;
       }
@@ -197,7 +198,7 @@
           b.vis = false; b.x = approach(b.x, px - b.w / 2, (enrage ? 260 : 200) * dt); borne(); b.y = b.sol;
           if (Math.random() < 0.8) this.part({ x: b.x + b.w / 2 + (Math.random() - .5) * 20, y: b.sol - 2, vy: -80, life: 0.4, s: 3, c: [120, 100, 120], dr: 0.9 });
           if (b.stT <= 0.7 && !b.tremble) { b.tremble = true; this.shake(4); }
-          if (b.stT <= 0) { b.sous = false; b.vis = true; b.y = b.sol - b.h * 0.3; b.vy = -620; this.shake(8); COA.SFX.choc(); this.burst(b.x + b.w / 2, b.sol, 30, D.coul, 260); }
+          if (b.stT <= 0) { b.sous = false; b.vis = true; b.y = b.sol - b.h * 0.3; b.vy = -620; this.shake(8); COA.SFX.impact(b.kind); this.burst(b.x + b.w / 2, b.sol, 30, D.coul, 260); }
         } else {
           b.vy += GRAV * dt; b.y += b.vy * dt;
           if (b.vy > 0 && b.y + b.h >= b.sol) { auSol(); this.shake(6); if (D.chute) this.pluie(b, 2 + b.phase); this.finAttaque(b); }
@@ -262,7 +263,7 @@
       const dep = b.dir > 0 ? b.minX + 10 : b.maxX - 10;
       this.ondes.push({ x: b.dir > 0 ? b.minX + 4 : b.maxX - 4, dir: b.dir, v: enrage ? 360 : 300, t: 0, h: 20, lame: true });
       COA.SFX.swing(1); void dep;
-    } else if (a === 'midi') { COA.SFX.choc(); this.shake(5); }
+    } else if (a === 'midi') { COA.SFX.impact(b.kind); this.shake(5); }
   };
 
   P.finAttaque = function (b) {
@@ -329,7 +330,7 @@
     b.st = 'vaincu'; b.vis = true; this.run.kills++;
     this.ondes = []; this.chutes = []; this.projs = [];
     this.enemies.forEach(e => { if (e.invoque && !e.dead) this.killEnemy ? this.killEnemy(e) : (e.dead = true); });
-    COA.SFX.kill(); COA.SFX.choc(); this.shake(14); this.figer(0.25);
+    COA.SFX.kill(); COA.SFX.defaite(b.kind); this.shake(14); this.figer(0.25);
     this.burst(cx, cy, 70, b.D.coul, 320); this.burst(cx, cy, 30, C.ORA, 220);
     for (let i = 0; i < 25; i++) this.orbs.push({ x: cx, y: cy, vx: (Math.random() - .5) * 320, vy: -160 - Math.random() * 260, t: 0 });
     COA.ui.toast(b.D.nom + ' est vaincu' + (/^(La |L')/.test(b.D.nom) && !/Horloger|Léviathan/.test(b.D.nom) ? 'e' : '') + ' !', true);

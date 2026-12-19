@@ -38,7 +38,16 @@ COA.R = {
   ENERGIE_MAX: 3,          // nombre de charges
   ENERGIE_DASH: 1,         // charges consommées par un dash
   ENERGIE_RECHARGE: 1.0,   // secondes pour regagner 1 charge
-  ENERGIE_RECHARGE_AMELIOREE: 0.5, // avec « Pas de l'éclair »
+  ENERGIE_RECHARGE_PALIERS: [1, 1.5, 2], // vitesse de recharge selon « Pas de l'éclair »
+  REJOUER_GAIN: 0.5,       // part des éclats gardée en rejouant un niveau déjà fini (sauf record battu)
+  PRIME_RUNES: 100,        // éclats offerts la 1re fois qu'on finit un niveau avec toutes ses runes
+  // Difficulté : cœurs en plus, PV des boss (×), PV des ennemis (+), cœurs rendus aux points de sauvegarde
+  DIFFICULTES: {
+    facile:    { nom: 'Facile',    coeurs: 2, boss: 0.7, ennemis: 0, soin: true },
+    normal:    { nom: 'Normal',    coeurs: 0, boss: 1,   ennemis: 0, soin: true },
+    difficile: { nom: 'Difficile', coeurs: 0, boss: 1.3, ennemis: 1, soin: false }
+  },
+  AIMANT_PORTEE: [46, 92, 184],  // distance à laquelle les éclats sont attirés (px) selon « Aimant à éclats »
 
   // --- Kairo : épée ---
   COUP_DUREE: 0.22,
@@ -65,11 +74,50 @@ COA.R.BOSS = {
 };
 
 /* Améliorations achetées avec les éclats (écran « Évolution de Kairo ») */
+/* Évolution de Kairo (boutique). c = prix de chaque palier, en éclats.
+   Repère : un premier passage des 11 niveaux rapporte environ 3 500 éclats ;
+   tout acheter coûte 3 430 éclats, les tenues servent à dépenser le reste. */
+/* Numéro de version affiché (écran titre, pause, formulaire d'avis) : à changer à chaque mise en ligne */
+COA.VERSION = 'bêta 0.6 · 19/12/2026';
+/* Lien du formulaire de retours (Tally ou Google Forms, à créer par okba). Vide = le bouton copie les infos de version. */
+COA.AVIS_URL = '';
+
 COA.AMELIORATIONS = [
-  { id: 'hp',   n: "Cœur d'orage",     d: '+1 point de vie',                     max: 2, c: [25, 45] },
-  { id: 'dmg',  n: 'Lame foudroyante', d: '+1 dégât à chaque coup',              max: 1, c: [40] },
-  { id: 'dash', n: "Pas de l'éclair",  d: "L'énergie se recharge 2× plus vite",  max: 1, c: [30] },
-  { id: 'jump', n: 'Triple saut',      d: "Un saut de plus en l'air",            max: 1, c: [60] }
+  { id: 'hp',      n: "Cœur d'orage",     d: '+1 point de vie',                          max: 4, c: [60, 150, 300, 500] },
+  { id: 'dmg',     n: 'Lame foudroyante', d: '+1 dégât à chaque coup',                   max: 2, c: [150, 500] },
+  { id: 'dash',    n: "Pas de l'éclair",  d: "L'énergie se recharge plus vite (×1,5 puis ×2)", max: 2, c: [100, 300] },
+  { id: 'energie', n: 'Réserve d\'Aether',  d: "+1 charge d'énergie (dash)",                max: 2, c: [200, 450] },
+  { id: 'jump',    n: 'Triple saut',      d: "Un saut de plus en l'air",                 max: 1, c: [400] },
+  { id: 'aimant',  n: 'Aimant à éclats',  d: 'Attire les éclats proches (portée ×2 puis ×4)', max: 2, c: [80, 250] }
+];
+
+/* Tenues de Kairo (cosmétiques, aucun effet sur le jeu).
+   prix : à acheter avec des éclats ; boss : offerte quand ce boss est vaincu (clé de son arène).
+   pal : couleurs remplacées (lettres de la palette de assets/kairo/source/kairo.py) ; aura : couleur du dash et du halo. */
+COA.TENUES = [
+  { id: 'orage',   nom: "Tenue d'orage",     prix: 0, aura: [79, 209, 255], pal: {} },
+  { id: 'braise',  nom: 'Braise',            prix: 400, aura: [255, 140, 60],
+    pal: { l: [245, 140, 70], Y: [255, 150, 60], y: [210, 100, 30], R: [240, 90, 40], r: [180, 50, 30], q: [170, 90, 60] } },
+  { id: 'jade',    nom: 'Jade',              prix: 600, aura: [90, 240, 160],
+    pal: { G: [28, 60, 48], g: [16, 36, 30], l: [100, 230, 160], Y: [90, 240, 160], y: [40, 170, 110], R: [50, 200, 120], r: [30, 130, 80], P: [30, 44, 40], p: [16, 24, 22], q: [70, 150, 110] } },
+  { id: 'givre',   nom: 'Givre',             prix: 800, aura: [190, 235, 255],
+    pal: { H: [220, 236, 250], h: [150, 176, 210], L: [255, 255, 255], G: [200, 214, 232], g: [140, 158, 186], l: [255, 255, 255], Y: [160, 220, 255], y: [100, 170, 220], R: [130, 200, 255], r: [80, 140, 210], P: [70, 90, 130], p: [44, 58, 90], q: [150, 190, 230] } },
+  { id: 'ombre',   nom: 'Ombre',             prix: 1000, aura: [180, 110, 255],
+    pal: { H: [40, 34, 50], h: [24, 20, 32], L: [90, 70, 120], l: [170, 110, 250], Y: [190, 120, 255], y: [130, 70, 210], R: [160, 90, 250], r: [100, 50, 180], q: [110, 80, 170], M: [190, 160, 255], O: [180, 110, 255], o: [110, 60, 180] } },
+  { id: 'soleil',  nom: 'Soleil levant',     prix: 1500, aura: [255, 215, 90],
+    pal: { H: [240, 190, 70], h: [190, 130, 40], L: [255, 230, 140], G: [238, 230, 214], g: [190, 178, 160], l: [255, 220, 120], Y: [255, 210, 80], y: [210, 160, 40], R: [255, 196, 60], r: [200, 140, 30], P: [120, 70, 40], p: [80, 46, 26], q: [220, 170, 90] } },
+  { id: 'geolier', nom: 'Cristal du Geôlier', boss: 'arene', aura: [255, 110, 170],
+    pal: { G: [60, 40, 60], g: [36, 24, 40], l: [255, 140, 190], Y: [255, 120, 180], y: [200, 70, 140], R: [255, 100, 160], r: [190, 50, 120], q: [180, 90, 140] } },
+  { id: 'griffon', nom: "Plumes du Griffon", boss: 'arene2', aura: [255, 226, 90],
+    pal: { G: [70, 82, 120], g: [46, 52, 86], l: [255, 230, 120], Y: [255, 214, 70], y: [210, 160, 40], R: [240, 236, 220], r: [190, 184, 170], P: [50, 56, 84], p: [30, 34, 56], q: [140, 150, 190] } },
+  { id: 'spectre', nom: 'Linceul spectral',  boss: 'arene9', aura: [140, 240, 200],
+    pal: { G: [40, 70, 66], g: [24, 44, 42], l: [150, 250, 210], Y: [140, 240, 200], y: [80, 180, 150], R: [120, 230, 190], r: [60, 160, 130], S: [200, 220, 214], s: [150, 176, 170], q: [90, 170, 150] } },
+  { id: 'magma',   nom: 'Écailles de magma', boss: 'arene10', aura: [255, 110, 40],
+    pal: { G: [70, 46, 44], g: [44, 28, 28], l: [255, 130, 50], Y: [255, 120, 40], y: [200, 60, 20], R: [255, 90, 30], r: [190, 50, 20], H: [30, 26, 30], h: [16, 14, 18], L: [255, 120, 40], q: [180, 80, 40] } },
+  { id: 'runes', nom: 'Gardien des runes', runes: true, aura: [120, 255, 230],
+    pal: { G: [30, 60, 64], g: [18, 38, 42], l: [255, 220, 120], Y: [255, 210, 90], y: [200, 150, 40], R: [110, 240, 220], r: [50, 170, 160], P: [24, 40, 46], p: [14, 24, 28], q: [90, 170, 160], O: [120, 255, 230], o: [60, 180, 170] } },
+  { id: 'horloger', nom: "Livrée de l'Horloger", boss: 'arene11', aura: [240, 200, 120],
+    pal: { G: [110, 70, 50], g: [70, 44, 34], l: [240, 204, 120], Y: [220, 170, 80], y: [160, 110, 40], R: [200, 150, 70], r: [140, 96, 40], P: [60, 44, 36], p: [40, 28, 24], q: [180, 140, 90] } }
 ];
 
 /* Liste des niveaux, dans l'ordre du jeu.

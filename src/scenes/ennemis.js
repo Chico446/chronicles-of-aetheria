@@ -68,7 +68,7 @@
   /* ---------- Création (appelée par resetWorld pour les types inconnus du niveau 1) ---------- */
   P.creerEnnemiType = function (o) {
     const T = COA.TYPES_ENNEMIS[o.type]; if (!T) return null;
-    const h2 = COA.h2, base = { nom: o.type, def: T, hp: T.pv, w: T.w, h: T.h, t: h2(o.x, 1) * 5, dir: -1 };
+    const h2 = COA.h2, nv = (COA.infoNiveau(this.niv.cle) || {}).n || 0, base = { nom: o.type, def: T, hp: T.pv + Math.max(0, Math.floor((nv - 2) / 3)) + COA.diff().ennemis, w: T.w, h: T.h, t: h2(o.x, 1) * 5, dir: -1 };
     if ('sbnhg'.includes(T.k)) {
       const e = Object.assign(base, { k: T.k, x: o.x - T.w / 2, y: o.y - T.h, vx: 0, vy: 0, garde: 0, saut: 1 + h2(o.x, 3) });
       if (T.k === 'g') Object.assign(e, { st: 'walk', stT: 2.2, minX: COA.prop(o.o, 'zone_min', o.x - 300), maxX: COA.prop(o.o, 'zone_max', o.x + 300) });

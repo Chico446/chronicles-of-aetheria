@@ -7,7 +7,9 @@
       if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0.32; master.connect(ac.destination); }
       if (ac.state === 'suspended') ac.resume();
     } catch (e) { ac = null; }
+    if (ac && COA.musique) COA.musique.demarrer();
   };
+  COA.audio = () => ac && { ac, master };
   function tone(f, d, type, v, f2) {
     if (!ac || COA.muted) return;
     try {
@@ -49,6 +51,20 @@
     grognement: () => { tone(110, 0.6, 'sawtooth', 0.14, 70); noise(0.4, 0.15, 400); },
     ronce: () => noise(0.18, 0.25, 1800),
     coeur: () => { tone(520, 0.12, 'triangle', 0.16, 260); noise(0.08, 0.2, 2400); },
-    triomphe: () => seq([392, 523, 659, 784, 1047, 1319], 130, 0.3, 'triangle', 0.15)
+    triomphe: () => seq([392, 523, 659, 784, 1047, 1319], 130, 0.3, 'triangle', 0.15),
+    // Voix propres à chaque boss : cri d'annonce, impact, cri de défaite
+    cri: k => { const V = VOIX[k] || VOIX.defaut; tone(V.f * 1.6, 0.18, V.w, 0.12, V.f); setTimeout(() => tone(V.f, 0.5, V.w, 0.14, V.f * 0.6), 120); if (V.n) noise(0.45, 0.18, V.n); },
+    impact: k => { const V = VOIX[k] || VOIX.defaut; noise(0.45, 0.42, V.n ? V.n * 0.5 : 300); tone(V.f * 0.6, 0.45, 'square', 0.18, 35); },
+    defaite: k => { const V = VOIX[k] || VOIX.defaut; tone(V.f * 2, 1.4, V.w, 0.16, V.f * 0.25); setTimeout(() => noise(0.9, 0.3, V.n || 500), 300); setTimeout(() => seq([V.f * 2, V.f * 1.5, V.f], 160, 0.4, 'triangle', 0.1), 700); }
+  };
+  // f = hauteur de base (Hz), w = timbre, n = souffle (bande de bruit, Hz)
+  const VOIX = {
+    defaut: { f: 110, w: 'sawtooth', n: 400 },
+    geolier: { f: 90, w: 'sawtooth', n: 300 }, griffon: { f: 520, w: 'square', n: 2600 },
+    reine_crapaude: { f: 140, w: 'square', n: 600 }, ver_cristal: { f: 70, w: 'sawtooth', n: 1800 },
+    pharaon: { f: 180, w: 'triangle', n: 3000 }, mere_champignon: { f: 240, w: 'sine', n: 900 },
+    leviathan: { f: 60, w: 'sine', n: 250 }, yeti: { f: 100, w: 'sawtooth', n: 1200 },
+    roi_spectral: { f: 330, w: 'sine', n: 4000 }, seigneur_magma: { f: 55, w: 'sawtooth', n: 200 },
+    horloger: { f: 440, w: 'square', n: 6000 }
   };
 })();

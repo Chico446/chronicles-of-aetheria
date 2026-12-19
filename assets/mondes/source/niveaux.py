@@ -393,7 +393,7 @@ def arene_boss(dossier, cle, nom, monde, boss, interieur):
         c.plat(10, 13, 8); c.plat(26, 29, 8)
     elif monde == 'horloge':
         c.dyn('mobile', 10, 8, 3, dx=6 * T, dy=0, duree=3.0); c.dyn('mobile', 29, 8, 3, dx=-6 * T, dy=0, duree=3.0)
-    c.obj(boss, 24 * T, g * T, nom=boss)
+    c.obj(boss, 19 * T, g * T, nom=boss)
     c.eclats(6, 34, g, pas=4)
     tm = c.tmj(); tm['properties'].append({'name': 'arene', 'type': 'bool', 'value': True})
     c.ecrire(dossier)

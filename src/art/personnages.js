@@ -68,12 +68,17 @@
       }
       return null;
     }
+    const key = (COA.texKairo && COA.texKairo(scene)) || 'kairo';
     let sp = scene.sprKairo;
+    if (sp && sp.scene && sp.texture.key !== key) {
+      const a = COA.couleurAura ? COA.couleurAura() : [90, 180, 255], hex = (a[0] << 16) | (a[1] << 8) | a[2];
+      sp.setTexture(key, sp.frame.name); for (const o of scene.ombresKairo) o.setTexture(key, S.dash).setTint(hex);
+    }
     if (!sp || !sp.scene) {
-      sp = scene.sprKairo = scene.add.sprite(0, 0, 'kairo', 0).setOrigin(0.5, ORIG_Y(S)).setDepth(D.KAIRO);
+      sp = scene.sprKairo = scene.add.sprite(0, 0, key, 0).setOrigin(0.5, ORIG_Y(S)).setDepth(D.KAIRO);
       scene.ombresKairo = [];
-      for (let i = 0; i < 12; i++) scene.ombresKairo.push(scene.add.sprite(0, 0, 'kairo', S.dash).setOrigin(0.5, ORIG_Y(S))
-        .setDepth(D.KAIRO - 0.05).setTint(0x5ab4ff).setTintMode(Phaser.TintModes.FILL).setBlendMode(Phaser.BlendModes.ADD).setVisible(false));
+      for (let i = 0; i < 12; i++) scene.ombresKairo.push(scene.add.sprite(0, 0, key, S.dash).setOrigin(0.5, ORIG_Y(S))
+        .setDepth(D.KAIRO - 0.05).setTint(COA.couleurAura ? (a => (a[0] << 16) | (a[1] << 8) | a[2])(COA.couleurAura()) : 0x5ab4ff).setTintMode(Phaser.TintModes.FILL).setBlendMode(Phaser.BlendModes.ADD).setVisible(false));
     }
     return sp;
   }
@@ -101,7 +106,7 @@
     } else for (const g of k.ghosts) corps(p, tm, g.x, g.y, g.face, null, true, g.a * 0.55);
     if (k.dead) { if (sp) sp.setVisible(false); return; }
     const blink = k.inv > 0 && !k.dashT && !k.toucheT && ((tm * 18 | 0) % 2);
-    H.ajoute(cx, fy - 17, 36 + Math.sin(tm * 5) * 4, C.CY, 0.2 + (k.dashT ? 0.3 : 0) + (k.atkT > 0 ? 0.1 : 0), D.KAIRO_HALO);
+    H.ajoute(cx, fy - 17, 36 + Math.sin(tm * 5) * 4, COA.couleurAura ? COA.couleurAura() : C.CY, 0.2 + (k.dashT ? 0.3 : 0) + (k.atkT > 0 ? 0.1 : 0), D.KAIRO_HALO);
     const al = blink ? 0.35 : 1;
     // écharpe
     if (!sp && k.scarf) {

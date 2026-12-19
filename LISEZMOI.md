@@ -105,3 +105,9 @@ Fichier `src/scenes/capacites.js` (chiffres dans `COA.R.CAPA`, liste dans `COA.C
 - Atouts : Ver de Cristal = Flair du mineur (passages secrets qui scintillent), Pharaon = Pas du désert, Mère-Champignon = Lueur, Léviathan = Nageur, Yéti = Crampons, Magma = Peau de braise (les geysers propulsent), Horloger = Sablier (+8 s aux passages chronométrés).
 Salle de relique : 30 colonnes insérées au début de chaque niveau (générateur `niveaux.py`, clé `relique=` ; niveau 1 : `relique_niveau1.py`, déjà appliqué, ne pas relancer). Types : `cristal` / `spectre` (chambre suspendue fermée par une barrière), `griffes` (cheminée), `plane` (îlot lointain). Relique = +100 éclats la 1re fois (PG.reliques). Le reste des niveaux est identique, décalé de 30 colonnes.
 Niveaux : 1 plané, 2 cristal, 3 griffes, 4 spectre, 5 plané, 6 griffes, 7 spectre, 8 plané, 9 griffes, 10 spectre, 11 plané.
+
+## Histoire et musiques à brancher (bêta 0.11)
+Tout se remplit dans `src/histoire.js`, sans toucher au reste du code :
+- `COA.SCENES` : bulles de dialogue montrées une fois (bouton « Passer ») : `intro`, `<niveau>:avant`, `<niveau>:apres`, `<arène>:avant` (avant la carte du boss), `<arène>:apres`.
+- `COA.PISTES` : un fichier par monde (`foret`…) ou par boss (`arene`, `arene2`… ou `boss`), dans le dossier `musique/`. Sans fichier, la musique générée par code continue. Sur iPhone, le volume se règle dans le fichier lui-même.
+Moteur : `src/scenes/histoire-moteur.js`. Les deux tables sont vides : le jeu se comporte comme avant.

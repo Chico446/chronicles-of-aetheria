@@ -172,6 +172,7 @@ body.portrait .tb{width:calc(70px*var(--tbs));height:calc(70px*var(--tbs))}body.
 .up .b.gratuit{background:#c79bff;color:#1d0b33}
 .jl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:8px 0;border-top:1px solid rgba(79,209,255,.15)}
 .jl small{grid-column:1/3;color:var(--mute);font-size:13px}.jn{font-weight:800;color:#ff8aa0}
+textarea.code{width:100%;height:64px;margin-top:6px;background:#071722;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:11px/1.3 monospace;word-break:break-all;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:auto}
 #jrnTexte{width:100%;height:120px;margin-top:8px;background:#071722;color:var(--ink);border:1px solid var(--line);border-radius:8px;font-size:11px}
 .reg2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;font-size:14px;margin:2px 0 4px}.reg2 .diffs{margin:2px 0}
 body.deplace #pad,body.deplace #pad .tb,body.deplace #joy{pointer-events:auto!important}
@@ -186,7 +187,7 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
   <h1>Chronicles of Aetheria</h1>
   <p class="sub">Version bêta · 11 mondes · 11 boss</p>
   <p style="margin:0">Kairo s'éveille dans une forêt où l'orage dort sous les racines. Traverse les onze mondes d'Aetheria, des îles du ciel jusqu'à la Tour de l'Horloger, récolte les éclats d'Aether et deviens plus fort à chaque partie.</p>
-  <div class="row"><button class="b" id="goSelect">Jouer</button><button class="b gh" id="goHelp">Commandes</button><button class="b gh" id="tJournal">Journal des morts</button></div>
+  <div class="row"><button class="b" id="goSelect">Jouer</button><button class="b gh" id="goHelp">Commandes</button><button class="b gh" id="tJournal">Journal des morts</button><button class="b gh" id="tSauv">Sauvegarde</button></div>
   <p class="note">Version <span class="ver"></span> · Phaser 4 · pixel art.</p>
  </div>
 </section>
@@ -298,6 +299,20 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
 </section>
 
 <div id="barDeplace" class="hide"><span>Fais glisser chaque bouton (et la zone du joystick) avec le doigt</span><button class="b" id="depOk">Terminé</button><button class="b gh" id="depReset">Positions d'origine</button></div>
+
+<section class="scr hide" id="sSauvegarde">
+ <div class="pan">
+  <h2>Sauvegarde</h2>
+  <p class="sub" id="svInfo"></p>
+  <p class="note" style="margin-top:0">Ton code de sauvegarde : copie-le, puis colle-le dans l'autre version du jeu (Safari ou icône de l'écran d'accueil) ou sur un autre appareil.</p>
+  <textarea id="svCode" class="code" readonly></textarea>
+  <div class="row"><button class="b" id="svCopier">Copier le code</button><button class="b gh" id="svPartager">Partager…</button></div>
+  <h3 class="tt">Charger une sauvegarde</h3>
+  <textarea id="svColler" class="code" placeholder="Colle ici un code qui commence par COA1-"></textarea>
+  <p class="note" id="svMsg" style="color:var(--gold)"></p>
+  <div class="row"><button class="b gh" id="svColle">Coller</button><button class="b" id="svCharger">Charger ce code</button><button class="b gh" id="svRetour">Retour</button></div>
+ </div>
+</section>
 
 <section class="scr hide" id="sJournal">
  <div class="pan">

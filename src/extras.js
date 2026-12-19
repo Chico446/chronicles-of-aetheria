@@ -195,6 +195,36 @@
   const lacher = e => { if (!glisse || e.pointerId !== glisse.pid) return; glisse.el.classList.remove('glisse'); glisse = null; e.stopPropagation(); };
   document.addEventListener('pointerup', lacher, true); document.addEventListener('pointercancel', lacher, true);
 
+
+  /* =================================================================
+     SAUVEGARDE EXPORTABLE : un code texte qui contient toute la progression
+     (pour passer de Safari à l'app de l'écran d'accueil, changer d'appareil, ou m'envoyer une partie)
+     ================================================================= */
+  const somme = t => { let h = 7; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h.toString(36); };
+  COA.exporterSauvegarde = function () {
+    const json = JSON.stringify({ v: 1, PG: COA.PG, muted: COA.muted, ver: COA.VERSION });
+    const b64 = btoa(unescape(encodeURIComponent(json)));
+    return 'COA1-' + somme(b64) + '-' + b64;
+  };
+  COA.lireCode = function (code) {
+    const m = String(code || '').replace(/\s+/g, '').match(/^COA1-([0-9a-z]+)-([A-Za-z0-9+/=]+)$/);
+    if (!m) return { err: 'Ce texte n\'est pas un code de sauvegarde (il commence par COA1-).' };
+    if (somme(m[2]) !== m[1]) return { err: 'Le code est incomplet ou abîmé : recopie-le en entier.' };
+    try { const d = JSON.parse(decodeURIComponent(escape(atob(m[2])))); if (!d.PG || typeof d.PG !== 'object') throw 0; return { d }; }
+    catch (e) { return { err: 'Le code est illisible.' }; }
+  };
+  const resumePG = PG => {
+    const niv = Object.values(PG.niv || {}).filter(e => e.fait).length;
+    return niv + ' niveaux et boss terminés · ' + (PG.bank || 0) + ' éclats · ' + (PG.runes || []).length + ' runes';
+  };
+  COA.importerSauvegarde = function (d) {
+    const ancien = COA.PG;
+    localStorage.setItem('coa-phaser-v1', JSON.stringify({ PG: d.PG, muted: !!d.muted, boutons: COA.boutons }));
+    COA.charger();
+    if (!COA.PG || !COA.PG.niv) { COA.PG = ancien; COA.sauver(); return false; }
+    COA.sauver(); return true;
+  };
+
   /* =================================================================
      Branchement des écrans (appelé une fois l'interface prête)
      ================================================================= */
@@ -216,6 +246,26 @@
     on('jrnEffacer', () => {
       if ($('jrnEffacer').dataset.sur !== '1') { $('jrnEffacer').dataset.sur = '1'; $('jrnEffacer').textContent = 'Toucher encore pour effacer'; return; }
       journal = []; sauverJ(); $('jrnEffacer').dataset.sur = ''; $('jrnEffacer').textContent = 'Effacer le journal'; afficherJournal();
+    });
+    // Sauvegarde exportable
+    let codeLu = null;
+    const ouvrirSauv = () => { codeLu = null; $('svCode').value = COA.exporterSauvegarde(); $('svInfo').textContent = 'Cette partie : ' + resumePG(COA.PG); $('svColler').value = ''; $('svMsg').textContent = ''; $('svCharger').textContent = 'Charger ce code'; ui.show('sSauvegarde'); };
+    on('tSauv', ouvrirSauv); on('svRetour', () => ui.show('sTitle'));
+    on('svCopier', () => {
+      const t = $('svCode').value;
+      try { navigator.clipboard.writeText(t).then(() => ui.toast('Code copié', true), () => { $('svCode').select(); ui.toast('Sélectionne le code et copie-le'); }); }
+      catch (e) { $('svCode').select(); }
+    });
+    on('svPartager', () => { const t = $('svCode').value; if (navigator.share) navigator.share({ title: 'Sauvegarde Aetheria', text: t }).catch(() => {}); else $('svCopier').click(); });
+    $('svColler').addEventListener('input', () => { codeLu = null; $('svMsg').textContent = ''; $('svCharger').textContent = 'Charger ce code'; });
+    on('svColle', () => { try { navigator.clipboard.readText().then(t => { $('svColler').value = t; $('svColler').dispatchEvent(new Event('input')); }, () => ui.toast('Colle le code à la main dans la case')); } catch (e) { ui.toast('Colle le code à la main dans la case'); } });
+    on('svCharger', () => {
+      const r = COA.lireCode($('svColler').value);
+      if (r.err) { $('svMsg').textContent = r.err; codeLu = null; return; }
+      if (!codeLu) { codeLu = r.d; $('svMsg').textContent = 'Code valide : ' + resumePG(r.d.PG) + '. Il remplacera ta partie actuelle (' + resumePG(COA.PG) + '). Touche encore pour confirmer.'; $('svCharger').textContent = 'Confirmer le remplacement'; return; }
+      const ok = COA.importerSauvegarde(codeLu); codeLu = null;
+      if (ok) { ui.toast('Sauvegarde chargée !', true); ouvrirSauv(); if (COA.preparerTenues) COA.preparerTenues(); }
+      else $('svMsg').textContent = 'Échec du chargement : ta partie actuelle est conservée.';
     });
     // Ruée des boss
     on('goRuee', () => { COA.audioOn(); COA.lancerRuee(); });

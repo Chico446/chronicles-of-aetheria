@@ -5,7 +5,7 @@
    ===================================================================== */
 (function () {
   const $ = id => document.getElementById(id);
-  const SCR = ['sTitle', 'sSelect', 'sShop', 'sPause', 'sDead', 'sClear', 'sHelp', 'sBoss', 'sBoutons', 'sJournal'];
+  const SCR = ['sTitle', 'sSelect', 'sShop', 'sPause', 'sDead', 'sClear', 'sHelp', 'sBoss', 'sBoutons', 'sJournal', 'sSauvegarde'];
   const HEART = '<svg viewBox="0 0 20 18"><path d="M10 17 2 9a4.6 4.6 0 0 1 8-6 4.6 4.6 0 0 1 8 6z" fill="FILL" stroke="#ff8aa0" stroke-width="1.2"/></svg>';
   let lastSec = -1, toastT = null;
   const jeu = () => COA.jeu;

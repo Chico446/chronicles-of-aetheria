@@ -73,7 +73,9 @@
     chargerNiveau(cle) {
       const niv = this.niv = COA.lireNiveau(cle);
       // Monde (décor) du niveau : « foret » = décor du niveau 1, sinon src/art/mondes/<monde>.js
-      const monde = this.monde = COA.infoNiveau(cle).monde || 'foret', MP = (COA.MONDES_PX || {})[monde];
+      const monde = this.monde = COA.infoNiveau(cle).monde || 'foret';
+      if (COA.musique) COA.musique.jouer(COA.infoNiveau(cle).arene ? 'boss' : monde, monde);
+      const MP = (COA.MONDES_PX || {})[monde];
       this.mondeCfg = monde !== 'foret' && MP ? MP.config : null;
       this.cleTuiles = this.mondeCfg ? 'tuiles-' + monde : 'px-tuiles';
       this.fonds.forEach((f, i) => {

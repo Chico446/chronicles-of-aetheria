@@ -194,7 +194,7 @@
     const b = this.boss, cx = b.x + b.w / 2, cy = b.y + b.h / 2;
     b.st = 'vaincu'; b.vx = 0; this.run.kills++;
     this.ronces.forEach(r => { r.fini = true; if (r.spr) r.spr.destroy(); }); this.ronces = [];
-    COA.SFX.kill(); COA.SFX.choc(); this.shake(14); this.figer(0.25);
+    COA.SFX.kill(); COA.SFX.defaite('geolier'); this.shake(14); this.figer(0.25);
     this.burst(cx, cy, 70, ROSE, 320); this.burst(cx, cy, 30, C.ORA, 220);
     for (let i = 0; i < 25; i++) this.orbs.push({ x: cx, y: cy, vx: (Math.random() - .5) * 320, vy: -160 - Math.random() * 260, t: 0 });
     COA.ui.toast('Le Geôlier de Cristal est vaincu !', true);

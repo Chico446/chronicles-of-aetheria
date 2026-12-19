@@ -147,6 +147,7 @@
         borne();
         if (b.stT <= 0 && !k.dead) {
           const L = D.cycles[b.phase - 1]; b.att = L[b.suite % L.length]; b.suite++;
+          if (b.att !== 'repos' && (b.suite % 2 === 1 || b.phase === 3)) COA.SFX.cri(b.kind);
           b.st = 'annonce'; b.stT = b.att === 'repos' ? 0.05 : ANNONCE * (enrage ? 0.8 : 1);
           if (b.att === 'creuse' || b.att === 'teleport') b.stT = 0.4;
         }
@@ -159,14 +160,14 @@
         const v = (enrage ? 460 : 380);
         b.x += b.dir * v * dt; auSol();
         if (Math.random() < 0.6) this.part({ x: cx - b.dir * b.w / 2, y: b.sol - 4, life: 0.4, s: 3, c: D.coul, dr: 0.9 });
-        if (b.x <= b.minX || b.x + b.w >= b.maxX) { borne(); this.shake(10); COA.SFX.choc(); this.burst(b.dir > 0 ? b.maxX : b.minX, b.sol - b.h / 2, 24, D.coul, 220); if (D.chute && b.phase >= 2) this.pluie(b, 4); this.finAttaque(b); }
+        if (b.x <= b.minX || b.x + b.w >= b.maxX) { borne(); this.shake(10); COA.SFX.impact(b.kind); this.burst(b.dir > 0 ? b.maxX : b.minX, b.sol - b.h / 2, 24, D.coul, 220); if (D.chute && b.phase >= 2) this.pluie(b, 4); this.finAttaque(b); }
         else if (b.stT <= 0) this.finAttaque(b);
         break;
       }
       case 'saut': {
         b.vy += GRAV * dt; b.x += b.vx * dt; b.y += b.vy * dt; borne();
         if (b.vy > 0 && b.y + b.h >= b.sol) {
-          auSol(); this.shake(9); COA.SFX.choc();
+          auSol(); this.shake(9); COA.SFX.impact(b.kind);
           this.burst(cx, b.sol, 26, D.coul, 220);
           this.ondes.push({ x: cx, dir: -1, v: 280, t: 0, h: 18 }, { x: cx, dir: 1, v: 280, t: 0, h: 18 });
           if (D.chute && b.phase >= 2) this.pluie(b, 3);
@@ -180,7 +181,7 @@
         if (Math.random() < 0.7) this.part({ x: cx, y: b.y + b.h / 2, life: 0.3, s: 2.5, c: D.coul, dr: 0.9 });
         if (b.y + b.h >= b.sol || b.x <= b.minX || b.x + b.w >= b.maxX || b.stT <= 0) {
           if (b.y + b.h >= b.sol) auSol();
-          this.shake(10); COA.SFX.choc(); this.burst(cx, b.y + b.h, 24, D.coul, 220); this.finAttaque(b);
+          this.shake(10); COA.SFX.impact(b.kind); this.burst(cx, b.y + b.h, 24, D.coul, 220); this.finAttaque(b);
         }
         break;
       }
@@ -197,7 +198,7 @@
           b.vis = false; b.x = approach(b.x, px - b.w / 2, (enrage ? 260 : 200) * dt); borne(); b.y = b.sol;
           if (Math.random() < 0.8) this.part({ x: b.x + b.w / 2 + (Math.random() - .5) * 20, y: b.sol - 2, vy: -80, life: 0.4, s: 3, c: [120, 100, 120], dr: 0.9 });
           if (b.stT <= 0.7 && !b.tremble) { b.tremble = true; this.shake(4); }
-          if (b.stT <= 0) { b.sous = false; b.vis = true; b.y = b.sol - b.h * 0.3; b.vy = -620; this.shake(8); COA.SFX.choc(); this.burst(b.x + b.w / 2, b.sol, 30, D.coul, 260); }
+          if (b.stT <= 0) { b.sous = false; b.vis = true; b.y = b.sol - b.h * 0.3; b.vy = -620; this.shake(8); COA.SFX.impact(b.kind); this.burst(b.x + b.w / 2, b.sol, 30, D.coul, 260); }
         } else {
           b.vy += GRAV * dt; b.y += b.vy * dt;
           if (b.vy > 0 && b.y + b.h >= b.sol) { auSol(); this.shake(6); if (D.chute) this.pluie(b, 2 + b.phase); this.finAttaque(b); }
@@ -262,7 +263,7 @@
       const dep = b.dir > 0 ? b.minX + 10 : b.maxX - 10;
       this.ondes.push({ x: b.dir > 0 ? b.minX + 4 : b.maxX - 4, dir: b.dir, v: enrage ? 360 : 300, t: 0, h: 20, lame: true });
       COA.SFX.swing(1); void dep;
-    } else if (a === 'midi') { COA.SFX.choc(); this.shake(5); }
+    } else if (a === 'midi') { COA.SFX.impact(b.kind); this.shake(5); }
   };
 
   P.finAttaque = function (b) {
@@ -329,7 +330,7 @@
     b.st = 'vaincu'; b.vis = true; this.run.kills++;
     this.ondes = []; this.chutes = []; this.projs = [];
     this.enemies.forEach(e => { if (e.invoque && !e.dead) this.killEnemy ? this.killEnemy(e) : (e.dead = true); });
-    COA.SFX.kill(); COA.SFX.choc(); this.shake(14); this.figer(0.25);
+    COA.SFX.kill(); COA.SFX.defaite(b.kind); this.shake(14); this.figer(0.25);
     this.burst(cx, cy, 70, b.D.coul, 320); this.burst(cx, cy, 30, C.ORA, 220);
     for (let i = 0; i < 25; i++) this.orbs.push({ x: cx, y: cy, vx: (Math.random() - .5) * 320, vy: -160 - Math.random() * 260, t: 0 });
     COA.ui.toast(b.D.nom + ' est vaincu' + (/^(La |L')/.test(b.D.nom) && !/Horloger|Léviathan/.test(b.D.nom) ? 'e' : '') + ' !', true);

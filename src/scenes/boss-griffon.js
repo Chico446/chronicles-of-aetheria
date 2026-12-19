@@ -60,7 +60,7 @@
         versHaut(tx, 150); b.dir = px < cx ? -1 : 1;
         if (b.stT <= 0 && !k.dead) {
           const L = ATTAQUES[b.phase - 1], a = L[b.suite % L.length]; b.suite++;
-          if (a === 'plongeon') { b.st = 'vise'; b.stT = enrage ? R.VISE * 0.75 : R.VISE; b.plongeons = enrage ? 2 : 1; COA.SFX.grognement(); }
+          if (a === 'plongeon') { b.st = 'vise'; b.stT = enrage ? R.VISE * 0.75 : R.VISE; b.plongeons = enrage ? 2 : 1; COA.SFX.cri('griffon'); }
           else if (a === 'plumes') { b.st = 'plumes'; b.stT = 0.9; b.lance = false; }
           else { b.st = 'souffle'; b.stT = R.SOUFFLE; b.dir = px < this.MAPW / 2 ? -1 : 1; b.cote = b.dir < 0 ? this.MAPW - 90 : 90; }
         }
@@ -158,7 +158,7 @@
     const b = this.boss, cx = b.x + b.w / 2, cy = b.y + b.h / 2;
     b.st = 'vaincu'; this.run.kills++;
     this.plumes.forEach(p => p.spr && p.spr.destroy()); this.plumes = [];
-    COA.SFX.kill(); COA.SFX.choc(); this.shake(14); this.figer(0.25);
+    COA.SFX.kill(); COA.SFX.defaite('griffon'); this.shake(14); this.figer(0.25);
     this.burst(cx, cy, 70, ORAGE, 320); this.burst(cx, cy, 30, CIEL, 220);
     for (let i = 0; i < 25; i++) this.orbs.push({ x: cx, y: cy, vx: (Math.random() - .5) * 320, vy: -160 - Math.random() * 260, t: 0 });
     COA.ui.toast("Le Griffon d'Orage est vaincu !", true);

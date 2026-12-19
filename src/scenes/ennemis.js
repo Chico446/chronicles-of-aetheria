@@ -147,7 +147,7 @@
       if (k.atkT > 0) { const big = k.combo === 3, w = big ? 46 : 36, hb = { x: k.face > 0 ? k.x + k.w - 4 : k.x - w + 4, y: k.y - 2, w, h: 34 }; if (ov(hb, box)) { p.fini = true; this.burst(p.x, p.y, 10, C.CY, 140); COA.SFX.hit(); continue; } }
       if (!k.dead && ov({ x: k.x + 3, y: k.y + 4, w: k.w - 6, h: k.h - 6 }, box)) {
         p.fini = true;
-        if (k.inv <= 0 && k.dashT <= 0) { this.hurt(k, p.x - p.dir * 20, -260); if (p.recul) { k.vx = p.dir * 420; this.kZone.body.setVelocity(k.vx, k.vy); } }
+        if (k.inv <= 0 && k.dashT <= 0) { this.causeCoup = 'Tir ennemi'; this.hurt(k, p.x - p.dir * 20, -260); if (p.recul) { k.vx = p.dir * 420; this.kZone.body.setVelocity(k.vx, k.vy); } }
       }
     }
     this.projs = (this.projs || []).filter(p => !p.fini);
@@ -155,12 +155,12 @@
 
   /* ---------- Coups portés à un ennemi chargé : c'est Kairo qui prend le choc ---------- */
   P.ennemiProtege = function (e) {
-    if (e.k === 'n' && e.charge) { const k = this.pl; this.hurt(k, e.x + e.w / 2, -320); if (!this.astuceCharge) { this.astuceCharge = true; COA.ui.toast('Il crépite ! Attends qu\'il redevienne calme'); } return true; }
+    if (e.k === 'n' && e.charge) { const k = this.pl; this.causeCoup = COA.nomEnnemi(e); this.hurt(k, e.x + e.w / 2, -320); if (!this.astuceCharge) { this.astuceCharge = true; COA.ui.toast('Il crépite ! Attends qu\'il redevienne calme'); } return true; }
     return false;
   };
 
   /* ---------- Affichage ---------- */
-  function flash(sp, f) { if (f) sp.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else sp.clearTint().setTintMode(Phaser.TintModes.MULTIPLY); }
+  function flash(sp, f) { if (f && !COA.calme()) sp.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else if (f) sp.setTint(0xff9a9a).setTintMode(Phaser.TintModes.MULTIPLY); else sp.clearTint().setTintMode(Phaser.TintModes.MULTIPLY); }
   P.spriteMonde = function (e, nom) {
     const S = defSprite(nom), key = 'px-' + nom;
     if (!S || !this.textures.exists(key)) return null;

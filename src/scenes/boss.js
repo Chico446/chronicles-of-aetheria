@@ -222,7 +222,7 @@
   };
 
   /* ---------- Affichage ---------- */
-  function flash(sp, f) { if (f) sp.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else sp.clearTint().setTintMode(Phaser.TintModes.MULTIPLY); }
+  function flash(sp, f) { if (f && !COA.calme()) sp.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else if (f) sp.setTint(0xff9a9a).setTintMode(Phaser.TintModes.MULTIPLY); else sp.clearTint().setTintMode(Phaser.TintModes.MULTIPLY); }
   P.dessinerBoss = function (Hl) {
     if (this.boss && this.boss.gen) return this.dessinerBossMonde(Hl);
     if (this.boss && this.boss.kind !== 'geolier') return this.dessinerGriffon(Hl);

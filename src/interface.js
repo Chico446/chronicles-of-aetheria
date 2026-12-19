@@ -5,7 +5,7 @@
    ===================================================================== */
 (function () {
   const $ = id => document.getElementById(id);
-  const SCR = ['sTitle', 'sSelect', 'sShop', 'sPause', 'sDead', 'sClear', 'sHelp', 'sBoss', 'sBoutons'];
+  const SCR = ['sTitle', 'sSelect', 'sShop', 'sPause', 'sDead', 'sClear', 'sHelp', 'sBoss', 'sBoutons', 'sJournal'];
   const HEART = '<svg viewBox="0 0 20 18"><path d="M10 17 2 9a4.6 4.6 0 0 1 8-6 4.6 4.6 0 0 1 8 6z" fill="FILL" stroke="#ff8aa0" stroke-width="1.2"/></svg>';
   let lastSec = -1, toastT = null;
   const jeu = () => COA.jeu;
@@ -68,6 +68,11 @@
       $('clrSub').textContent = boss ? info.arene + ' est vaincu !'
         : runesNiveau < runesTotal ? 'Des runes secrètes sont encore cachées dans ce niveau…' : 'Toutes les runes secrètes de ce niveau sont trouvées.';
       if (run.notes && run.notes.length) $('clrSub').textContent += ' · ' + run.notes.join(' · ');
+      // Médaille de temps
+      const S = COA.seuilsMedailles(cle), m = run.med || 0, best = (COA.etatNiveau(cle).med || 0);
+      const ICO = ['', '🥉', '🥈', '🥇'];
+      $('cMed').innerHTML = (m ? ICO[m] + ' Médaille ' + COA.NOMS_MEDAILLES[m - 1] : 'Pas de médaille cette fois') + (m < 3 ? ' <small>· ' + ['Bronze', 'Argent', 'Or'][m] + ' en ' + COA.fmt(S[m]) + (best > m ? ' · ta meilleure : ' + ICO[best] : '') + '</small>' : '');
+      ui._finRuee = false;
       ui._suivant = suiv ? suiv.cle : null;
       $('cBoss').textContent = suiv ? (suiv.arene ? 'Affronter le boss' : 'Niveau ' + suiv.n + ' · ' + suiv.nom) : 'Niveau suivant';
       $('cBoss').classList.toggle('hide', !suiv);
@@ -112,7 +117,7 @@
       const runes = COA.runesDuNiveau(n.cle), nr = runes.filter(id => COA.PG.runes.includes(id)).length;
       const titre = n.arene ? 'Boss · ' + n.arene : 'Niveau ' + n.n + ' · ' + n.nom;
       const detail = !ouvert ? 'Termine le niveau précédent pour l\'ouvrir'
-        : e.fait ? (n.arene ? 'Vaincu · record ' : 'Record ') + COA.fmt(e.best) + (runes.length ? ' · runes ' + nr + '/' + runes.length + ((COA.PG.runesPrimes || []).includes(n.cle) ? ' ✓' : '') : '')
+        : e.fait ? (n.arene ? 'Vaincu · record ' : 'Record ') + COA.fmt(e.best) + ' ' + ['', '🥉', '🥈', '🥇'][e.med || 0] + ((e.med || 0) < 3 ? ' · ' + ['bronze', 'argent', 'or'][e.med || 0] + ' en ' + COA.fmt(COA.seuilsMedailles(n.cle)[e.med || 0]) : '') + (runes.length ? ' · runes ' + nr + '/' + runes.length + ((COA.PG.runesPrimes || []).includes(n.cle) ? ' ✓' : '') : '') + (!n.arene && (COA.PG.autels || []).includes(n.cle) ? ' · autel ✓' : '')
         : n.arene ? n.nom + ' · le boss t\'attend' : 'Jamais terminé' + (runes.length ? ' · ' + runes.length + ' runes cachées' : '');
       $('carteInfo').innerHTML = `<div class="tx"><b>${titre}</b><small>${detail}</small></div><button class="b" data-niv="${n.cle}" ${ouvert ? '' : 'disabled'}>${n.arene ? 'Combattre' : e.fait ? 'Rejouer' : 'Jouer'}</button>`;
       // difficulté
@@ -157,9 +162,10 @@
       const PG = COA.PG;
       document.querySelectorAll('.bk').forEach(e => e.textContent = PG.bank);
       ui.listeNiveaux();
-      $('ups').innerHTML = COA.AMELIORATIONS.map(u => {
+      const F = COA.R.AUTEL_FRAGMENTS, fr = PG.fragments || 0, gratuit = fr >= F;
+      $('ups').innerHTML = (fr || (PG.autels || []).length ? `<div class="frag">Fragments d'autel : <b>${fr}/${F}</b>${gratuit ? ' · touche « Gratuit » pour un palier offert' : ' · trouve les autels cachés dans les passages secrets'}</div>` : '') + COA.AMELIORATIONS.map(u => {
         const lv = PG.upg[u.id] || 0, mx = lv >= u.max, cost = mx ? 0 : u.c[lv];
-        return `<div class="up"><div><b>${u.n}</b><span class="pips">${Array.from({ length: u.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span><small>${u.d}</small></div><button class="b${mx ? ' gh' : ''}" data-u="${u.id}" ${mx || PG.bank < cost ? 'disabled' : ''}>${mx ? 'Maximum' : 'Acheter · ' + cost}</button></div>`;
+        return `<div class="up"><div><b>${u.n}</b><span class="pips">${Array.from({ length: u.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span><small>${u.d}</small></div><div>${gratuit && !mx ? `<button class="b gratuit" data-g="${u.id}">Gratuit</button> ` : ''}<button class="b${mx ? ' gh' : ''}" data-u="${u.id}" ${mx || PG.bank < cost ? 'disabled' : ''}>${mx ? 'Maximum' : 'Acheter · ' + cost}</button></div></div>`;
       }).join('');
       ui.listeTenues();
       $('deadSub').textContent = jeu() && jeu().boss ? (jeu().boss.phase >= 2 ? 'Tu reprendras le combat à la phase ' + jeu().boss.phase + '.' : 'Le combat contre le boss recommence depuis le début.') : 'Les éclats ramassés depuis le début du niveau sont conservés.';
@@ -201,7 +207,7 @@
     on('dRetry', () => jeu().reprendreSauvegarde());
     on('dMenu', versMenu('select', 'sSelect'));
     on('cShop', versMenu('shop', 'sShop'));
-    on('cAgain', () => jeu().startLevel());
+    on('cAgain', () => ui._finRuee ? COA.lancerRuee() : jeu().startLevel());
     on('cMenu', versMenu('select', 'sSelect'));
     on('bPause', () => jeu().pause());
     // Écran « Boutons tactiles » (depuis Pause ou Commandes)
@@ -217,9 +223,11 @@
       COA.boutons[i.dataset.k] = +i.value; i.nextElementSibling.textContent = i.value + i.nextElementSibling.dataset.u;
       COA.appliquerBoutons(); dispatchEvent(new Event('resize'));
     });
-    on('btnDefaut', () => { COA.boutons = Object.assign({}, COA.BOUTONS_DEFAUT); COA.appliquerBoutons(); majCurseurs(); dispatchEvent(new Event('resize')); });
+    on('btnDefaut', () => { COA.boutons = Object.assign({}, COA.BOUTONS_DEFAUT, { pos: {}, zoom: COA.boutons.zoom, calme: COA.boutons.calme }); COA.appliquerBoutons(); COA.placerBoutons(); majCurseurs(); dispatchEvent(new Event('resize')); });
     on('btnOk', () => { COA.sauver(); ui.show(retourBoutons); });
     $('ups').addEventListener('click', e => {
+      const g = e.target.closest('button[data-g]');
+      if (g) { const u = COA.AMELIORATIONS.find(x => x.id === g.dataset.g), PG = COA.PG; if (PG.upg[u.id] >= u.max || (PG.fragments || 0) < COA.R.AUTEL_FRAGMENTS) return; PG.fragments -= COA.R.AUTEL_FRAGMENTS; PG.upg[u.id]++; COA.sauver(); COA.SFX.buy(); ui.toast(u.n + ' offert par les autels !', true); ui.rafraichir(); return; }
       const b = e.target.closest('button[data-u]'); if (!b || b.disabled) return;
       const u = COA.AMELIORATIONS.find(x => x.id === b.dataset.u), lv = COA.PG.upg[u.id];
       if (lv >= u.max || COA.PG.bank < u.c[lv]) return;

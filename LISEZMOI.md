@@ -98,3 +98,10 @@ Fichier `src/scenes/boss-mecaniques.js` (chiffres dans `COA.R.BOSS_MECA`). Chaqu
 - Seigneur de Magma : nouvelle attaque « lave » (la lave monte, il tire des boules de feu sur Kairo réfugié en hauteur).
 - Horloger : nouvelle attaque « ralenti » (Kairo vit au ralenti pendant ~3 s ; le dash y échappe).
 La carte d'annonce de chaque boss gagne un 4e conseil qui explique sa mécanique.
+
+## Capacités des boss et reliques (bêta 0.10)
+Fichier `src/scenes/capacites.js` (chiffres dans `COA.R.CAPA`, liste dans `COA.CAPACITES`). Chaque boss vaincu donne une capacité (annoncée sur l'écran de victoire) :
+- Geôlier : Dash brise-cristal · Griffon : Plané (après le double saut, SAUT maintenu) · Reine Crapaude : Pattes de crapaud (glissade et rebond sur les murs) · Roi Spectral : Pas spectral (le dash traverse les barrières spectrales). Ces quatre-là ouvrent les salles de relique.
+- Atouts : Ver de Cristal = Flair du mineur (passages secrets qui scintillent), Pharaon = Pas du désert, Mère-Champignon = Lueur, Léviathan = Nageur, Yéti = Crampons, Magma = Peau de braise (les geysers propulsent), Horloger = Sablier (+8 s aux passages chronométrés).
+Salle de relique : 30 colonnes insérées au début de chaque niveau (générateur `niveaux.py`, clé `relique=` ; niveau 1 : `relique_niveau1.py`, déjà appliqué, ne pas relancer). Types : `cristal` / `spectre` (chambre suspendue fermée par une barrière), `griffes` (cheminée), `plane` (îlot lointain). Relique = +100 éclats la 1re fois (PG.reliques). Le reste des niveaux est identique, décalé de 30 colonnes.
+Niveaux : 1 plané, 2 cristal, 3 griffes, 4 spectre, 5 plané, 6 griffes, 7 spectre, 8 plané, 9 griffes, 10 spectre, 11 plané.

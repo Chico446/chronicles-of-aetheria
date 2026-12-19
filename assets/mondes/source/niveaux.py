@@ -135,6 +135,38 @@ class Gen:
         c.r = r0
         return x, g
 
+    # ---- salle de relique (début du niveau) : fermée par une capacité de boss ; graine à part ----
+    REL_L = 30
+
+    def annexe(s, x, g, kind=None):
+        """30 colonnes, sol plat à la hauteur g. La relique est enfermée selon kind :
+        cristal / spectre : chambre suspendue fermée par une barrière (dash brise-cristal / pas spectral)
+        griffes          : cheminée de 10 cases à gravir en rebondissant sur les murs
+        plane            : îlot lointain, à rejoindre en planant depuis un perchoir."""
+        c = s.c; kind = kind or s.cfg['relique']; rs = random.Random(s.cfg['graine'] * 17 + 3)
+        r0 = c.r; c.r = rs; x0 = x
+        c.sol(x0, x0 + s.REL_L - 1, g); c.eclats(x0 + 1, x0 + s.REL_L - 2, g, pas=3)
+        if kind in ('cristal', 'spectre'):
+            c.plat(x0 + 3, x0 + 5, g - 3); c.plat(x0 + 6, x0 + 10, g - 6)
+            c.bloc(x0 + 11, x0 + 21, g - 6, g - 6); c.bloc(x0 + 11, x0 + 21, g - 10, g - 10); c.bloc(x0 + 21, x0 + 21, g - 9, g - 7)
+            c.zone('barriere', x0 + 11, g - 9, x0 + 11, g - 7, genre=kind)
+            c.au_sol('relique', x0 + 17, g - 6, capacite=kind); c.eclats(x0 + 13, x0 + 15, g - 6, pas=1); c.eclats(x0 + 19, x0 + 20, g - 6, pas=1)
+            zone = (x0 + 2, g - 10, x0 + 21, g)
+        elif kind == 'griffes':
+            c.bloc(x0 + 12, x0 + 12, g - 13, g - 4); c.bloc(x0 + 15, x0 + 15, g - 10, g - 4)
+            c.bloc(x0 + 15, x0 + 20, g - 10, g - 10); c.bloc(x0 + 12, x0 + 20, g - 14, g - 14); c.bloc(x0 + 20, x0 + 20, g - 13, g - 11)
+            c.au_sol('relique', x0 + 18, g - 10, capacite=kind); c.eclats(x0 + 16, x0 + 17, g - 10, pas=1)
+            for yy in range(g - 6, g - 12, -2): c.obj('eclat', (x0 + 13) * T + T, yy * T, props={'valeur': 1})
+            zone = (x0 + 10, g - 14, x0 + 20, g)
+        else:  # plane
+            c.plat(x0 + 2, x0 + 4, g - 3); c.plat(x0 + 5, x0 + 7, g - 6); c.plat(x0 + 2, x0 + 4, g - 9); c.plat(x0 + 5, x0 + 8, g - 12)
+            c.bloc(x0 + 24, x0 + 27, g - 9, g - 8)
+            c.au_sol('relique', x0 + 26, g - 9, capacite=kind); c.eclats(x0 + 11, x0 + 21, g - 12, pas=2, arc=0.8)
+            zone = (x0 + 1, g - 13, x0 + 28, g)
+        c.zone('annexe', zone[0], max(0, zone[1]), zone[2], zone[3], capacite=kind)
+        c.r = r0; s.dernier_cp += s.REL_L
+        return x0 + s.REL_L, g
+
     def _parcours(s, x, g, rs, L, trous=True, murets=True):
         """Course d'obstacles simple : sols, petits trous, murets, marches."""
         c = s.c; fin = x + L
@@ -358,7 +390,7 @@ class Gen:
         return x + n, g
 
 
-NON_ENNEMIS = {'signature', 'lumiere', 'eclat', 'checkpoint', 'panneau', 'rune', 'portail', 'plateforme', 'courant', 'sable', 'glace', 'geyser', 'tombe', 'grand_eclat', 'griffon'}
+NON_ENNEMIS = {'annexe', 'relique', 'barriere', 'signature', 'lumiere', 'eclat', 'checkpoint', 'panneau', 'rune', 'portail', 'plateforme', 'courant', 'sable', 'glace', 'geyser', 'tombe', 'grand_eclat', 'griffon'}
 
 
 def peupler(c, G, cfg):
@@ -368,14 +400,15 @@ def peupler(c, G, cfg):
     ens = [o for o in c.objs if o['type'] not in NON_ENNEMIS]
     pos = [o['x'] / T for o in ens]
     cps = [o['x'] / T for o in c.objs if o['type'] in ('checkpoint', 'portail', 'rune')]
-    sigs = [(o['x'] / T - 2, (o['x'] + o['width']) / T + 2) for o in c.objs if o['type'] == 'signature']
+    sigs = [(o['x'] / T - 2, (o['x'] + o['width']) / T + 2) for o in c.objs if o['type'] in ('signature', 'annexe')]
+    dec = Gen.REL_L if cfg.get('relique') else 0   # la salle de relique décale tout : on garde les mêmes repères
     def dans_sig(x): return any(a <= x <= b for a, b in sigs)
     def libre(x, r): return all(abs(p - x) > r for p in pos) and not dans_sig(x)
     def surface(x):
         for y in range(2, c.H):
             if c.get(x, y) == 1 and c.get(x, y - 1) == 0 and c.get(x, y - 2) == 0 and c.get(x, y - 3) == 0: return y
         return None
-    x = 14; ecart = max(9, 15 - d // 2)
+    x = 14 + dec; ecart = max(9, 15 - d // 2)
     while x < c.W - 12:
         y = surface(x); n = 0
         while y is not None and n < 30 and surface(x + n) == y: n += 1
@@ -387,7 +420,7 @@ def peupler(c, G, cfg):
             x += max(n, 4)
         else: x += 1
     vols = [p for o, p in zip(ens, pos) if o['type'] in (cfg['ennemis'].get('vol') or [])]
-    for x in range(30, c.W - 20, 45 - d):
+    for x in range(30 + dec, c.W - 20, 45 - d):
         if all(abs(v - x) > 20 for v in vols):
             y = surface(x)
             e = G.ennemi('vol')
@@ -396,20 +429,22 @@ def peupler(c, G, cfg):
 
 
 def construire(cfg, dossier, verbose=True):
-    W0 = cfg['W']; W = W0 + (Gen.SIG_L if cfg.get('sig') else 0); fin = W0 - 40; sig_fait = not cfg.get('sig')
+    W0 = cfg['W']; REL = Gen.REL_L if cfg.get('relique') else 0
+    W = W0 + (Gen.SIG_L if cfg.get('sig') else 0) + REL; fin = W0 - 40 + REL; sig_fait = not cfg.get('sig')
     c = Carte(cfg['cle'], cfg['nom'], W, cfg.get('H', 22), cfg['monde'], cfg['graine'], flottant=cfg.get('flottant', False), interieur=cfg.get('interieur', False))
     G = Gen(c, cfg); r = c.r
     g = c.H - 6; x = 0
     # départ
     c.sol(0, 11, g); c.checkpoint(3, g); c.eclats(5, 11, g, pas=2); x = 12
     if cfg.get('intro'): c.panneau(6, g, 'intro', *cfg['intro'])
+    if REL: x, g = G.annexe(x, g)
     meca = cfg['meca']; ench = 0; ecart_cp = 70 + cfg['d'] * 3
     base = ['plat', 'marches', 'gouffre', 'gouffre_plats', 'tour', 'descente', 'plafond_bas', 'tourelle', 'arene']
     poids = {'plat': 3, 'marches': 3, 'gouffre': 4, 'gouffre_plats': 3, 'tour': 2, 'descente': 2, 'plafond_bas': 1 + (cfg['d'] >= 4), 'tourelle': 2, 'arene': 1}
     a_fait = set(); secrets = 0
     while x < fin:
         # passage signature vers 55 % (une seule fois)
-        if not sig_fait and x > W0 * 0.55:
+        if not sig_fait and x > W0 * 0.55 + REL:
             x, g = G.signature(x, g); sig_fait = True; fin += Gen.SIG_L
         # point de sauvegarde régulier
         if x - G.dernier_cp > ecart_cp:
@@ -425,7 +460,7 @@ def construire(cfg, dossier, verbose=True):
             x, g = getattr(G, b)(x, g)
         ench += 1
         # 2 secrets par niveau, vers 1/3 et 2/3
-        if secrets < 2 and x > W0 * (0.3 + 0.35 * secrets) + (Gen.SIG_L if cfg.get('sig') and sig_fait else 0):
+        if secrets < 2 and x > W0 * (0.3 + 0.35 * secrets) + REL + (Gen.SIG_L if cfg.get('sig') and sig_fait else 0):
             x, g = G.secret(x, g); secrets += 1
         if r.random() < 0.25: x, g = G.plat(x, g, n=r.randint(4, 6), combat=False)
     # fin : boss du monde s'il existe, sinon portail
@@ -505,26 +540,26 @@ def arene_boss(dossier, cle, nom, monde, boss, interieur):
 
 PIEGE_TOMBE = 'tombe'
 NIVEAUX = [
-    dict(cle='niveau2', sig=('tempete', "La Tempête"), nom='Les Îles Célestes', monde='iles', d=2, W=600, H=24, graine=202, flottant=True, meca=['courant', 'fragile'],
+    dict(cle='niveau2', relique='cristal', sig=('tempete', "La Tempête"), nom='Les Îles Célestes', monde='iles', d=2, W=600, H=24, graine=202, flottant=True, meca=['courant', 'fragile'],
          ennemis={'marche': ['nuageon', 'nuageon'], 'vol': ['piaf'], 'tir': ['gargouille'], 'charge': ['belier']},
          intro=("Les Îles Célestes. Entre les îles, c'est le vide : une chute coûte un cœur.", "Les Îles Célestes. Entre les îles, c'est le vide : une chute coûte un cœur.")),
-    dict(cle='niveau3', sig=('obscur', "Le Brouillard du marais"), nom='Le Marais des Brumes', monde='marais', d=3, W=640, graine=303, meca=['coule', 'fragile'],
+    dict(cle='niveau3', relique='griffes', sig=('obscur', "Le Brouillard du marais"), nom='Le Marais des Brumes', monde='marais', d=3, W=640, graine=303, meca=['coule', 'fragile'],
          ennemis={'marche': ['crapaud', 'tortue'], 'vol': ['libellule'], 'tir': [], 'charge': []}),
-    dict(cle='niveau4', sig=('poursuite', "Le Ver de Cristal"), nom='Les Mines de Cristal', monde='mines', d=4, W=680, interieur=True, graine=404, meca=['mobile_h', 'mobile_v', 'fragile', 'tombe'],
+    dict(cle='niveau4', relique='spectre', sig=('poursuite', "Le Ver de Cristal"), nom='Les Mines de Cristal', monde='mines', d=4, W=680, interieur=True, graine=404, meca=['mobile_h', 'mobile_v', 'fragile', 'tombe'],
          ennemis={'marche': ['gobelin_mineur', 'araignee'], 'vol': ['chauve_souris'], 'tir': [], 'charge': ['golem_cristal']}),
-    dict(cle='niveau5', sig=('montee', "Le Puits de sable"), nom='Le Temple des Sables', monde='temple', d=5, W=720, graine=505, meca=['sable', 'fragile', 'mobile_h'],
+    dict(cle='niveau5', relique='plane', sig=('montee', "Le Puits de sable"), nom='Le Temple des Sables', monde='temple', d=5, W=720, graine=505, meca=['sable', 'fragile', 'mobile_h'],
          ennemis={'marche': ['momie', 'scarabee'], 'vol': [], 'tir': ['serpent'], 'charge': []}),
-    dict(cle='niveau6', sig=('obscur', "La Nuit des Lueurs"), nom='Le Bois des Lueurs', monde='lueurs', d=6, W=760, graine=606, meca=['rebond', 'spectre'],
+    dict(cle='niveau6', relique='griffes', sig=('obscur', "La Nuit des Lueurs"), nom='Le Bois des Lueurs', monde='lueurs', d=6, W=760, graine=606, meca=['rebond', 'spectre'],
          ennemis={'marche': ['champi', 'feu_spore'], 'vol': ['phalene'], 'tir': [], 'charge': []}),
-    dict(cle='niveau7', sig=('montee', "La Marée montante"), nom='La Cité Engloutie', monde='cite', d=7, W=800, graine=707, meca=['courant_h', 'rebond', 'courant'],
+    dict(cle='niveau7', relique='spectre', sig=('montee', "La Marée montante"), nom='La Cité Engloutie', monde='cite', d=7, W=800, graine=707, meca=['courant_h', 'rebond', 'courant'],
          ennemis={'marche': ['crabe', 'meduse'], 'vol': ['lanterne'], 'tir': [], 'charge': []}),
-    dict(cle='niveau8', sig=('poursuite', "L'Avalanche"), nom='Les Pics Gelés', monde='givre', d=8, W=840, graine=808, meca=['glace', 'tombe', 'fragile'],
+    dict(cle='niveau8', relique='plane', sig=('poursuite', "L'Avalanche"), nom='Les Pics Gelés', monde='givre', d=8, W=840, graine=808, meca=['glace', 'tombe', 'fragile'],
          ennemis={'marche': ['loup'], 'vol': ['esprit_neige'], 'tir': ['lutin'], 'charge': ['loup']}),
-    dict(cle='niveau9', sig=('poursuite', "La Brume des âmes"), nom='La Nécropole Hantée', monde='necropole', d=9, W=880, graine=909, meca=['spectre', 'fragile', 'tombe'],
+    dict(cle='niveau9', relique='griffes', sig=('poursuite', "La Brume des âmes"), nom='La Nécropole Hantée', monde='necropole', d=9, W=880, graine=909, meca=['spectre', 'fragile', 'tombe'],
          ennemis={'marche': ['squelette', 'chevalier'], 'vol': ['fantome'], 'tir': ['gargouille'], 'charge': []}),
-    dict(cle='niveau10', sig=('montee', "La Lave qui monte"), nom='Le Cœur du Volcan', monde='volcan', d=10, W=920, interieur=True, graine=1010, meca=['geyser', 'coule', 'mobile_h'],
+    dict(cle='niveau10', relique='spectre', sig=('montee', "La Lave qui monte"), nom='Le Cœur du Volcan', monde='volcan', d=10, W=920, interieur=True, graine=1010, meca=['geyser', 'coule', 'mobile_h'],
          ennemis={'marche': ['salamandre'], 'vol': ['braisillon'], 'tir': ['diablotin'], 'charge': ['golem_magma']}),
-    dict(cle='niveau11', sig=('chrono', "La Course des aiguilles"), nom="La Tour de l'Horloger", monde='horloge', d=11, W=960, interieur=True, graine=1111, meca=['mobile_v', 'mobile_h', 'tombe', 'rebond'],
+    dict(cle='niveau11', relique='plane', sig=('chrono', "La Course des aiguilles"), nom="La Tour de l'Horloger", monde='horloge', d=11, W=960, interieur=True, graine=1111, meca=['mobile_v', 'mobile_h', 'tombe', 'rebond'],
          ennemis={'marche': ['automate'], 'vol': ['rouage', 'coucou'], 'tir': ['canon'], 'charge': []}),
 ]
 

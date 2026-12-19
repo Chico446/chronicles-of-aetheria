@@ -57,7 +57,7 @@
     this.sigVent = 0; this.nuitA = 0; majHUD(null);
   };
   function reinit(s) {
-    s.etat = 'attente'; s.t = 0; s.mur = null; s.niveau = null; s.foudre = null; s.reste = s.duree; s.tic = -1;
+    s.etat = 'attente'; s.t = 0; s.mur = null; s.niveau = null; s.foudre = null; s.reste = s.duree + (COA.aCapacite && COA.aCapacite('sablier') ? COA.R.CAPA.SABLIER : 0); s.tic = -1;
   }
   // Retour au point de sauvegarde : les passages en cours recommencent
   const spawn0 = P.spawnPlayer;
@@ -230,7 +230,7 @@
       const gr = cx.createRadialGradient(X, Y, R * 0.25, X, Y, R); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
       cx.fillStyle = gr; cx.fillRect(X - R, Y - R, 2 * R, 2 * R);
     };
-    const k = sc.pl; trou(k.x + k.w / 2, k.y + k.h / 2, SIG.LUMIERE_KAIRO);
+    const k = sc.pl; trou(k.x + k.w / 2, k.y + k.h / 2, SIG.LUMIERE_KAIRO * (COA.aCapacite && COA.aCapacite('lueur') ? COA.R.CAPA.LUEUR : 1));
     for (const l of sc.lumieres) trou(l.x, l.y - 18, l.on ? SIG.LUMIERE : 26);
     for (const r of sc.runes || []) if (!r.got) trou(r.x, r.y, 14);
     for (const l of sc.lumiTemp || []) trou(l.x, l.y, l.r);

@@ -172,7 +172,7 @@ body.portrait .tb{width:calc(70px*var(--tbs));height:calc(70px*var(--tbs))}body.
 .ten img{width:96px;height:96px;image-rendering:pixelated}
 .ten b{font-size:13px}.ten small{font-size:11px;color:var(--mute)}
 .ten .b{padding:6px 10px;font-size:13px;min-height:0}
-.med{margin:6px 0 0;font-weight:700;color:var(--gold);font-size:15px}.med small{color:var(--mute);font-weight:400;font-size:13px}
+.med{margin:6px 0 0;font-weight:700;color:var(--gold);font-size:15px}.med.capa{color:#9fe8ff}.med small{color:var(--mute);font-weight:400;font-size:13px}
 .frag{margin:4px 0 8px;padding:8px 10px;border:1px solid rgba(199,155,255,.5);border-radius:10px;background:rgba(60,30,90,.35);font-size:14px}
 .up .b.gratuit{background:#c79bff;color:#1d0b33}
 .jl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:8px 0;border-top:1px solid rgba(79,209,255,.15)}
@@ -250,6 +250,7 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
    <div class="st"><span>Ennemis vaincus</span><b id="cK">0</b></div>
   </div>
   <p class="med" id="cMed"></p>
+  <p class="med capa hide" id="cCap"></p>
   <div class="row"><button class="b hide" id="cBoss">Niveau suivant</button><button class="b" id="cShop">Évolution de Kairo</button><button class="b gh" id="cAgain">Rejouer</button><button class="b gh" id="cMenu">Sélection des niveaux</button><button class="b gh avis">Donner mon avis</button></div>
  </div>
 </section>
@@ -398,6 +399,7 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
 <script src="src/scenes/mecaniques.js"></script>
 <script src="src/scenes/signatures.js"></script>
 <script src="src/scenes/boss-mecaniques.js"></script>
+<script src="src/scenes/capacites.js"></script>
 <script src="src/extras.js"></script>
 <script src="src/main.js"></script>
 </body>

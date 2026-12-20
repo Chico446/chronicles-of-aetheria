@@ -113,6 +113,8 @@ async function essaiRelique(p, cle, type, capas) {
           if (t === 16) { set(1); inp.jp = 1; inp.kjh = true; }
           if (phase === 0 && k.vy > -50 && t > 200) { inp.jp = 1; phase = 1; }
           if (k.x > r.x - 70) inp.kjh = false; if (k.x > r.x - 40) set(0);
+          // posé sur l'îlot mais à côté de la relique (machine lente : il a glissé plus loin) : marcher vers elle
+          if (phase === 1 && k.onGround && k.y < r.y - 20 && Math.abs(k.x - r.x) > 12) set(Math.sign(r.x - k.x));
         } else {
           if (t === 16) { set(1); inp.jp = 1; inp.kjh = true; }
           if (k.y < (r.g - 9.5) * T) set(1);

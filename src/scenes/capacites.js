@@ -100,7 +100,7 @@
     const kb = { x: k.x, y: k.y, w: k.w, h: k.h };
     // Reliques
     for (const r of this.reliques || []) {
-      if (r.pris || !ov(kb, { x: r.x - 14, y: r.y - 34, w: 28, h: 34 })) continue;
+      if (r.pris || !ov(kb, { x: r.x - 18, y: r.y - 36, w: 36, h: 36 })) continue;
       r.pris = true; const PG = COA.PG; PG.reliques = PG.reliques || [];
       if (!PG.reliques.includes(this.niv.cle)) { PG.reliques.push(this.niv.cle); PG.bank += CAPA.PRIME; COA.sauver(); }
       COA.SFX.secret(); this.shake(5); this.burst(r.x, r.y - 18, 50, C.GOLD, 280); this.figer(0.12);
@@ -202,12 +202,13 @@
   /* ---------- Écran de victoire : nouvelle capacité ---------- */
   const vict0 = COA.ui.ecranVictoire;
   COA.ui.ecranVictoire = function (run, a, b, cle) {
-    vict0.call(COA.ui, run, a, b, cle);
-    const e = $('cCap'); if (!e) return;
     const c = COA.CAPACITES.find(x => x.boss === cle), PG = COA.PG;
     PG.capaVues = PG.capaVues || [];
-    if (!c || PG.capaVues.includes(c.id)) { e.classList.add('hide'); return; }
-    PG.capaVues.push(c.id); COA.sauver();
+    const nouvelle = c && !PG.capaVues.includes(c.id);
+    if (nouvelle) { PG.capaVues.push(c.id); COA.sauver(); }     // avant l'écran : la carte du monde ne la réannonce pas
+    vict0.call(COA.ui, run, a, b, cle);
+    const e = $('cCap'); if (!e) return;
+    if (!nouvelle) { e.classList.add('hide'); return; }
     e.innerHTML = '✦ Nouvelle capacité : ' + c.nom + ' <small>· ' + c.desc + (c.cle ? ' Des reliques t\'attendent dans les anciens niveaux !' : '') + '</small>';
     e.classList.remove('hide');
   };

@@ -77,11 +77,14 @@
      Renvoie la liste des tranches à poser dans la scène. */
   COA.construireTerrain = function (scene, niv) {
     const CH = 640, MAPW = niv.COLS * T, MAPH = niv.ROWS * T, NCH = Math.ceil(MAPW / CH), at = niv.at, out = [];
+    // Tuiles en pixel art (32 px, filtre NEAREST) : échelle 1 suffit, même rendu, 4× moins de mémoire.
+    // Le décor dessiné par code (secours) garde l'échelle 2 pour rester net.
+    const rs = imgTuiles(scene) ? 1 : RS;
     for (let i = 0; i < NCH; i++) {
       const key = 'terrain-' + niv.cle + '-' + i;
       if (!scene.textures.exists(key)) {
-        const c = toile(CH * RS, MAPH * RS), g = c.getContext('2d'), img = imgTuiles(scene);
-        g.setTransform(RS, 0, 0, RS, -i * CH * RS, 0);
+        const c = toile(CH * rs, MAPH * rs), g = c.getContext('2d'), img = imgTuiles(scene);
+        g.setTransform(rs, 0, 0, rs, -i * CH * rs, 0);
         const a = Math.floor(i * CH / T) - 1, b = Math.ceil((i + 1) * CH / T) + 1;
         if (img) {
           g.imageSmoothingEnabled = false;
@@ -97,6 +100,16 @@
       out.push({ key, x: i * CH, w: CH, h: MAPH });
     }
     return out;
+  };
+
+  /* Libère les images de terrain des niveaux qui ne servent plus (on garde le niveau
+     en cours et le précédent, pour l'aller-retour niveau ↔ boss). Sans ça, chaque niveau
+     visité restait en mémoire (plus d'1 Go après une trentaine de changements). */
+  COA.libererTerrains = function (scene, garder) {
+    for (const k of Object.keys(scene.textures.list)) {
+      const m = /^(terrain|fauxmur)-(.+?)-\d+$/.exec(k);
+      if (m && !garder.includes(m[2])) scene.textures.remove(k);
+    }
   };
 
   /* Faux murs (passages secrets) : dessinés à part pour pouvoir s'effacer */

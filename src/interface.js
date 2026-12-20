@@ -5,7 +5,7 @@
    ===================================================================== */
 (function () {
   const $ = id => document.getElementById(id);
-  const SCR = ['sTitle', 'sSelect', 'sShop', 'sPause', 'sDead', 'sClear', 'sHelp', 'sBoss', 'sBoutons', 'sJournal', 'sSauvegarde'];
+  const SCR = ['sTitle', 'sSelect', 'sShop', 'sPause', 'sDead', 'sClear', 'sHelp', 'sBoss', 'sBoutons', 'sJournal', 'sSauvegarde', 'sProgression', 'sAvis'];
   const HEART = '<svg viewBox="0 0 20 18"><path d="M10 17 2 9a4.6 4.6 0 0 1 8-6 4.6 4.6 0 0 1 8 6z" fill="FILL" stroke="#ff8aa0" stroke-width="1.2"/></svg>';
   let lastSec = -1, toastT = null;
   const jeu = () => COA.jeu;
@@ -223,7 +223,7 @@
       COA.boutons[i.dataset.k] = +i.value; i.nextElementSibling.textContent = i.value + i.nextElementSibling.dataset.u;
       COA.appliquerBoutons(); dispatchEvent(new Event('resize'));
     });
-    on('btnDefaut', () => { COA.boutons = Object.assign({}, COA.BOUTONS_DEFAUT, { pos: {}, zoom: COA.boutons.zoom, calme: COA.boutons.calme }); COA.appliquerBoutons(); COA.placerBoutons(); majCurseurs(); dispatchEvent(new Event('resize')); });
+    on('btnDefaut', () => { COA.boutons = Object.assign({}, COA.BOUTONS_DEFAUT, { pos: {}, zoom: COA.boutons.zoom, calme: COA.boutons.calme, musique: COA.boutons.musique, effets: COA.boutons.effets }); COA.appliquerBoutons(); COA.placerBoutons(); majCurseurs(); dispatchEvent(new Event('resize')); });
     on('btnOk', () => { COA.sauver(); ui.show(retourBoutons); });
     $('ups').addEventListener('click', e => {
       const g = e.target.closest('button[data-g]');

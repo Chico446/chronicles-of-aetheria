@@ -107,6 +107,8 @@
       // Passages secrets : chaque groupe de faux murs s'efface séparément
       this.secrets = COA.construireFauxMurs(this, niv).map(B => ({ B, rev: false, a: 1,
         img: this.add.image(B.x, B.y, B.key).setOrigin(0).setDisplaySize(B.w, B.h).setDepth(COA.PROF.FAUX_MUR) }));
+      if (COA.libererTerrains) { COA.libererTerrains(this, [niv.cle, this.nivPrecedent].filter(Boolean)); }
+      this.nivPrecedent = niv.cle;
 
       // 3) Monde physique : murs à gauche/droite, vide en bas
       this.physics.world.setBounds(0, -2000, this.MAPW, this.MAPH + 4000);

@@ -67,7 +67,7 @@
   }
   function boucle() {
     if (!theme || !ac) return;
-    sortie.gain.setTargetAtTime(COA.muted ? 0 : COA.R_MUSIQUE.VOLUME, ac.currentTime, 0.1);
+    sortie.gain.setTargetAtTime(COA.muted ? 0 : COA.R_MUSIQUE.VOLUME * (COA.volMusique ? COA.volMusique() : 1), ac.currentTime, 0.1);
     const dc = 60 / theme.bpm / 4;
     if (tProchain < ac.currentTime) tProchain = ac.currentTime + 0.05;
     while (tProchain < ac.currentTime + 0.25) { jouerPas(tProchain); tProchain += dc; }
@@ -80,7 +80,7 @@
       attente = [id, monde];
       const A = COA.audio && COA.audio(); if (!A) return;
       ac = A.ac;
-      if (!sortie) { sortie = ac.createGain(); sortie.gain.value = 0; sortie.connect(A.master); }
+      if (!sortie) { sortie = ac.createGain(); sortie.gain.value = 0; sortie.connect(A.racine || A.master); }
       cle = k; theme = Object.assign({}, THEMES[id] || THEMES.foret);
       if (id === 'boss' && monde && THEMES[monde]) { theme.r = THEMES[monde].r - 12; theme.mel = THEMES[monde].mel; }
       partition = composer(theme, id === 'boss' ? monde : ''); pas = 0; tProchain = 0;

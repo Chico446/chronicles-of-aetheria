@@ -6,7 +6,9 @@
   COA.PG = defaut();
   COA.muted = false;
   // Réglages des boutons tactiles (écran « Boutons tactiles ») : gardés même si on efface la progression
-  COA.BOUTONS_DEFAUT = { taille: 100, ecart: 10, joystick: 100, marge: 18, opacite: 82, pos: {}, zoom: 100, calme: false };
+  COA.BOUTONS_DEFAUT = { taille: 100, ecart: 10, joystick: 100, marge: 18, opacite: 82, pos: {}, zoom: 100, calme: false, musique: 100, effets: 100 };
+  COA.volMusique = () => (COA.boutons.musique ?? 100) / 100;
+  COA.volEffets = () => (COA.boutons.effets ?? 100) / 100;
   COA.calme = () => !!COA.boutons.calme;   // « Réduire secousses et flashs »
   COA.boutons = Object.assign({}, COA.BOUTONS_DEFAUT);
 

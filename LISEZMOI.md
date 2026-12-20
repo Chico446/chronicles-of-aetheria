@@ -111,3 +111,15 @@ Tout se remplit dans `src/histoire.js`, sans toucher au reste du code :
 - `COA.SCENES` : bulles de dialogue montrées une fois (bouton « Passer ») : `intro`, `<niveau>:avant`, `<niveau>:apres`, `<arène>:avant` (avant la carte du boss), `<arène>:apres`.
 - `COA.PISTES` : un fichier par monde (`foret`…) ou par boss (`arene`, `arene2`… ou `boss`), dans le dossier `musique/`. Sans fichier, la musique générée par code continue. Sur iPhone, le volume se règle dans le fichier lui-même.
 Moteur : `src/scenes/histoire-moteur.js`. Les deux tables sont vides : le jeu se comporte comme avant.
+
+## Grosse passe d'amélioration (bêta 0.12)
+Tout ce qui ne dépend pas du futur scénario :
+- **Tests automatiques** : `npm install` une fois, puis `npm test` (9 tests, ~3 min, `npm test -- boss` pour un seul). Lancés aussi par GitHub à chaque PR (`.github/workflows/tests.yml`).
+- **Mode hors ligne** (`sw.js`) : une fois le jeu ouvert en ligne, il se relance sans réseau. Changer `CACHE` dans `sw.js` n'est pas nécessaire (le réseau passe toujours en premier).
+- **Volumes séparés** musique / effets (Réglages). Sur iPhone, Safari ignore le volume des fichiers audio : pour les futures pistes de `musique/`, seul « Coupée » s'applique ; la musique générée par code suit bien le réglage.
+- **Écran Progression** (titre) : % du jeu, médailles, runes, autels, passages, reliques par niveau, capacités.
+- **Formulaire d'avis intégré** (titre, pause, victoire) : 5 questions + 2 champs, envoyé par le menu Partager de l'iPhone (ou copié). Si `COA.AVIS_URL` est rempli, c'est l'ancien formulaire en ligne qui s'ouvre.
+- **Mémoire** : les décors des niveaux quittés sont libérés et le terrain est dessiné à l'échelle 1 (même rendu) : 1,6 Go → 0,2 Go après 30 changements de niveau (risque de plantage de Safari sur iPhone en longue partie).
+- **App iPhone** : préparée, pas lancée : voir `APP-IPHONE.md`.
+- **Adapter le jeu au scénario** : voir `ADAPTER-AU-SCENARIO.md` (où changer chaque texte, nom, niveau, visuel).
+- **Carte du monde** (`src/carte-monde.js`, réglages `COA.R_CARTE`) : panorama de côté, un tronçon par monde (son ciel, son fond, ses tuiles), un portail par niveau, une tour par boss (le boss attend devant tant qu'il n'est pas vaincu). Kairo marche d'étape en étape : toucher une étape ouverte = il y va ; la toucher encore = jouer. ← → / Entrée au clavier. Glisser = regarder. Les mondes fermés sont dans la brume. En sortant d'un niveau, Kairo repart de ce niveau vers l'étape suivante.

@@ -3,7 +3,9 @@
   "private": true,
   "description": "Chronicles of Aetheria : jeu de plates-formes Phaser 4, sans étape de construction (index.html s'ouvre directement).",
   "scripts": {
-    "test": "node tests/suite.js"
+    "test": "node tests/suite.js",
+    "www": "node outils/preparer-www.js",
+    "ios": "node outils/preparer-www.js && npx cap sync ios && npx cap open ios"
   },
   "devDependencies": {
     "playwright": "1.63.0"

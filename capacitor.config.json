@@ -1,0 +1,6 @@
+{
+  "appId": "com.aetheria.chronicles",
+  "appName": "Chronicles of Aetheria",
+  "webDir": "www",
+  "ios": { "contentInset": "never", "backgroundColor": "#040c12" }
+}

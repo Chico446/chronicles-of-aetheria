@@ -292,7 +292,7 @@
   COA.ui.rafraichir = function () {
     rafraichir0();
     const r = COA.ruee, b = $('goRuee');
-    if (b) { const ok = COA.rueeOuverte(); b.disabled = !ok; b.textContent = ok ? 'Ruée des boss' + (COA.PG.rueeBest ? ' · record ' + COA.fmt(COA.PG.rueeBest) : '') : 'Ruée des boss (bats les 11 boss)'; }
+    if (b) { const ok = COA.rueeOuverte(); b.disabled = !ok; b.textContent = ok ? 'Ruée des boss' + (COA.PG.rueeBest ? ' · record ' + COA.fmt(COA.PG.rueeBest) : '') : 'Ruée des boss 🔒'; }
     if (r) { $('deadSub').textContent = 'La ruée s\'arrête au boss ' + (r.i + 1) + '/' + r.liste.length + '. Elle recommence depuis le premier boss.'; $('dRetry').textContent = 'Recommencer la ruée'; }
     else $('dRetry').textContent = 'Reprendre au point de sauvegarde';
     $('pRestart').textContent = r ? 'Recommencer la ruée' : 'Recommencer le niveau';

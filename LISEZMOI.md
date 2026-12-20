@@ -122,3 +122,4 @@ Tout ce qui ne dépend pas du futur scénario :
 - **Mémoire** : les décors des niveaux quittés sont libérés et le terrain est dessiné à l'échelle 1 (même rendu) : 1,6 Go → 0,2 Go après 30 changements de niveau (risque de plantage de Safari sur iPhone en longue partie).
 - **App iPhone** : préparée, pas lancée : voir `APP-IPHONE.md`.
 - **Adapter le jeu au scénario** : voir `ADAPTER-AU-SCENARIO.md` (où changer chaque texte, nom, niveau, visuel).
+- **Carte du monde** (`src/carte-monde.js`, réglages `COA.R_CARTE`) : panorama de côté, un tronçon par monde (son ciel, son fond, ses tuiles), un portail par niveau, une tour par boss (le boss attend devant tant qu'il n'est pas vaincu). Kairo marche d'étape en étape : toucher une étape ouverte = il y va ; la toucher encore = jouer. ← → / Entrée au clavier. Glisser = regarder. Les mondes fermés sont dans la brume. En sortant d'un niveau, Kairo repart de ce niveau vers l'étape suivante.

@@ -173,6 +173,27 @@ test('mémoire : changer de niveau ne garde pas les anciens décors', async p =>
   verifier(cles.length <= 2, 'décors encore en mémoire : ' + cles.join(', '));
 });
 
+test('carte du monde : Kairo marche d\'un niveau à l\'autre, puis on joue', async p => {
+  await p.evaluate(() => { for (const c of ['niveau1', 'arene', 'niveau2']) COA.PG.niv[c] = { fait: true, best: 100 }; });
+  await p.click('#goSelect'); await attendre(400);
+  let e = await p.evaluate(() => COA.carteMondeEtat());
+  verifier(e.sel === 3 && e.nds.length >= 22, 'étape de départ fausse : ' + e.sel);
+  await p.keyboard.press('ArrowLeft'); await attendre(100);
+  e = await p.evaluate(() => COA.carteMondeEtat());
+  verifier(e.sel === 2 && e.marche, 'Kairo ne marche pas vers l\'étape d\'avant');
+  await attendre(1600);
+  e = await p.evaluate(() => COA.carteMondeEtat());
+  verifier(!e.marche && Math.abs(e.kx - e.nds[2].x) < 1, 'Kairo n\'est pas arrivé');
+  await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await attendre(100);
+  verifier((await p.evaluate(() => COA.carteMondeEtat().sel)) === 3, 'une étape fermée a été atteinte');
+  // toucher l'étape où se tient Kairo = jouer
+  await attendre(1600);
+  const cx = await p.evaluate(() => { const r = document.querySelector('#carte canvas').getBoundingClientRect(); return r.left + r.width / 2; });
+  await p.mouse.click(cx, 200); await attendre(500);
+  const etat = await p.evaluate(() => [COA.jeu.niv.cle, document.getElementById('sSelect').classList.contains('hide')]);
+  verifier(etat[0] === 'arene2' && etat[1], 'toucher l\'étape ne lance pas le niveau : ' + etat.join(' '));
+});
+
 test('sauvegarde : export puis import sur un autre appareil', async (p, nav) => {
   await p.evaluate(() => { COA.PG.bank = 1234; COA.PG.niv = { niveau1: { fait: true, best: 90 } }; COA.PG.reliques = ['niveau2']; COA.sauver(); document.getElementById('tSauv').click(); });
   await attendre(300);

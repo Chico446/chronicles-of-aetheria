@@ -160,6 +160,13 @@ test('progression et avis : écran de progression, formulaire d\'avis', async p 
   await p.click('#avRetour'); verifier(await p.isVisible('#sTitle'), 'retour au titre raté');
 });
 
+test('mémoire : changer de niveau ne garde pas les anciens décors', async p => {
+  const n = () => p.evaluate(() => Object.keys(COA.jeu.textures.list).filter(k => /^terrain-/.test(k)).length);
+  for (const c of ['niveau5', 'arene5', 'niveau8', 'arene8', 'niveau10', 'niveau2']) { await p.evaluate(c => COA.jeu.startLevel(c), c); await attendre(250); }
+  const cles = await p.evaluate(() => [...new Set(Object.keys(COA.jeu.textures.list).filter(k => /^terrain-/.test(k)).map(k => k.split('-')[1]))]);
+  verifier(cles.length <= 2, 'décors encore en mémoire : ' + cles.join(', '));
+});
+
 test('sauvegarde : export puis import sur un autre appareil', async (p, nav) => {
   await p.evaluate(() => { COA.PG.bank = 1234; COA.PG.niv = { niveau1: { fait: true, best: 90 } }; COA.PG.reliques = ['niveau2']; COA.sauver(); document.getElementById('tSauv').click(); });
   await attendre(300);

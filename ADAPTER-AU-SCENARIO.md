@@ -35,9 +35,11 @@ se chargent, qu'un niveau mène bien à son boss, que chaque boss marche, que le
 
 ```
 cd assets/mondes/source
-python3 niveaux.py        # écrit niveaux/niveauN.tmj + niveauN.js
-python3 valider.py        # vérifie que chaque niveau se termine (sauts possibles, pas de piège mortel)
+python3 niveaux.py ../../../niveaux             # tous les niveaux 2-11 et les arènes
+python3 niveaux.py ../../../niveaux niveau5     # un seul niveau
 ```
+Le script vérifie lui-même que chaque niveau se termine (`valider.py` : sauts possibles du départ au portail)
+et change de graine tant que ce n'est pas le cas.
 Attention : régénérer **écrase les retouches faites à la main dans Tiled**. Le niveau 1 n'est pas généré
 (fait à la main dans Tiled : `niveaux/niveau1.tmj`) ; ne pas relancer `relique_niveau1.py` ni `signature_niveau1.py` (déjà appliqués).
 

@@ -18,6 +18,8 @@ function verifier(cond, msg) { if (!cond) throw new Error(msg); }
 async function ouvrir(nav) {
   const ctx = await nav.newContext({ viewport: { width: 852, height: 393 }, hasTouch: true, isMobile: true });
   const p = await ctx.newPage(); p.erreurs = [];
+  // RALENTI=6 npm test : simule une machine lente (comme les serveurs GitHub)
+  if (process.env.RALENTI) await (await ctx.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: +process.env.RALENTI });
   p.on('pageerror', e => p.erreurs.push(e.message));
   p.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_FILE_NOT_FOUND|Failed to load resource/.test(m.text())) p.erreurs.push(m.text()); });
   await p.goto(URL); await p.waitForFunction(() => window.COA && COA.jeu && COA.jeu.niv, null, { timeout: 15000 });
@@ -27,7 +29,7 @@ async function ouvrir(nav) {
 // Lance un niveau, saute la carte de boss / les scènes, Kairo invincible
 async function lancer(p, cle, avant) {
   await p.evaluate(([cle, avant]) => {
-    const PG = COA.PG; PG.niv = PG.niv || {};
+    const PG = COA.PG; PG.niv = {}; PG.reliques = [];
     for (const x of COA.NIVEAUX) if (!/^arene/.test(x.cle)) PG.niv[x.cle] = { fait: true, best: 100 };
     for (const c of avant || []) PG.niv[c] = { fait: true, best: 100 };
     COA.jeu.startLevel(cle);
@@ -116,7 +118,7 @@ async function essaiRelique(p, cle, type, capas) {
           if (k.y < (r.g - 9.5) * T) set(1);
           else if (k.murT > 0 && !k.onGround) { dir = -k.murDir; set(dir); inp.jp = 1; }
         }
-        if (r.pris || t > 6000) { j.events.off('preupdate', pas); set(0); inp.kjh = false; res(r.pris); }
+        if (r.pris || t > 6000) { j.events.off('preupdate', pas); set(0); inp.kjh = false; res({ pris: r.pris, diag: j.niv.cle + ' t=' + t + ' Kairo ' + Math.round(k.x) + ',' + Math.round(k.y) + ' relique ' + Math.round(r.x) + ',' + Math.round(r.y) + ' capas ' + (COA.CAPACITES || []).filter(c => COA.aCapacite(c.id)).map(c => c.id).join('+') }); }
       };
       j.events.on('preupdate', pas);
     });
@@ -124,8 +126,10 @@ async function essaiRelique(p, cle, type, capas) {
 }
 test('reliques : fermées sans la capacité, ouvertes avec (4 types)', async p => {
   for (const [cle, type, boss] of [['niveau2', 'cristal', 'arene'], ['niveau1', 'plane', 'arene2'], ['niveau3', 'griffes', 'arene3'], ['niveau4', 'spectre', 'arene9']]) {
-    verifier(!(await essaiRelique(p, cle, type, [])), cle + ' : relique prise SANS la capacité ' + type);
-    verifier(await essaiRelique(p, cle, type, [boss]), cle + ' : relique impossible AVEC la capacité ' + type);
+    let e = await essaiRelique(p, cle, type, []);
+    verifier(!e.pris, cle + ' : relique prise SANS la capacité ' + type + ' (' + e.diag + ')');
+    e = await essaiRelique(p, cle, type, [boss]);
+    verifier(e.pris, cle + ' : relique impossible AVEC la capacité ' + type + ' (' + e.diag + ')');
   }
 });
 

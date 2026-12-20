@@ -1,7 +1,7 @@
 /* Mode hors ligne : chaque fichier du jeu est gardé en cache après la 1re visite.
    Stratégie « réseau d'abord » : en ligne, on a toujours la dernière version ;
    sans réseau (avion, métro), le jeu se lance depuis le cache. */
-const CACHE = 'aetheria-v1';
+const CACHE = 'aetheria-v2';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

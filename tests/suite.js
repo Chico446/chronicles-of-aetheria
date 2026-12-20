@@ -103,7 +103,8 @@ async function essaiRelique(p, cle, type, capas) {
     else { const x0 = Math.round(r.x / T - 18.5), g = r.y / T + 10; j.kZone.body.reset((x0 + 14) * T, g * T - 24); r.g = g; }
     await new Promise(res => setTimeout(res, 300));
     return new Promise(res => {
-      const id = setInterval(() => {
+      // piloté image par image (événement du jeu) : indépendant de la vitesse de la machine
+      const pas = () => {
         const k = j.pl; t += 16; k.hp = 999;
         if (type === 'cristal' || type === 'spectre') { set(1); if (t > 150 && t < 200) inp.dp = 1; }
         else if (type === 'plane') {
@@ -115,8 +116,9 @@ async function essaiRelique(p, cle, type, capas) {
           if (k.y < (r.g - 9.5) * T) set(1);
           else if (k.murT > 0 && !k.onGround) { dir = -k.murDir; set(dir); inp.jp = 1; }
         }
-        if (r.pris || t > 6000) { clearInterval(id); set(0); inp.kjh = false; res(r.pris); }
-      }, 16);
+        if (r.pris || t > 6000) { j.events.off('preupdate', pas); set(0); inp.kjh = false; res(r.pris); }
+      };
+      j.events.on('preupdate', pas);
     });
   }, type);
 }
@@ -142,6 +144,20 @@ test('scènes : montrées une fois, Passer, puis carte de boss', async p => {
   verifier(await p.evaluate(() => COA.sceneEnCours()), 'scène d\'avant boss absente');
   await p.click('#scene .passer'); await attendre(300);
   verifier(await p.evaluate(() => !document.getElementById('sBoss').classList.contains('hide')), 'carte de boss absente après la scène');
+});
+
+test('progression et avis : écran de progression, formulaire d\'avis', async p => {
+  await p.evaluate(() => { const PG = COA.PG; PG.niv.niveau1 = { fait: true, best: 100, med: 3 }; PG.niv.arene = { fait: true, best: 50, med: 1 }; PG.reliques = ['niveau1']; });
+  await p.click('#tProg'); await attendre(200);
+  const tot = await p.textContent('#prgTotal');
+  verifier(/complété à \d+ %/.test(tot) && /reliques 1\//.test(tot) && /capacités 1\//.test(tot), 'résumé faux : ' + tot);
+  verifier(await p.locator('#prgNiv tr').count() >= 23, 'tableau des niveaux incomplet');
+  await p.click('#prgRetour'); await p.click('#sTitle .avis'); await attendre(200);
+  verifier(await p.isVisible('#sAvis'), 'le formulaire d\'avis ne s\'ouvre pas');
+  await p.click('#avQ [data-q=plaisir] [data-v="5"]'); await p.fill('#avMoins', 'test');
+  const t = await p.evaluate(() => COA.texteAvis());
+  verifier(/Énormément \(5\/5\)/.test(t) && /gêné : test/.test(t) && /Progression : /.test(t), 'texte d\'avis incomplet');
+  await p.click('#avRetour'); verifier(await p.isVisible('#sTitle'), 'retour au titre raté');
 });
 
 test('sauvegarde : export puis import sur un autre appareil', async (p, nav) => {

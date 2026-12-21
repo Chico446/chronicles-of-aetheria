@@ -4,10 +4,10 @@
    (yeux rouges), les lance, puis après certaines d'entre elles il est
    ÉPUISÉ : son point faible brille, seuls ces coups-là comptent.
    Attaques possibles :
-     charge     fonce jusqu'au mur            saut      bondit sur Kairo + ondes au sol
+     charge     fonce jusqu'au mur            saut      bondit sur Kaïren + ondes au sol
      tir        éventail de projectiles       pluie     objets qui tombent du plafond
-     invoque    appelle des ennemis du monde  aspire    attire Kairo vers lui
-     plongeon   (volant) fonce sur Kairo      teleport  disparaît, réapparaît près de Kairo
+     invoque    appelle des ennemis du monde  aspire    attire Kaïren vers lui
+     plongeon   (volant) fonce sur Kaïren      teleport  disparaît, réapparaît près de Kaïren
      creuse     passe sous terre et jaillit   balayage  une lame balaie le sol (sauter)
    Dans Tiled : un objet dont le type est l'identifiant du boss (ex. reine_crapaude).
    Les chiffres de chaque boss se règlent dans COA.BOSS_MONDES ci-dessous.
@@ -17,6 +17,17 @@
   const P = COA.SceneJeu.prototype;
 
   COA.BOSS_MONDES = {
+    // Chapitre 1 : phases de la bible (1 Réveil : balayage des chaînes ; 2 Pression : coup au sol, débris ;
+    // 3 Rupture : noyau visible après une attaque lourde, plus rapide ; 4 Libération = scène de fin).
+    collecteur: {
+      nom: 'Le Collecteur', pv: 36, w: 62, h: 96, coul: [141, 122, 215], proj: null, sbire: 'noye', chute: true,
+      cycles: [['balayage', 'saut'], ['saut', 'pluie', 'balayage', 'saut'], ['balayage', 'saut', 'pluie', 'invoque', 'saut']],
+      vuln: { saut: 2.6 }, phases: ['Les épaves tremblent…', 'Le noyau du Collecteur se fissure !'],
+      conseils: ['Ses <b>chaînes</b> balaient le sable : saute au bon moment (ou monte sur une planche).',
+        'Il <b>frappe le sol</b> : des ondes filent au ras du sable et des débris tombent, regarde les ombres.',
+        'Après un coup au sol, il reste <b>à genoux</b> : son noyau bleu brille, frappe-le avec la cloche !'],
+      astuce: 'Son corps d\'épaves encaisse tout : attends qu\'il pose un genou à terre'
+    },
     reine_crapaude: {
       nom: 'La Reine Crapaude', pv: 40, w: 66, h: 46, coul: [140, 220, 110], proj: null, sbire: 'crapaud', chute: false,
       cycles: [['saut', 'aspire', 'saut'], ['saut', 'invoque', 'aspire', 'saut'], ['saut', 'saut', 'aspire', 'invoque']],
@@ -104,7 +115,7 @@
   for (const [id, D] of Object.entries(COA.BOSS_MONDES)) {
     COA.BOSS_INFO[id] = {
       nom: D.nom, conseils: D.conseils,
-      image: () => { const G = COA.defSpriteEnnemi && COA.defSpriteEnnemi(id); return G && { png: G.png, l: 96, h: 96, n: 6, i: 2 }; }
+      image: () => { const G = COA.defSpriteEnnemi && COA.defSpriteEnnemi(id); return G && { png: G.png, l: G.taille || 96, h: G.taille || 96, n: 6, i: 2 }; }
     };
   }
 
@@ -304,7 +315,7 @@
     this.chutes = this.chutes.filter(c => !c.fini);
   };
 
-  /* ---------- Coups de Kairo / contact ---------- */
+  /* ---------- Coups de Kaïren / contact ---------- */
   P.frapperBossMonde = function (k, hb, big) {
     const b = this.boss;
     if (b.st === 'vaincu' || b.st === 'attente' || !b.vis || k.hit.has(b) || !ov(hb, b)) return;
@@ -333,7 +344,7 @@
     COA.SFX.kill(); COA.SFX.defaite(b.kind); this.shake(14); this.figer(0.25);
     this.burst(cx, cy, 70, b.D.coul, 320); this.burst(cx, cy, 30, C.ORA, 220);
     for (let i = 0; i < 25; i++) this.orbs.push({ x: cx, y: cy, vx: (Math.random() - .5) * 320, vy: -160 - Math.random() * 260, t: 0 });
-    COA.ui.toast(b.D.nom + ' est vaincu' + (/^(La |L')/.test(b.D.nom) && !/Horloger|Léviathan/.test(b.D.nom) ? 'e' : '') + ' !', true);
+    COA.ui.toast(b.D.nom + (b.kind === 'collecteur' ? ' est libéré' : ' est vaincu') + (/^(La |L')/.test(b.D.nom) && !/Horloger|Léviathan/.test(b.D.nom) ? 'e' : '') + ' !', true);
     this.time.delayedCall(2600, () => this.victoireBoss());
   };
   P.contactBossMonde = function (k, hb) {
@@ -347,7 +358,8 @@
     const b = this.boss, D = COA.PROF, key = 'px-' + b.kind;
     if (!this.textures.exists(key)) return;
     if (!b.spr || !b.spr.scene) {
-      b.spr = this.add.sprite(0, 0, key, 0).setOrigin(0.5, 94 / 96).setDepth(D.OBJETS);
+      const G = COA.defSpriteEnnemi(b.kind) || { taille: 96, piedY: 93 };
+      b.spr = this.add.sprite(0, 0, key, 0).setOrigin(0.5, (G.piedY + 1) / G.taille).setDepth(D.OBJETS);
       this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
     }
     const st = b.st, cx = b.x + b.w / 2, pieds = b.y + b.h;

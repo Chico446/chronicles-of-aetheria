@@ -1,14 +1,9 @@
-/* Tenues de Kairo : recoloration de la feuille de sprites (src/art/kairo-sprites.js)
-   selon COA.TENUES (src/reglages.js). Chaque tenue devient une image, une seule fois,
+/* Foulards de Kaïren (cosmétiques) : recoloration de la feuille de sprites (src/art/kairen-sprites.js)
+   selon COA.TENUES (src/reglages.js). Seules les 3 couleurs du foulard (R, r, Q) changent. Chaque tenue devient une image, une seule fois,
    au chargement : COA.TENUES_IMG[id] = { img, apercu (dataURL de l'image de repos) }. */
 (function () {
-  // Palette d'origine (assets/kairo/source/kairo.py)
-  const BASE = {
-    H: [138, 51, 36], h: [92, 31, 26], L: [196, 96, 52], S: [242, 192, 138], s: [208, 143, 95],
-    G: [30, 38, 58], g: [16, 21, 35], l: [90, 170, 245], Y: [79, 209, 255], y: [40, 150, 210],
-    R: [43, 140, 255], r: [24, 90, 190], P: [26, 30, 44], p: [14, 16, 24], q: [70, 110, 170],
-    B: [122, 74, 40], b: [74, 44, 26], M: [226, 234, 242], m: [142, 160, 178], O: [255, 214, 80], o: [184, 130, 40]
-  };
+  // Couleurs d'origine du foulard (assets/kairen/source/kairen.py, recopiées dans la feuille générée)
+  const BASE = (COA.KAIRO_SPRITES && COA.KAIRO_SPRITES.FOULARD) || {};
   COA.TENUES_IMG = {};
   const cle = c => (c[0] << 16) | (c[1] << 8) | c[2];
 

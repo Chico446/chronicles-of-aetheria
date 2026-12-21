@@ -44,7 +44,7 @@
       [...el.children].forEach((c, i) => { const f = COA.clamp(en - i, 0, 1); c.firstChild.style.width = (f * 100) + '%'; c.classList.toggle('plein', f >= 1); });
     },
     energieVide() { const el = $('energie'); el.classList.remove('vide'); void el.offsetWidth; el.classList.add('vide'); },
-    // Barre de progression du niveau (sauvegardes, portail, position de Kairo)
+    // Barre de progression du niveau (sauvegardes, portail, position de Kaïren)
     preparerProg() {
       const j = jeu(), P = $('prog'); if (!j || !j.portail) return;
       const fin = j.portail.x; ui._progFin = fin; ui._progV = -1;
@@ -58,15 +58,20 @@
       $('progBar').style.width = (v / 10) + '%'; $('progK').style.left = (v / 10) + '%';
     },
     majChrono() { ui.majProg(); const j = jeu(), s = Math.floor(j.run.time); if (s !== lastSec) { lastSec = s; $('ht').textContent = COA.fmt(j.run.time); } },
-    debutNiveau() { lastSec = -1; ui._enCle = -1; ui.preparerProg(); ui.show(null); ui.majHUD(); ui.majEnergie(); },
+    debutNiveau() {
+      lastSec = -1; ui._enCle = -1; ui.preparerProg(); ui.show(null); ui.majHUD(); ui.majEnergie();
+      // Sans la cloche (quai principal) : pas de bouton CLOCHE ni ONDE, pas de jauge de Résonance
+      const c = jeu().niv && jeu().niv.cle, pw = p => !c || COA.pouvoir(c, p);
+      $('bA').classList.toggle('hide', !pw('coup')); $('bD').classList.toggle('hide', !pw('onde')); $('energie').classList.toggle('hide', !pw('onde'));
+    },
     ecranVictoire(run, runesNiveau, runesTotal, cle) {
       const info = COA.infoNiveau(cle), boss = !!info.arene, suiv = COA.niveauSuivant(cle);
       $('cT').textContent = COA.fmt(run.time); $('cC').textContent = '+' + (run.gain !== undefined ? run.gain : run.cr); $('cK').textContent = run.kills;
-      $('clrT').textContent = boss ? 'Kairo triomphe !' : 'Niveau terminé';
-      $('cRl').textContent = boss ? 'Vie restante' : 'Runes secrètes';
+      $('clrT').textContent = boss ? 'Kaïren triomphe !' : 'Niveau terminé';
+      $('cRl').textContent = boss ? 'Vie restante' : 'Fragments de mémoire';
       $('cR').textContent = boss ? jeu().pl.hp + '/' + COA.maxHp() : runesNiveau + '/' + runesTotal;
       $('clrSub').textContent = boss ? info.arene + ' est vaincu !'
-        : runesNiveau < runesTotal ? 'Des runes secrètes sont encore cachées dans ce niveau…' : 'Toutes les runes secrètes de ce niveau sont trouvées.';
+        : runesNiveau < runesTotal ? 'Des fragments de mémoire sont encore cachés dans ce niveau…' : 'Tous les fragments de mémoire de ce niveau sont retrouvés.';
       if (run.notes && run.notes.length) $('clrSub').textContent += ' · ' + run.notes.join(' · ');
       // Médaille de temps
       const S = COA.seuilsMedailles(cle), m = run.med || 0, best = (COA.etatNiveau(cle).med || 0);
@@ -117,8 +122,8 @@
       const runes = COA.runesDuNiveau(n.cle), nr = runes.filter(id => COA.PG.runes.includes(id)).length;
       const titre = n.arene ? 'Boss · ' + n.arene : 'Niveau ' + n.n + ' · ' + n.nom;
       const detail = !ouvert ? 'Termine le niveau précédent pour l\'ouvrir'
-        : e.fait ? (n.arene ? 'Vaincu · record ' : 'Record ') + COA.fmt(e.best) + ' ' + ['', '🥉', '🥈', '🥇'][e.med || 0] + ((e.med || 0) < 3 ? ' · ' + ['bronze', 'argent', 'or'][e.med || 0] + ' en ' + COA.fmt(COA.seuilsMedailles(n.cle)[e.med || 0]) : '') + (runes.length ? ' · runes ' + nr + '/' + runes.length + ((COA.PG.runesPrimes || []).includes(n.cle) ? ' ✓' : '') : '') + (!n.arene && (COA.PG.autels || []).includes(n.cle) ? ' · autel ✓' : '') + (COA.texteCapacite ? COA.texteCapacite(n.cle) : '')
-        : n.arene ? n.nom + ' · le boss t\'attend' + (COA.texteCapacite ? COA.texteCapacite(n.cle) : '') : 'Jamais terminé' + (runes.length ? ' · ' + runes.length + ' runes cachées' : '');
+        : e.fait ? (n.arene ? 'Vaincu · record ' : 'Record ') + COA.fmt(e.best) + ' ' + ['', '🥉', '🥈', '🥇'][e.med || 0] + ((e.med || 0) < 3 ? ' · ' + ['bronze', 'argent', 'or'][e.med || 0] + ' en ' + COA.fmt(COA.seuilsMedailles(n.cle)[e.med || 0]) : '') + (runes.length ? ' · fragments ' + nr + '/' + runes.length + ((COA.PG.runesPrimes || []).includes(n.cle) ? ' ✓' : '') : '') + (!n.arene && (COA.PG.autels || []).includes(n.cle) ? ' · autel ✓' : '') + (COA.texteCapacite ? COA.texteCapacite(n.cle) : '')
+        : n.arene ? n.nom + ' · le boss t\'attend' + (COA.texteCapacite ? COA.texteCapacite(n.cle) : '') : 'Jamais terminé' + (runes.length ? ' · ' + runes.length + ' fragments de mémoire cachés' : '');
       $('carteInfo').innerHTML = `<div class="tx"><b>${titre}</b><small>${detail}</small></div><button class="b" data-niv="${n.cle}" ${ouvert ? '' : 'disabled'}>${n.arene ? 'Combattre' : e.fait ? 'Rejouer' : 'Jouer'}</button>`;
       // difficulté
       $('diffs').innerHTML = Object.entries(COA.R.DIFFICULTES).map(([id, d]) => `<button data-diff="${id}" class="${(COA.PG.difficulte || 'normal') === id ? 'on' : ''}">${d.nom}</button>`).join('') + '<small>' + ({ facile: '+2 cœurs, boss moins résistants', normal: 'Le jeu tel qu\'il est pensé', difficile: 'Boss plus résistants, ennemis +1 PV, pas de soin aux sauvegardes' })[COA.PG.difficulte || 'normal'] + '</small>';
@@ -133,7 +138,7 @@
         const runes = (COA.lireNiveau(n.cle).objets || []).filter(o => o.type === 'rune').map(o => COA.prop(o.o, 'id', ''));
         const nr = runes.filter(id => COA.PG.runes.includes(id)).length;
         const detail = !ouvert ? (n.arene ? 'Termine le niveau précédent pour l\'affronter' : 'Termine le niveau précédent')
-          : e.fait ? (n.arene ? 'Vaincu · record ' : 'Record ') + COA.fmt(e.best) + (runes.length ? ' · runes ' + nr + '/' + runes.length : '')
+          : e.fait ? (n.arene ? 'Vaincu · record ' : 'Record ') + COA.fmt(e.best) + (runes.length ? ' · fragments ' + nr + '/' + runes.length : '')
           : n.arene ? 'Le boss t\'attend' : 'Jamais terminé';
         const art = M ? `style="background-image:url(${M.fonds[M.fonds.length - 1]}),url(${M.fonds[0]}),linear-gradient(180deg,${M.config.ciel[0]},${M.config.ciel[1]})"` : '';
         return `<button class="card${n.arene ? ' lb' : ''}${M ? ' monde' : ''}" data-niv="${n.cle}" ${ouvert ? '' : 'disabled'}><div class="art" ${art}><i></i>${n.arene ? '<em data-boss="' + (((COA.lireNiveau(n.cle).objets || []).find(o => COA.BOSS_INFO[o.type]) || {}).type || '') + '"></em>' : ''}</div><div class="tx"><b>${titre}</b><small>${detail}</small></div></button>`;
@@ -142,8 +147,8 @@
     },
     keysHTML() {
       return COA.isTouch ?
-        '<span><kbd>Joystick</kbd></span><span>Se déplacer : pose le pouce à gauche de l\'écran et incline-le</span><span><kbd>SAUT</kbd></span><span>Sauter · 2e appui en l\'air : double saut · maintenir : saut plus haut</span><span><kbd>ÉPÉE</kbd></span><span>Attaquer · 3 appuis rapides : combo électrique</span><span><kbd>DASH</kbd></span><span>Ruée électrique, invulnérable · coûte 1 charge d\'énergie (jauge bleue, qui se recharge toute seule)</span><span><kbd>II</kbd></span><span>Pause</span>' :
-        '<span><kbd>← →</kbd> <kbd>Q D</kbd></span><span>Se déplacer</span><span><kbd>Espace</kbd> <kbd>Z</kbd> <kbd>↑</kbd></span><span>Sauter · 2e appui en l\'air : double saut · maintenir : saut plus haut</span><span><kbd>X</kbd> <kbd>J</kbd></span><span>Attaquer · 3 appuis rapides : combo électrique</span><span><kbd>C</kbd> <kbd>K</kbd> <kbd>Maj</kbd></span><span>Dash, invulnérable · coûte 1 charge d\'énergie (jauge bleue, qui se recharge toute seule)</span><span><kbd>Échap</kbd> <kbd>P</kbd></span><span>Pause</span>';
+        '<span><kbd>Joystick</kbd></span><span>Se déplacer : pose le pouce à gauche de l\'écran et incline-le</span><span><kbd>SAUT</kbd></span><span>Sauter · 2e appui en l\'air : Marche d\'onde (la cloche crée une marche sous tes pieds) · maintenir : saut plus haut</span><span><kbd>CLOCHE</kbd></span><span>Frapper avec la cloche · 3 appuis rapides : 3e coup plus fort</span><span><kbd>ONDE</kbd></span><span>Onde de choc : te propulse, repousse et blesse les ennemis proches, invulnérable · coûte 1 charge de Résonance (jauge cyan, qui se recharge toute seule)</span><span><kbd>II</kbd></span><span>Pause</span>' :
+        '<span><kbd>← →</kbd> <kbd>Q D</kbd></span><span>Se déplacer</span><span><kbd>Espace</kbd> <kbd>Z</kbd> <kbd>↑</kbd></span><span>Sauter · 2e appui en l\'air : Marche d\'onde (la cloche crée une marche sous tes pieds) · maintenir : saut plus haut</span><span><kbd>X</kbd> <kbd>J</kbd></span><span>Frapper avec la cloche · 3 appuis rapides : 3e coup plus fort</span><span><kbd>C</kbd> <kbd>K</kbd> <kbd>Maj</kbd></span><span>Onde de choc : te propulse, repousse et blesse les ennemis proches, invulnérable · coûte 1 charge de Résonance (jauge cyan, qui se recharge toute seule)</span><span><kbd>Échap</kbd> <kbd>P</kbd></span><span>Pause</span>';
     },
     listeTenues() {
       const PG = COA.PG, act = COA.tenueActive();
@@ -190,7 +195,7 @@
     document.querySelectorAll('.avis').forEach(b => b.addEventListener('click', () => {
       const j = jeu(), niv = j && j.niv ? j.niv.cle : '', infos = 'version=' + encodeURIComponent(COA.VERSION) + '&niveau=' + encodeURIComponent(niv) + '&difficulte=' + encodeURIComponent(COA.PG.difficulte || 'normal') + '&appareil=' + encodeURIComponent(navigator.userAgent.slice(0, 120));
       if (COA.AVIS_URL) { window.open(COA.AVIS_URL + (COA.AVIS_URL.includes('?') ? '&' : '?') + infos, '_blank'); return; }
-      const txt = 'Chronicles of Aetheria – ' + COA.VERSION + ' – niveau : ' + (niv || '-') + ' – difficulté : ' + (COA.PG.difficulte || 'normal');
+      const txt = 'La Cloche des Oubliés – ' + COA.VERSION + ' – niveau : ' + (niv || '-') + ' – difficulté : ' + (COA.PG.difficulte || 'normal');
       try { navigator.clipboard.writeText(txt); ui.toast('Formulaire pas encore relié : infos de version copiées', true); } catch (err) { ui.toast(txt); }
     }));
     $('lvList').addEventListener('click', e => { const b = e.target.closest('button[data-niv]'); if (!b || b.disabled) return; COA.audioOn(); jeu().startLevel(b.dataset.niv); });

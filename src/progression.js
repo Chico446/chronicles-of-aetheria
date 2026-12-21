@@ -36,7 +36,7 @@
   function afficher() {
     const S = COA.progression(), ICO = ['·', '🥉', '🥈', '🥇'];
     $('prgTotal').textContent = 'Jeu complété à ' + S.pct + ' % · reliques ' + S.reliques + '/' + (COA.RELIQUES_TOTAL || 11) + ' · capacités ' + S.capas.filter(c => c.ok).length + '/' + S.capas.length;
-    $('prgNiv').innerHTML = '<tr><th></th><th>Médaille</th><th>Runes</th><th>Autel</th><th>Passage</th><th>Relique</th></tr>' + S.L.map(l =>
+    $('prgNiv').innerHTML = '<tr><th></th><th>Médaille</th><th>Fragments</th><th>Autel</th><th>Passage</th><th>Relique</th></tr>' + S.L.map(l =>
       `<tr class="${l.fait ? '' : 'off'}"><td>${echap(l.titre)}</td><td>${l.fait ? ICO[l.med] : '—'}</td><td>${l.runes || ''}</td><td>${l.arene ? '' : l.autel ? '✓' : '·'}</td><td>${l.signature === null ? '' : l.signature ? '✓' : '·'}</td><td>${l.relique === null ? '' : l.relique ? '✓' : '·'}</td></tr>`).join('');
     $('prgCapa').innerHTML = S.capas.map(c => `<li class="${c.ok ? 'ok' : ''}"><b>${c.ok ? '✦' : '🔒'} ${echap(c.nom)}</b> <small>${c.ok ? echap(c.desc) : 'bats ' + echap(c.boss)}${c.cle ? ' · ouvre des salles de relique' : ''}</small></li>`).join('');
   }
@@ -58,7 +58,7 @@
   }
   COA.texteAvis = function () {
     const j = COA.jeu, S = COA.progression();
-    const lignes = ['Avis sur Chronicles of Aetheria · ' + COA.VERSION, ''];
+    const lignes = ['Avis sur La Cloche des Oubliés · ' + COA.VERSION, ''];
     for (const Q of QUESTIONS) lignes.push(Q.q + ' ' + (rep[Q.id] ? Q.n[rep[Q.id] - 1] + ' (' + rep[Q.id] + '/5)' : '—'));
     lignes.push('', 'Ce que j\'ai préféré : ' + ($('avPlus').value.trim() || '—'), 'Ce qui m\'a gêné : ' + ($('avMoins').value.trim() || '—'), '');
     lignes.push('Progression : ' + S.pct + ' % · niveaux finis ' + S.L.filter(l => l.fait).length + '/' + S.L.length + ' · difficulté ' + (COA.PG.difficulte || 'normal') + ' · dernier niveau ' + (j && j.niv ? j.niv.cle : '-'));
@@ -87,7 +87,7 @@
     });
     on('avEnvoyer', () => {
       const t = COA.texteAvis();
-      if (navigator.share) { navigator.share({ title: 'Avis Aetheria', text: t }).then(() => $('avMsg').textContent = 'Merci !', () => {}); return; }
+      if (navigator.share) { navigator.share({ title: 'Avis Cloche des Oubliés', text: t }).then(() => $('avMsg').textContent = 'Merci !', () => {}); return; }
       try { navigator.clipboard.writeText(t).then(() => $('avMsg').textContent = 'Avis copié : colle-le dans un message pour le développeur. Merci !', () => $('avMsg').textContent = 'Copie impossible ici.'); }
       catch (err) { $('avMsg').textContent = 'Copie impossible ici.'; }
     });

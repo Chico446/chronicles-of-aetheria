@@ -17,6 +17,8 @@
     necropole: { r: 50, g: 'mineur',   bpm: 76,  acc: [0, 6, 5, 4], mel: 'sawtooth', arp: 'triangle', bas: 'sine',     bat: 1, s: 97 },
     volcan:    { r: 45, g: 'phrygien', bpm: 128, acc: [0, 1, 0, 5], mel: 'sawtooth', arp: 'square',   bas: 'sawtooth', bat: 2, s: 101 },
     horloge:   { r: 60, g: 'majeur',   bpm: 120, acc: [0, 4, 5, 3], mel: 'square',   arp: 'square',   bas: 'triangle', bat: 2, s: 113 },
+    breche:    { r: 57, g: 'dorien',   bpm: 92,  acc: [0, 3, 4, 0], mel: 'triangle', arp: 'sine',     bas: 'triangle', bat: 1, s: 151 },
+    breche_sec:{ r: 50, g: 'mineur',   bpm: 100, acc: [0, 5, 3, 6], mel: 'triangle', arp: 'square',   bas: 'sine',     bat: 1, s: 163 },
     boss:      { r: 45, g: 'mineur',   bpm: 146, acc: [0, 5, 6, 4], mel: 'square',   arp: 'sawtooth', bas: 'sawtooth', bat: 2, s: 131 }
   };
   COA.R_MUSIQUE = { VOLUME: 0.16 };

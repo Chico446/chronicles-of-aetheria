@@ -37,7 +37,7 @@
 
     // --- Joystick virtuel (déplacement) ---
     // Pose le pouce n'importe où dans la zone de gauche : le joystick apparaît
-    // sous le pouce, puis on l'incline. Au-delà de la zone morte, Kairo avance.
+    // sous le pouce, puis on l'incline. Au-delà de la zone morte, Kaïren avance.
     const $ = id => document.getElementById(id);
     const zone = $('joy'), base = $('joyBase'), knob = $('joyKnob');
     const ZONE_MORTE = 0.28;

@@ -45,12 +45,14 @@ def valider(c):
 
     def voisins(n):
         x, y = n
-        up = 9 if n in rebond else 5
+        simple = getattr(c, 'saut_simple', False)    # chapitre 1, niveau 1 : pas encore de cloche, donc pas de Marche d'onde
+        up = 9 if n in rebond else (2 if simple else 5)
         for x2 in range(x - 13, x + 14):
             for y2 in par_col.get(x2, ()):
                 dy = y - y2; dx = abs(x2 - x)
                 if dy > up: continue
                 lim = (8 if dy <= 1 else 6 if dy <= 3 else 5) if dy >= 0 else min(13, 8 + (-dy) // 2)
+                if simple: lim = (4 if dy >= 1 else 5) if dy >= 0 else min(8, 5 + (-dy) // 2)
                 if n in rebond and dy > 0: lim = 7
                 if dx > lim: continue
                 if chemin(x, y, x2, y2) or (dy < 0 and chemin2(x, y, x2, y2)): yield (x2, y2)

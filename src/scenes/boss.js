@@ -132,7 +132,7 @@
     this.updRonces(dt);
   };
 
-  /* ---------- Ronces qui jaillissent du sol, en vague vers Kairo ---------- */
+  /* ---------- Ronces qui jaillissent du sol, en vague vers Kaïren ---------- */
   P.vagueRonces = function (b) {
     const R = RB(), enrage = b.phase === 3, n = enrage ? R.RONCES_ENRAGE : R.RONCES;
     const esp = enrage ? 58 : 70, delai = enrage ? 0.16 : 0.24, x0 = b.x + b.w / 2 + b.dir * 76;
@@ -160,7 +160,7 @@
     return 0;
   }
 
-  /* ---------- Coups de Kairo ---------- */
+  /* ---------- Coups de Kaïren ---------- */
   P.frapperBoss = function (k, hb, big) {
     if (this.boss.gen) return this.frapperBossMonde(k, hb, big);
     if (this.boss.kind !== 'geolier') return this.frapperGriffon(k, hb, big);
@@ -172,7 +172,7 @@
       if (ov(hb, b)) { k.hit.add(b); this.blesserBoss(COA.dmgBase() + (big ? 1 : 0), big, hx, hy); return; }
     }
     if (ov(hb, b)) {
-      // Armure : aucun dégât, étincelles et Kairo rebondit
+      // Armure : aucun dégât, étincelles et Kaïren rebondit
       k.hit.add(b); COA.SFX.armure(); this.figer(0.03);
       k.vx = -k.face * 220; this.kZone.body.setVelocity(k.vx, k.vy);
       this.burst(k.face > 0 ? b.x : b.x + b.w, k.y + 12, 8, C.GOLD, 180);
@@ -209,7 +209,7 @@
     COA.ui.ecranVictoire(run, 0, 0, this.niv.cle);
   };
 
-  /* ---------- Contacts qui blessent Kairo ---------- */
+  /* ---------- Contacts qui blessent Kaïren ---------- */
   P.contactBoss = function (k, hb) {
     if (this.boss.gen) return this.contactBossMonde(k, hb);
     if (this.boss.kind !== 'geolier') return this.contactGriffon(k, hb);

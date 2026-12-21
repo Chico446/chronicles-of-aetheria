@@ -20,7 +20,7 @@
     p.lineTo(x2, y2); p.stroke(); p.globalAlpha = 1;
   };
 
-  // ---------- Kairo ----------
+  // ---------- Kaïren ----------
   function corps(p, tm, cx, fy, face, k, ghost, alpha) {
     p.globalAlpha = alpha;
     p.save(); p.translate(cx, fy); p.scale(face, 1);
@@ -51,8 +51,8 @@
     p.restore(); p.globalAlpha = 1;
   }
 
-  // ---------- Kairo en sprites pixel art (src/art/kairo-sprites.js) ----------
-  // Tant que l'image n'est pas prête, Kairo reste dessiné par code (corps ci-dessus).
+  // ---------- Kaïren en sprites pixel art (src/art/kairo-sprites.js) ----------
+  // Tant que l'image n'est pas prête, Kaïren reste dessiné par code (corps ci-dessus).
   const ORIG_Y = S => (S.piedY + 1) / S.taille;
   function spriteKairo(scene) {
     const S = COA.KAIRO_SPRITES; if (!S || !scene) return null;
@@ -86,7 +86,7 @@
     if (!scene.sprKairo || !scene.sprKairo.scene) return;
     scene.sprKairo.setVisible(false); for (const o of scene.ombresKairo) o.setVisible(false);
   };
-  // Choix de l'image selon l'état de Kairo
+  // Choix de l'image selon l'état de Kaïren
   function imageKairo(k, tm) {
     const S = COA.KAIRO_SPRITES;
     if (k.dashT) return S.dash;
@@ -130,7 +130,7 @@
       corps(p, tm, cx, fy, k.face, k, false, al);
       H.ajoute(cx + k.face * 4.5, fy - 30.5, 6, C.CW, 0.5, D.KAIRO_HALO_AVANT);
     }
-    if (Math.random() < (k.dashT ? 0.9 : 0.12)) {
+    if (k.dashT && Math.random() < 0.5) {   // Kaïren n'a pas d'éclairs : seulement des filets cyan pendant l'Onde de choc
       const a = Math.random() * 6.28, r = 12 + Math.random() * 8;
       COA.eclair(fx, cx + Math.cos(a) * r * 0.5, fy - 17 + Math.sin(a) * r * 0.7, cx + Math.cos(a) * r, fy - 17 + Math.sin(a) * r * 1.1, 3, 5, '#9fe8ff', 1, 0.9);
     }

@@ -3,7 +3,7 @@
    genre (propriété Tiled) :
    - poursuite : un danger arrive par la gauche (ronce géante, Ver de Cristal, avalanche, brume)
    - montee    : un puits se remplit par le fond (sable, eau, lave) : grimper jusqu'à la sortie
-   - tempete   : rafales qui repoussent Kairo + foudre annoncée au sol
+   - tempete   : rafales qui repoussent Kaïren + foudre annoncée au sol
    - obscur    : il fait noir ; les lumières (objets « lumiere ») éclairent une fois touchées
    - chrono    : compte à rebours pour traverser
    Réussir un passage la 1re fois : SIG_PRIME éclats.
@@ -12,7 +12,7 @@
   const P = COA.SceneJeu.prototype, C = COA.C, clamp = COA.clamp, T = 32, $ = id => document.getElementById(id);
   const SIG = COA.R.SIG = {
     PRIME: 25,
-    POURSUITE_RECUL: 150,      // après un coup, le danger recule de tant de px derrière Kairo
+    POURSUITE_RECUL: 150,      // après un coup, le danger recule de tant de px derrière Kaïren
     MONTEE_ATTENTE: 1.0,       // délai avant que le puits se remplisse (s)
     VENT: -0.7,                // force des rafales (en « courants »)
     RAFALE: [2.6, 0.8, 1.6],   // calme, annonce, rafale (s)
@@ -119,7 +119,7 @@
         if (cy > c1 && cy <= c1 + c2) { hud = '💨 Rafale !'; alerte = true; if (Math.random() < 0.6) this.part({ x: this.cam.x + this.W + 10, y: this.cam.y + Math.random() * this.H, vx: -500, life: 1, s: 2, c: [235, 245, 255], glow: false, dr: 1 }); }
         else if (cy > c1 + c2) { this.sigVent = SIG.VENT; hud = '💨 Accroche-toi !'; alerte = true; for (let i = 0; i < 2; i++) this.part({ x: this.cam.x + this.W + 10, y: this.cam.y + Math.random() * this.H, vx: -700, life: 1, s: 2, c: [235, 245, 255], glow: false, dr: 1 }); }
         else hud = s.nom;
-        // foudre annoncée au sol, devant Kairo
+        // foudre annoncée au sol, devant Kaïren
         const [iv, an] = SIG.FOUDRE;
         if (!s.foudre && s.t > 1) { const x = clamp(kx + k.face * (60 + Math.random() * 140), s.x0 + 20, s.x1 - 20); s.foudre = { x, t: 0, sol: this.solSous(x, k.y) }; }
         if (s.foudre) {

@@ -1,8 +1,8 @@
 /* =====================================================================
-   CARTE DU MONDE : Kairo marche d'un niveau à l'autre
+   CARTE DU MONDE : Kaïren marche d'un niveau à l'autre
    Un grand panorama vu de côté : un tronçon par monde (son ciel, son fond,
    ses tuiles), un portail par niveau, une tour par boss. Toucher un niveau
-   ouvert : Kairo y marche en passant par les étapes ; toucher le niveau où
+   ouvert : Kaïren y marche en passant par les étapes ; toucher le niveau où
    il se trouve (ou Entrée / ↑) : on joue. ← → au clavier. Glisser = regarder.
    Les mondes pas encore ouverts sont dans la brume.
    Réglages : COA.R_CARTE.
@@ -15,8 +15,8 @@
     X_NIVEAU: 80,      // position du portail du niveau dans son monde
     X_BOSS: 185,       // position de la tour du boss
     SOL: 138,          // hauteur moyenne du sol
-    VITESSE: 120,      // vitesse de marche de Kairo (px logiques / s)
-    KAIRO: 0.62        // taille de Kairo sur la carte (1 = taille en jeu)
+    VITESSE: 120,      // vitesse de marche de Kaïren (px logiques / s)
+    KAIRO: 0.62        // taille de Kaïren sur la carte (1 = taille en jeu)
   };
   const T = 16;        // une tuile du jeu (32 px) dessinée à moitié
   const $ = id => document.getElementById(id);
@@ -139,7 +139,7 @@
     }
   }
   function kairo(g) {
-    const S = COA.KAIRO_SPRITES, I = COA.TENUES_IMG[(COA.tenueActive ? COA.tenueActive() : { id: 'orage' }).id], im = (I && I.img) || (S && img(S.png));
+    const S = COA.KAIRO_SPRITES, I = COA.TENUES_IMG[(COA.tenueActive ? COA.tenueActive() : { id: 'rouge' }).id], im = (I && I.img) || (S && img(S.png));
     if (!im || !S) return;
     const f = kMarche ? S.course[Math.floor(t * 10) % 4] : S.repos[Math.floor(t * 2) % 2], e = R.KAIRO, y = solK(kx);
     g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(kx, y - 0.5, 8, 2, 0, 0, Math.PI * 2); g.fill();
@@ -156,7 +156,7 @@
     // marche
     if (Math.abs(kDest - kx) > 0.5) { kDir = Math.sign(kDest - kx); kx += kDir * Math.min(Math.abs(kDest - kx), R.VITESSE * dt); kMarche = 1; if (Math.abs(kDest - kx) <= 0.5) { kx = kDest; kMarche = 0; } }
     else kMarche = 0;
-    // caméra : suit Kairo (ou le doigt qui fait glisser la carte)
+    // caméra : suit Kaïren (ou le doigt qui fait glisser la carte)
     const ech = echelle(), vue = cv.width / ech;
     const but = camLibre !== null ? camLibre : kx - vue / 2;
     cam += (Math.max(0, Math.min(W - vue, but)) - cam) * Math.min(1, dt * (camLibre !== null ? 20 : 4));
@@ -250,7 +250,7 @@
     if (cv.parentNode !== C) C.appendChild(cv);
     taille();
     if (!actif) {
-      // à l'ouverture : Kairo part du dernier niveau joué et marche vers l'étape choisie
+      // à l'ouverture : Kaïren part du dernier niveau joué et marche vers l'étape choisie
       const j = COA.jeu, dep = j && j.niv ? nds.findIndex(d => d.n.cle === j.niv.cle) : -1;
       // (seulement le chemin depuis l'étape d'avant : pas une longue marche à chaque ouverture)
       const sel = ui()._sel, k0 = dep >= sel - 2 && dep <= sel ? Math.max(dep, sel - 1) : sel;

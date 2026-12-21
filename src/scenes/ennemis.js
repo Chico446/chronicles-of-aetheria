@@ -4,7 +4,7 @@
    Comportements :
      s  marcheur (fait demi-tour au bord)      b  marcheur à bouclier (pare de face)
      n  marcheur chargé (crépite à intervalle : le frapper à ce moment fait mal)
-     h  sauteur (bondit vers Kairo)            w  volant (vol ondulé, fonce vers Kairo)
+     h  sauteur (bondit vers Kaïren)            w  volant (vol ondulé, fonce vers Kaïren)
      p  plongeur (patrouille puis pique)       t  tourelle (tire des projectiles)
      g  chargeur (gratte le sol puis charge, comme le golem)
    Dans Tiled : un objet dont le type est le nom de l'ennemi (ex. « piaf »), posé au sol
@@ -16,6 +16,8 @@
 
   // nom : { k comportement, w/h boîte de collision, pv, halo (couleur des yeux), proj (tourelles) }
   COA.TYPES_ENNEMIS = {
+    // Brèche-Lune (chapitre 1) : REF_VALIDEES/noye_base
+    noye: { k: 's', w: 20, h: 34, pv: 3, nom: 'Noyé' },
     // Îles Célestes
     nuageon: { k: 'n', w: 26, h: 22, pv: 2, nom: 'Nuageon' },
     piaf: { k: 'p', w: 24, h: 18, pv: 1, nom: 'Piaf-tempête' },
@@ -88,7 +90,7 @@
       if (e.charge && Math.random() < 0.15) this.part({ x: ex + (Math.random() - .5) * e.w, y: ey + (Math.random() - .5) * e.h, life: 0.15, bolt: 1, ang: Math.random() * 6.28, len: 8 + Math.random() * 8, c: C.GOLD });
       return false;              // false : la marche normale continue (gobelin)
     }
-    if (e.k === 'h') {           // sauteur : marche lentement, bondit vers Kairo quand il est proche
+    if (e.k === 'h') {           // sauteur : marche lentement, bondit vers Kaïren quand il est proche
       const b = e.zone.body; e.saut -= dt;
       if (e.onGround && e.saut <= 0 && !k.dead && Math.abs(px - ex) < 220 && Math.abs(py - ey) < 120) {
         e.dir = px < ex ? -1 : 1; e.vx = e.dir * 150; e.vy = -470; e.saut = 1.4 + Math.random() * 0.9; b.setVelocity(e.vx, e.vy); this.dust(ex, e.y + e.h, 4);
@@ -116,7 +118,7 @@
       }
       return true;
     }
-    if (e.k === 't') {           // tourelle : se réveille et tire vers Kairo
+    if (e.k === 't') {           // tourelle : se réveille et tire vers Kaïren
       e.tir = Math.max(0, e.tir - dt);
       const pres = !k.dead && Math.abs(px - ex) < 320 && Math.abs(py - ey) < 140;
       if (e.st === 'dort') { if (pres) { e.st = 'eveil'; e.stT = 0.7; e.dir = px < ex ? -1 : 1; this.burst(ex, e.y + 10, 8, C.ORA, 90); } }
@@ -143,7 +145,7 @@
       p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt;
       if (p.t > 4 || at(Math.floor(p.x / T), Math.floor(p.y / T)) === 1) { p.fini = true; this.burst(p.x, p.y, 6, C.CW, 80); continue; }
       const box = { x: p.x - 6, y: p.y - 6, w: 12, h: 12 };
-      // l'épée de Kairo détruit les projectiles
+      // l'épée de Kaïren détruit les projectiles
       if (k.atkT > 0) { const big = k.combo === 3, w = big ? 46 : 36, hb = { x: k.face > 0 ? k.x + k.w - 4 : k.x - w + 4, y: k.y - 2, w, h: 34 }; if (ov(hb, box)) { p.fini = true; this.burst(p.x, p.y, 10, C.CY, 140); COA.SFX.hit(); continue; } }
       if (!k.dead && ov({ x: k.x + 3, y: k.y + 4, w: k.w - 6, h: k.h - 6 }, box)) {
         p.fini = true;
@@ -153,7 +155,7 @@
     this.projs = (this.projs || []).filter(p => !p.fini);
   };
 
-  /* ---------- Coups portés à un ennemi chargé : c'est Kairo qui prend le choc ---------- */
+  /* ---------- Coups portés à un ennemi chargé : c'est Kaïren qui prend le choc ---------- */
   P.ennemiProtege = function (e) {
     if (e.k === 'n' && e.charge) { const k = this.pl; this.causeCoup = COA.nomEnnemi(e); this.hurt(k, e.x + e.w / 2, -320); if (!this.astuceCharge) { this.astuceCharge = true; COA.ui.toast('Il crépite ! Attends qu\'il redevienne calme'); } return true; }
     return false;

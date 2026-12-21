@@ -64,7 +64,7 @@
   P.startLevel = function (cle) {
     start0.call(this, cle);
     if (this.boss || this.etat !== 'play') return;
-    const c = this.niv.cle, cles = (c === 'niveau1' ? ['intro'] : []).concat([c + ':avant']);
+    const c = this.niv.cle, cles = (c === COA.NIVEAUX[0].cle ? ['intro'] : []).concat([c + ':avant']);
     if (cles.some(COA.sceneAJouer)) { figer(this); COA.jouerScenes(cles, () => reprendre(this)); }
   };
   // arène : '<arène>:avant' puis la carte du boss

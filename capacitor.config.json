@@ -1,6 +1,6 @@
 {
   "appId": "com.aetheria.chronicles",
-  "appName": "Chronicles of Aetheria",
+  "appName": "La Cloche des Oubliés",
   "webDir": "www",
   "ios": { "contentInset": "never", "backgroundColor": "#040c12" }
 }

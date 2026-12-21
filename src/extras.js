@@ -17,7 +17,7 @@
   /* =================================================================
      JOURNAL DES MORTS
      ================================================================= */
-  const CLE_J = 'coa-journal-v1', MAX_J = 400;
+  const CLE_J = 'cloche-journal-v1', MAX_J = 400;
   let journal = [];
   try { journal = JSON.parse(localStorage.getItem(CLE_J) || '[]') || []; } catch (e) { journal = []; }
   const sauverJ = () => { try { localStorage.setItem(CLE_J, JSON.stringify(journal)); } catch (e) {} };

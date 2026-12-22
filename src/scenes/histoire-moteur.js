@@ -11,7 +11,7 @@
   let el = null, enCours = null;
   function construire() {
     el = document.createElement('div'); el.id = 'scene'; el.className = 'hide';
-    el.innerHTML = '<div class="bulle"><em class="portrait"></em><div class="tx"><b class="qui"></b><p class="texte"></p><small class="suite">Touche pour continuer</small></div></div><button class="passer" type="button">Passer ›</button>';
+    el.innerHTML = '<img class="vignette hide" alt=""><div class="bulle"><em class="portrait"></em><div class="tx"><b class="qui"></b><p class="texte"></p><small class="suite">Touche pour continuer</small></div></div><button class="passer" type="button">Passer ›</button>';
     document.body.appendChild(el);
     el.addEventListener('pointerdown', e => { if (e.target.closest('.passer')) return; e.preventDefault(); avancer(); });
     el.querySelector('.passer').addEventListener('click', e => { e.stopPropagation(); finir(); });
@@ -26,6 +26,8 @@
     b.classList.toggle('droite', L.cote === 'droite');
     el.querySelector('.qui').textContent = L.qui || '';
     const pt = el.querySelector('.portrait'); pt.style.backgroundImage = L.image ? 'url("' + L.image + '")' : ''; pt.classList.toggle('hide', !L.image);
+    const vg = el.querySelector('.vignette'), vsrc = typeof L.vignette === 'function' ? L.vignette() : L.vignette;   // gros plan (insert) au-dessus de la bulle
+    if (vsrc) vg.src = vsrc; vg.classList.toggle('hide', !vsrc);
     enCours.txt = String(L.texte || ''); enCours.n = 0;
     clearInterval(enCours.tic);
     enCours.tic = setInterval(() => { enCours.n += 2; el.querySelector('.texte').textContent = enCours.txt.slice(0, enCours.n); if (enCours.n >= enCours.txt.length) clearInterval(enCours.tic); }, 28);
@@ -64,7 +66,7 @@
   P.startLevel = function (cle) {
     start0.call(this, cle);
     if (this.boss || this.etat !== 'play') return;
-    const c = this.niv.cle, cles = (c === 'niveau1' ? ['intro'] : []).concat([c + ':avant']);
+    const c = this.niv.cle, cles = (c === COA.NIVEAUX[0].cle ? ['intro'] : []).concat([c + ':avant']);
     if (cles.some(COA.sceneAJouer)) { figer(this); COA.jouerScenes(cles, () => reprendre(this)); }
   };
   // arène : '<arène>:avant' puis la carte du boss

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Chronicles of Aetheria</title>
+<title>La Cloche des Oubliés</title>
 <!-- Jeu installable : Safari > Partager > « Sur l'écran d'accueil » lance le jeu en plein écran -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/icone-180.png">
@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Aetheria">
+<meta name="apple-mobile-web-app-title" content="Cloche des Oubliés">
 <meta name="theme-color" content="#040c12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,6 +42,7 @@ body.en-scene #pad,body.en-scene #hud,body.en-scene #prog,body.en-scene #bossbar
 #scene{position:fixed;inset:0;z-index:7;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px max(16px,env(safe-area-inset-bottom));background:linear-gradient(transparent 40%,rgba(2,8,12,.55));cursor:pointer;user-select:none;-webkit-user-select:none}
 #scene .bulle{display:flex;gap:12px;align-items:flex-end;width:min(94%,640px);background:rgba(8,18,26,.94);border:2px solid rgba(120,220,255,.55);border-radius:14px;padding:12px 16px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 #scene .bulle.droite{flex-direction:row-reverse;border-color:rgba(255,190,120,.6)}
+#scene{flex-direction:column;align-items:center;justify-content:flex-end;gap:10px}#scene .vignette{width:min(46vh,220px);height:auto;image-rendering:pixelated;border:2px solid rgba(255,214,150,.6);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.6)}
 #scene .portrait{flex:0 0 auto;width:72px;height:72px;background:center/contain no-repeat;image-rendering:pixelated}
 #scene .tx{flex:1;min-width:0}#scene .qui{color:#9fe8ff;font-size:14px;letter-spacing:.06em}#scene .bulle.droite .qui{color:#ffcf8a}
 #scene .texte{margin:4px 0 2px;font-size:17px;line-height:1.35;min-height:2.7em}#scene .suite{color:var(--mute);font-size:12px}
@@ -88,7 +89,7 @@ body.portrait #app{justify-content:flex-start;padding-top:env(safe-area-inset-to
   <div id="prog" class="hide"><i id="progBar"></i><b id="progK"></b></div>
   <div id="hud" class="hide">
    <div id="hearts"></div>
-   <div id="energie" aria-label="Énergie"></div>
+   <div id="energie" aria-label="Résonance"></div>
    <div class="pill"><svg viewBox="0 0 12 16"><path d="M6 0 12 7 6 16 0 7Z" fill="#5fe3ff"/><path d="M6 0 9 7 6 16Z" fill="#c9f6ff"/></svg><span id="hc">0</span></div>
    <div class="pill"><svg viewBox="0 0 16 16"><path d="M8 0 15 4V12L8 16 1 12V4Z" fill="#ffd36e"/><path d="M8 4V12M5 6 11 10" stroke="#3a2a07" stroke-width="1.6"/></svg><span id="hr">0/2</span></div>
    <span id="ht">0:00</span>
@@ -123,8 +124,8 @@ body.portrait .tb{width:calc(70px*var(--tbs));height:calc(70px*var(--tbs))}body.
  <div id="pad" class="hide">
   <div id="joy" aria-label="Joystick de déplacement"><div id="joyBase"><div id="joyKnob"></div></div></div>
   <div id="btns">
-   <button class="tb" id="bD" aria-label="Dash"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-2 8 10-13h-6z" fill="#4fd1ff"/></svg>DASH</button>
-   <button class="tb" id="bA" aria-label="Épée"><svg viewBox="0 0 24 24"><path d="M19 2 9 12l3 3L22 5V2zM8 13l-3 3-2-1-1 1 3 3-1 1 1 1 1-1 3 3 1-1-1-2 3-3z" fill="#e6f6ff"/></svg>ÉPÉE</button>
+   <button class="tb" id="bD" aria-label="Onde de choc"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-2 8 10-13h-6z" fill="#4fd1ff"/></svg>ONDE</button>
+   <button class="tb" id="bA" aria-label="Cloche"><svg viewBox="0 0 24 24"><path d="M19 2 9 12l3 3L22 5V2zM8 13l-3 3-2-1-1 1 3 3-1 1 1 1 1-1 3 3 1-1-1-2 3-3z" fill="#e6f6ff"/></svg>CLOCHE</button>
    <button class="tb" id="bJ" aria-label="Saut"><svg viewBox="0 0 24 24"><path d="M12 3 4 13h5v8h6v-8h5z" fill="#e6f6ff"/></svg>SAUT</button>
   </div>
  </div>
@@ -213,11 +214,11 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
 </style>
 <section class="scr" id="sTitle">
  <div class="pan">
-  <h1>Chronicles of Aetheria</h1>
-  <p class="sub">Version bêta · 11 mondes · 11 boss</p>
-  <p style="margin:0">Kairo s'éveille dans une forêt où l'orage dort sous les racines. Traverse les onze mondes d'Aetheria, des îles du ciel jusqu'à la Tour de l'Horloger, récolte les éclats d'Aether et deviens plus fort à chaque partie.</p>
+  <h1>La Cloche des Oubliés</h1>
+  <p class="sub">Les Marées de l'Ombre · Chapitre 1 : Brèche-Lune</p>
+  <p style="margin:0">Kaïren Sol, 18 ans, récupère ce que la mer rejette dans le port de Brèche-Lune. Au fond d'une épave, il touche une cloche fissurée que personne n'aurait dû réveiller.</p>
   <div class="row"><button class="b" id="goSelect">Jouer</button><button class="b gh" id="goHelp">Commandes</button><button class="b gh" id="tJournal">Journal des morts</button><button class="b gh" id="tSauv">Sauvegarde</button><button class="b gh" id="tProg">Progression</button><button class="b gh avis">Donner mon avis</button></div>
-  <p class="note">Version <span class="ver"></span> · Phaser 4 · pixel art.</p>
+  <p class="note">Version <span class="ver"></span> · Phaser 4 · pixel art. · <a id="lienArchive" href="aetheria/" style="color:#9fe8ff">Ancienne version : Chronicles of Aetheria</a></p>
  </div>
 </section>
 
@@ -231,16 +232,16 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
   <button class="b gh" id="goShop">Évolution</button><button class="b gh" id="goRuee" disabled>Ruée des boss</button>
  </div>
  <div class="cmBas"><div id="carteInfo"></div></div>
- <p class="cmAide">Touche un niveau : Kairo y marche. Touche-le encore pour jouer. Glisse pour regarder la carte.</p>
+ <p class="cmAide">Touche un niveau : Kaïren y marche. Touche-le encore pour jouer. Glisse pour regarder la carte.</p>
  <div class="lv hide" id="lvList"></div>
 </section>
 
 <section class="scr hide" id="sShop">
  <div class="pan">
-  <h2>Évolution de Kairo</h2>
+  <h2>Évolution de Kaïren</h2>
   <p class="sub">Dépense tes éclats d'Aether · <span class="bank"><svg viewBox="0 0 12 16"><path d="M6 0 12 7 6 16 0 7Z" fill="#5fe3ff"/></svg><span class="bk">0</span></span></p>
   <div id="ups"></div>
-  <h3 class="tt">Tenues de Kairo</h3>
+  <h3 class="tt">Foulards de Kaïren</h3>
   <p class="note">Pour le style uniquement : certaines s'achètent, d'autres sont offertes par les boss.</p>
   <div id="tenues"></div>
   <div class="row"><button class="b" id="shopPlay">Continuer l'aventure</button><button class="b gh" id="shopBack">Sélection des niveaux</button></div>
@@ -258,7 +259,7 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
 
 <section class="scr hide" id="sDead">
  <div class="pan">
-  <h2>Kairo est à terre</h2>
+  <h2>Kaïren est à terre</h2>
   <p class="sub" id="deadSub">Les éclats ramassés depuis le début du niveau sont conservés.</p>
   <div class="row"><button class="b" id="dRetry">Reprendre au point de sauvegarde</button><button class="b gh" id="dMenu">Sélection des niveaux</button></div>
  </div>
@@ -267,16 +268,16 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
 <section class="scr hide" id="sClear">
  <div class="pan">
   <h2 id="clrT">Niveau terminé</h2>
-  <p class="sub" id="clrSub">La Forêt d'Aetheria est traversée.</p>
+  <p class="sub" id="clrSub">Le niveau est traversé.</p>
   <div class="stats">
    <div class="st"><span>Temps</span><b id="cT">0:00</b></div>
    <div class="st"><span>Éclats</span><b id="cC">0</b></div>
-   <div class="st"><span id="cRl">Runes secrètes</span><b id="cR">0/2</b></div>
+   <div class="st"><span id="cRl">Fragments de mémoire</span><b id="cR">0/2</b></div>
    <div class="st"><span>Ennemis vaincus</span><b id="cK">0</b></div>
   </div>
   <p class="med" id="cMed"></p>
   <p class="med capa hide" id="cCap"></p>
-  <div class="row"><button class="b hide" id="cBoss">Niveau suivant</button><button class="b" id="cShop">Évolution de Kairo</button><button class="b gh" id="cAgain">Rejouer</button><button class="b gh" id="cMenu">Sélection des niveaux</button><button class="b gh avis">Donner mon avis</button></div>
+  <div class="row"><button class="b hide" id="cBoss">Niveau suivant</button><button class="b" id="cShop">Évolution de Kaïren</button><button class="b gh" id="cAgain">Rejouer</button><button class="b gh" id="cMenu">Sélection des niveaux</button><button class="b gh avis">Donner mon avis</button></div>
  </div>
 </section>
 
@@ -288,6 +289,8 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
 #sBoss li{margin:3px 0}
 #bossImg{width:192px;height:192px;background-repeat:no-repeat;image-rendering:pixelated;grid-row:1/4;grid-column:2}
 #sBoss .row{grid-column:1/3}
+@media(max-height:420px){#sClear .pan,#sHelp .pan,#sAvis .pan{padding:10px 18px}#sClear h2{margin:0}#sClear .sub{margin:2px 0}#sClear .stats{margin:6px 0;gap:6px}#sClear .st{padding:4px 8px}#sClear .med{margin:4px 0}#sClear .row{margin-top:6px}}
+@media(max-height:420px){#sBoss .pan{width:min(720px,100%);padding:12px 18px}#sBoss h2{font-size:24px;margin:0}#sBoss ul{font-size:13px;margin-top:2px}#sBoss li{margin:1px 0;line-height:1.3}#bossImg{transform:scale(.7);transform-origin:center;margin:-20px 0}#sBoss .row{margin-top:4px}}
 @media(max-width:520px){#sBoss .pan{grid-template-columns:1fr}#bossImg{grid-row:auto;grid-column:1;margin:0 auto}}
 </style>
 <section class="scr hide" id="sBoss">
@@ -309,6 +312,9 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
 .reg input{width:100%;accent-color:var(--acc);height:28px}
 #sBoutons .row{margin-top:8px}
 #sBoutons .b{min-height:38px;padding:7px 14px;font-size:15px}
+/* iPhone en paysage dans Safari (≈ 340 px de haut avec les barres) : l'écran titre tient sans défiler */
+.pan{max-height:calc(100dvh - 32px)}
+@media (max-height:420px){#sTitle .pan{width:min(700px,100%);padding:12px 18px}#sTitle h1{font-size:26px;margin:0}#sTitle .sub{margin:2px 0 6px}#sTitle p{font-size:14px;line-height:1.35}#sTitle .row{margin-top:8px;gap:6px}#sTitle .b{padding:7px 12px;font-size:14px}#sTitle .note{margin:6px 0 0;font-size:11px}}
 @media (max-height:500px){#sBoutons .pan{width:min(760px,100%);padding:8px 14px}#sBoutons .sub{display:none}
  .reg{grid-template-columns:104px minmax(0,1fr) 44px 104px minmax(0,1fr) 44px;font-size:13px}.reg input{height:24px}#sBoutons h2{font-size:17px}#sBoutons .row{margin-top:4px}}
 </style>
@@ -377,7 +383,7 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
   <div id="jrnListe"></div>
   <textarea id="jrnTexte" class="hide" readonly></textarea>
   <div class="row"><button class="b" id="jrnCopier">Copier pour Claude</button><button class="b gh" id="jrnRetour">Retour</button><button class="b gh" id="jrnEffacer">Effacer le journal</button></div>
-  <p class="note">Le jeu note où et comment Kairo meurt. Copie le journal et colle-le dans la conversation : je saurai quels passages rééquilibrer.</p>
+  <p class="note">Le jeu note où et comment Kaïren meurt. Copie le journal et colle-le dans la conversation : je saurai quels passages rééquilibrer.</p>
  </div>
 </section>
 
@@ -393,28 +399,11 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
 <!-- Moteur Phaser 4.3.0 (copie locale : le jeu marche même hors connexion) -->
 <script src="lib/phaser.min.js"></script>
 <!-- Niveaux exportés depuis Tiled (format « JavaScript map files ») -->
-<script src="niveaux/niveau1.js"></script>
-<script src="niveaux/arene.js"></script>
-<script src="niveaux/niveau2.js"></script>
-<script src="niveaux/arene2.js"></script>
-<script src="niveaux/niveau3.js"></script>
-<script src="niveaux/niveau4.js"></script>
-<script src="niveaux/niveau5.js"></script>
-<script src="niveaux/niveau6.js"></script>
-<script src="niveaux/niveau7.js"></script>
-<script src="niveaux/niveau8.js"></script>
-<script src="niveaux/niveau9.js"></script>
-<script src="niveaux/niveau10.js"></script>
-<script src="niveaux/niveau11.js"></script>
-<script src="niveaux/arene3.js"></script>
-<script src="niveaux/arene4.js"></script>
-<script src="niveaux/arene5.js"></script>
-<script src="niveaux/arene6.js"></script>
-<script src="niveaux/arene7.js"></script>
-<script src="niveaux/arene8.js"></script>
-<script src="niveaux/arene9.js"></script>
-<script src="niveaux/arene10.js"></script>
-<script src="niveaux/arene11.js"></script>
+<!-- Chapitre 1 (S1E01) : les anciens niveaux d'Aetheria restent dans niveaux/ mais ne sont plus chargés -->
+<script src="niveaux/c1_quai.js"></script>
+<script src="niveaux/c1_plage.js"></script>
+<script src="niveaux/c1_ancien_quai.js"></script>
+<script src="niveaux/c1_arene.js"></script>
 <!-- Code du jeu (l'ordre compte) -->
 <script src="src/reglages.js"></script>
 <script src="src/sauvegarde.js"></script>
@@ -425,19 +414,11 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
 <script src="src/art/pinceau.js"></script>
 <script src="src/art/decor.js"></script>
 <script src="src/art/foret-fond.js"></script>
-<script src="src/art/kairo-sprites.js"></script>
+<script src="src/art/kairen-sprites.js"></script>
 <script src="src/art/ennemis-decor-sprites.js"></script>
 <script src="src/art/boss-sprites.js"></script>
-<script src="src/art/mondes/iles.js"></script>
-<script src="src/art/mondes/marais.js"></script>
-<script src="src/art/mondes/mines.js"></script>
-<script src="src/art/mondes/temple.js"></script>
-<script src="src/art/mondes/lueurs.js"></script>
-<script src="src/art/mondes/cite.js"></script>
-<script src="src/art/mondes/givre.js"></script>
-<script src="src/art/mondes/necropole.js"></script>
-<script src="src/art/mondes/volcan.js"></script>
-<script src="src/art/mondes/horloge.js"></script>
+<script src="src/art/mondes/breche.js"></script>
+<script src="src/art/mondes/breche_sec.js"></script>
 <script src="src/art/personnages.js"></script>
 <script src="src/art/tenues.js"></script>
 <script src="src/interface.js"></script>
@@ -450,12 +431,14 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
 <script src="src/scenes/signatures.js"></script>
 <script src="src/scenes/boss-mecaniques.js"></script>
 <script src="src/scenes/capacites.js"></script>
+<script src="src/art/portraits.js"></script>
 <script src="src/histoire.js"></script>
 <script src="src/scenes/histoire-moteur.js"></script>
 <script src="src/extras.js"></script>
 <script src="src/progression.js"></script>
 <script src="src/carte-monde.js"></script>
 <script src="src/main.js"></script>
+<script>(function () { const a = document.getElementById('lienArchive'); if (a && /\/chapitre1\//.test(location.pathname)) a.href = '../aetheria/'; })();</script>
 <script>if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>

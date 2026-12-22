@@ -2,7 +2,7 @@
    MÉCANIQUES COMPLÈTES DES BOSS 3 À 11 (bêta 0.9)
    Chaque boss garde son moteur commun (boss-mondes.js) et gagne ici
    une mécanique d'arène qui lui est propre, surtout à partir de la phase 2 :
-     Reine Crapaude   : marée de vase après ses sauts (Kairo ralenti) + vraie langue
+     Reine Crapaude   : marée de vase après ses sauts (Kaïren ralenti) + vraie langue
      Ver de Cristal   : plante des cristaux tranchants quand il jaillit
      Pharaon-Scarabée : les sables mouvants s'étendent et t'enlisent
      Mère-Champignon  : l'arène plonge dans le noir, seules les lueurs éclairent
@@ -10,7 +10,7 @@
      Yéti des Glaces  : boules de neige qui roulent (et peuvent l'assommer)
      Roi Spectral     : copies fantômes quand il se téléporte
      Seigneur de Magma: la lave monte, il faut grimper
-     Horloger         : ralentit le temps de Kairo (le dash y échappe)
+     Horloger         : ralentit le temps de Kaïren (le dash y échappe)
    Les chiffres se règlent dans COA.R.BOSS_MECA ci-dessous.
    ===================================================================== */
 (function () {
@@ -69,7 +69,7 @@
     this.ralenti = 0; this.bossVent = 0;
   };
 
-  /* ---------- Effets sur Kairo ---------- */
+  /* ---------- Effets sur Kaïren ---------- */
   // vase (ralentit comme le sable) et courants
   const zones0 = P.zonesKairo;
   P.zonesKairo = function (k) {
@@ -80,7 +80,7 @@
     if (this.bossVent) r.fx += this.bossVent;
     return r;
   };
-  // Temps ralenti : Kairo vit à F × la vitesse normale (sauf pendant un dash)
+  // Temps ralenti : Kaïren vit à F × la vitesse normale (sauf pendant un dash)
   const updPlayer0 = P.updPlayer;
   P.updPlayer = function (k, dt) {
     const body = this.kZone && this.kZone.body;
@@ -130,7 +130,7 @@
     else if (lv.t < t2) this.bm.laveY = b.sol - (b.sol - haut) * ((lv.t - t1) / L.MONTE);
     else if (lv.t < t3) {
       this.bm.laveY = haut; lv.tir -= dt;
-      if (lv.tir <= 0 && !k.dead) {    // boules de feu sur Kairo réfugié en hauteur
+      if (lv.tir <= 0 && !k.dead) {    // boules de feu sur Kaïren réfugié en hauteur
         lv.tir = L.TIR[ph] || 1;
         const cx = b.x + b.w / 2, oy = b.y + b.h * 0.3, an = Math.atan2(k.y + k.h / 2 - oy, k.x + k.w / 2 - cx), v = 230;
         (this.projs = this.projs || []).push({ x: cx, y: oy, vx: Math.cos(an) * v, vy: Math.sin(an) * v, t: 0, nom: b.D.proj, dir: Math.cos(an) < 0 ? -1 : 1 });
@@ -157,7 +157,7 @@
       if (kind === 'yeti' && avant === 'charge' && st === 'epuise' && ph >= 2 && (b.x <= b.minX + 1 || b.x + b.w >= b.maxX - 1)) this.lancerBoules(b);
       if (kind === 'roi_spectral' && st === 'pause') { bm.copies.forEach(c => c.fini = true); }
     }
-    // Lave : brûle Kairo
+    // Lave : brûle Kaïren
     if (bm.laveY !== null && bm.laveY < b.sol - 2 && !k.dead && k.y + k.h > bm.laveY + 6) {
       if (k.inv <= 0 && k.dashT <= 0) { this.causeCoup = 'Lave'; this.hurt(k, kx, -700); }
       else k.vy = -620;
@@ -271,7 +271,7 @@
   };
   P.lancerBoules = function (b) {
     const n = BM.BOULE.NB[b.phase - 1] || 1, cx = b.x + b.w / 2, dir = cx < (b.minX + b.maxX) / 2 ? -1 : 1, k = this.pl;
-    // la boule tombe du plafond côté opposé à Kairo… et dévale vers le Yéti
+    // la boule tombe du plafond côté opposé à Kaïren… et dévale vers le Yéti
     for (let i = 0; i < n; i++) {
       const x = clamp(k.x + k.w / 2 - dir * (70 + i * 160), b.minX + 30, b.maxX - 30);
       this.bm.boules.push({ x, y: b.sol - 330, vy: 0, r: BM.BOULE.R0, dir, t: 0, av: 0.3 + i * 0.7, chute: true, rot: 0 });
@@ -295,7 +295,7 @@
     bm.copies = bm.copies.filter(c => !c.fini);
   };
 
-  /* ---------- Coups de Kairo : cristaux, boules, copies ---------- */
+  /* ---------- Coups de Kaïren : cristaux, boules, copies ---------- */
   const frapper0 = P.frapperBossMonde;
   P.frapperBossMonde = function (k, hb, big) {
     const b = this.boss, bm = this.bm;

@@ -24,7 +24,39 @@ LISTE = [
 ]
 
 
+# Mondes des Marées de l'Ombre (chapitre 1 = S1E01). Palettes de la bible (19/12) :
+# Mer Vivante #2E7186 #E9E0C9 #80583B #C85B54 ; Mer Inversée #102437 #63D9EA #7D929B #8D7AD7.
+MAREES = {
+    # Brèche-Lune : port de pêche au matin, quais de pierre et planches ; la mer s'est retirée d'un coup
+    # (port à sec), l'eau noire de la Mer Inversée remonte par les fissures (= le danger).
+    'breche': dict(id='breche', nom='Brèche-Lune', ton='Port au matin · quais de planches sur pilotis, maisons à toits rouges, grues, phare. Réf. : Decors_recurrents/decor_breche_lune_quai_v1.png',
+                   meca='Barques à fond plat qui glissent sur le sable mouillé + planches pourries qui cèdent.',
+                   interieur=False, sol=(104, 108, 106), motif='briques', acc=(99, 217, 234),
+                   dessus='dalle', dessus_c=((128, 88, 59), (80, 54, 36), (176, 132, 90)),
+                   pendant='algues', pendant_c=(46, 113, 100), plat='bois', plat_c=((128, 88, 59), (80, 54, 36), (176, 132, 90)),
+                   danger='liquide', danger_c=((46, 113, 134), (70, 150, 170), (150, 220, 230)), deco=['coquillage', 'lanterne', 'cailloux'],
+                   lueur_deco=(255, 200, 120), ciel=((142, 186, 204), (248, 214, 168)),     # matin chaud (séquence vidéo validée 22/12)
+                   couches=[('port_loin', (156, 176, 180)), ('port', (96, 112, 118))], particules='plumes', brume=(246, 222, 190),
+                   astre=(300, 96, 26, (255, 214, 150)), defenses=True,                 # soleil bas du matin ; défenses de quai en corde
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # Brèche-Lune, port à sec : la mer s'est retirée d'un coup ; sable mouillé, épaves, fissures d'eau noire
+    # (Mer Inversée) ; lumière de fin de jour. Réf. : Decors_recurrents/decor_breche_lune_epave_v1.png
+    'breche_sec': dict(id='breche_sec', nom='Brèche-Lune à sec', ton='Fond du port à sec · sable mouillé, épaves, eau noire',
+                   meca='Barques échouées qui glissent + planches d\'épave qui cèdent + débris qui tombent.',
+                   interieur=False, sol=(150, 128, 96), motif='sable', acc=(99, 217, 234),
+                   dessus='sable', dessus_c=((214, 196, 156), (160, 138, 104), (236, 224, 196)),
+                   pendant='algues', pendant_c=(46, 113, 100), plat='bois', plat_c=((128, 88, 59), (80, 54, 36), (176, 132, 90)),
+                   danger='liquide', danger_c=((16, 36, 55), (40, 66, 96), (141, 122, 215)), deco=['coquillage', 'corail', 'cailloux'],
+                   lueur_deco=(141, 122, 215), ciel=((70, 96, 130), (236, 170, 120)),
+                   couches=[('port_loin', (120, 120, 140)), ('epaves', (70, 70, 86))], particules='poussiere', brume=(200, 190, 210),
+                   astre=(420, 210, 30, (255, 200, 150)),
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+}
+
+
 def theme(id_):
+    if id_ in MAREES:
+        th = dict(MAREES[id_]); th['jeu'] = id_; return th
     for i, a, extra in LISTE:
         if i == id_:
             th = dict([x for x in A.AMB if x['id'] == a][0]); th.update(extra); th['jeu'] = i
@@ -145,8 +177,23 @@ def chaine():
     return s
 
 
+def defenses_corde(im, cote):
+    """Défense de quai en corde (jamais de pneu) accrochée au bord d'une tuile de dessus de quai."""
+    d = ImageDraw.Draw(im); CO, CF, CC = (170, 136, 88), (112, 84, 50), (206, 176, 126)
+    x0 = 1 if cote < 0 else T - 8
+    d.line([(x0 + 3, 1), (x0 + 3, 5)], fill=CF, width=1)                       # filin d'attache
+    d.ellipse([x0, 5, x0 + 6, 17], fill=CO, outline=(44, 32, 22))               # boudin tressé
+    for y in range(7, 16, 2): d.line([(x0 + 1, y), (x0 + 5, y + 1)], fill=CF)  # torsades
+    d.point((x0 + 2, 7), fill=CC); d.point((x0 + 2, 9), fill=CC)
+    return im
+
+
 def feuille_tuiles(th):
     base = A.jeu(th)
+    if th.get('defenses'):      # tuiles de dessus avec bord gauche / droit (index 4 à 7 : g, d)
+        for i, (g, dr) in enumerate(((0, 0), (1, 0), (0, 1), (1, 1))):
+            if g: base[4 + i] = defenses_corde(base[4 + i], -1)
+            if dr: base[4 + i] = defenses_corde(base[4 + i], 1)
     ext = [fragile(th, False), fragile(th, True), mobile(th, 0), mobile(th, 1), mobile(th, 2),
            rebond(th, False), rebond(th, True), tombe(th), surface_zone(th), chaine()]
     ims = base + [e.image() for e in ext]
@@ -244,6 +291,48 @@ def couche(th, kind, col, li):
                     a = k * math.pi / 6; px_, py_ = cx + math.cos(a) * rr, cy + math.sin(a) * rr; d.rectangle([px_ - 8, py_ - 8, px_ + 8, py_ + 8], fill=col)
                 d.ellipse([cx - rr / 3, cy - rr / 3, cx + rr / 3, cy + rr / 3], fill=(0, 0, 0, 0))
             W(tr)
+    elif kind in ('port', 'port_loin'):
+        loin = kind == 'port_loin'
+        sol = h - (110 if loin else 40)
+        d.rectangle([0, sol, BW, h], fill=col)
+        x0 = 0
+        while x0 < BW:                       # maisons serrées, toits pointus, fenêtres allumées
+            ww = r.randrange(36, 70) if not loin else r.randrange(24, 46); hh = r.randrange(50, 120) if not loin else r.randrange(30, 80)
+            def mai(o, x0=x0, ww=ww, hh=hh):
+                x = x0 + o; d.rectangle([x, sol - hh, x + ww - 3, sol], fill=col)
+                d.polygon([(x - 4, sol - hh), (x + ww / 2, sol - hh - ww * .45), (x + ww + 1, sol - hh)], fill=(*mix(col[:3], (200, 91, 84), .55 if not loin else .3), 255))
+                if not loin:
+                    for k in range(2):
+                        d.rectangle([x + 8 + k * (ww // 2 - 4), sol - hh + 14, x + 13 + k * (ww // 2 - 4), sol - hh + 22], fill=(255, 214, 140, 210))
+            W(mai); x0 += ww + r.randrange(0, 30 if loin else 60)
+        if loin:                                  # phare au bout de la jetée
+            def phare(o):
+                x = 1240 + o; d.polygon([(x, sol), (x + 8, sol - 120), (x + 22, sol - 120), (x + 30, sol)], fill=col)
+                d.rectangle([x + 6, sol - 136, x + 24, sol - 120], fill=(255, 236, 190, 230)); d.polygon([(x + 4, sol - 136), (x + 15, sol - 150), (x + 26, sol - 136)], fill=col)
+            W(phare)
+        for i in range(3 if not loin else 2):    # grues de port
+            gx = r.randrange(BW); gh = r.randrange(170, 230) if not loin else 150
+            def gru(o, gx=gx, gh=gh):
+                x = gx + o; d.rectangle([x, h - gh, x + 6, h], fill=col); d.line([(x - 40, h - gh), (x + 90, h - gh + 10)], fill=col, width=5)
+                d.line([(x + 80, h - gh + 10), (x + 80, h - gh + 70)], fill=col, width=2)
+            W(gru)
+        for i in range(6 if not loin else 9):    # mâts des navires à quai
+            mx = r.randrange(BW); mh = r.randrange(120, 200) if not loin else r.randrange(90, 140)
+            def mat(o, mx=mx, mh=mh):
+                x = mx + o; d.rectangle([x, h - mh, x + 3, h], fill=col); d.line([(x - 24, h - mh + 30), (x + 26, h - mh + 30)], fill=col, width=3)
+                d.line([(x - 16, h - mh + 70), (x + 18, h - mh + 70)], fill=col, width=3); d.line([(x + 1, h - mh), (x + 70, h - 40)], fill=col, width=1)
+            W(mat)
+    elif kind == 'epaves':
+        sol = h - 34; d.rectangle([0, sol, BW, h], fill=col)
+        for i in range(5):
+            ex = r.randrange(BW); ew = r.randrange(140, 240); inc = r.choice([-1, 1]) * r.randrange(4, 14)
+            def ep(o, ex=ex, ew=ew, inc=inc):
+                x = ex + o
+                d.polygon([(x, sol - 40 + inc), (x + ew, sol - 40 - inc), (x + ew - 26, sol + 6), (x + 24, sol + 6)], fill=col)
+                for k in range(2):
+                    mx = x + ew * (0.35 + 0.3 * k); d.line([(mx, sol - 40), (mx + inc * 3, sol - 170 + k * 30)], fill=col, width=5)
+                    d.line([(mx - 30 + inc, sol - 120 + k * 30), (mx + 34 + inc * 2, sol - 128 + k * 30)], fill=col, width=3)
+            W(ep)
     elif kind == 'lave_lointaine':
         g = Image.new('RGBA', im.size); ImageDraw.Draw(g).rectangle([0, h - 70, BW, h], fill=(255, 90, 20, 150))
         im = g.filter(ImageFilter.GaussianBlur(25))

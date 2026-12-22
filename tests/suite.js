@@ -26,138 +26,167 @@ async function ouvrir(nav) {
   await attendre(300);
   return p;
 }
-// Lance un niveau, saute la carte de boss / les scènes, Kairo invincible
+// Lance un niveau, saute la carte de boss / les scènes, Kaïren invincible
 async function lancer(p, cle, avant) {
   await p.evaluate(([cle, avant]) => {
-    const PG = COA.PG; PG.niv = {}; PG.reliques = [];
-    for (const x of COA.NIVEAUX) if (!/^arene/.test(x.cle)) PG.niv[x.cle] = { fait: true, best: 100 };
+    const PG = COA.PG; PG.niv = {}; PG.reliques = []; PG.scenesVues = Object.keys(COA.SCENES || {});
+    for (const x of COA.NIVEAUX) if (!x.arene) PG.niv[x.cle] = { fait: true, best: 100 };
     for (const c of avant || []) PG.niv[c] = { fait: true, best: 100 };
     COA.jeu.startLevel(cle);
   }, [cle, avant || []]);
   await attendre(500);
   await p.evaluate(() => { const j = COA.jeu; if (j.etat !== 'play') { j.etat = 'play'; j.physics.world.resume(); COA.ui.show(null); } j.pl.hp = 999; });
 }
-const invincible = p => p.evaluate(() => { COA.jeu.pl.hp = 999; });
 
-// ---------- les tests ----------
-test('chargement : écran titre et version', async p => {
-  const v = await p.evaluate(() => [COA.VERSION, COA.jeu.etat, COA.NIVEAUX.length]);
-  verifier(/bêta/.test(v[0]), 'version absente');
+// ---------- les tests (chapitre 1 : Brèche-Lune) ----------
+test('chargement : écran titre, nom et version', async p => {
+  const v = await p.evaluate(() => [COA.VERSION, COA.jeu.etat, COA.NIVEAUX.length, document.title, !!COA.KAIRO_SPRITES && COA.KAIRO_SPRITES.taille]);
+  verifier(/chapitre 1/.test(v[0]), 'version absente : ' + v[0]);
+  const pt = await p.evaluate(() => ['Mère Orla', 'Tilo', 'Dargan', 'Elya', 'Kaïren', 'Nima'].filter(q => !Object.values(COA.SCENES).flat().some(L => L.qui === q && /^data:image\/png/.test(L.image || ''))));
+  verifier(!pt.length, 'portraits pixel art manquants : ' + pt.join(', '));
+  const sv = await p.evaluate(() => ['souvenir:c1_quai-rune1', 'souvenir:c1_quai-rune2', 'souvenir:c1_plage-rune1', 'souvenir:c1_plage-rune2'].filter(c => !(COA.SCENES[c] || []).length));
+  verifier(!sv.length, 'souvenirs manquants : ' + sv.join(', '));
+  // vidéo validée E01 : rencontres du quai pendant la course, insert de la boussole « E. Sol » avant « Six ans, Elya »
+  const ren = await p.evaluate(() => (COA.infoNiveau('c1_quai').rencontres || []).map(r => r.scene).filter(c => (COA.SCENES[c] || []).length));
+  verifier(ren.join() === 'c1_quai:orla,c1_quai:marin,c1_quai:tilo', 'rencontres du quai : ' + ren.join());
+  const bo = await p.evaluate(() => { const L = COA.SCENES['c1_quai:apres'], i = L.findIndex(l => l.vignette), j = L.findIndex(l => /^Six ans, Elya/.test(l.texte)); return [i, j, /^data:image\/png/.test(i >= 0 ? L[i].vignette() : '')]; });
+  verifier(bo[0] >= 0 && bo[0] < bo[1] && bo[2], 'boussole « E. Sol » absente avant « Six ans, Elya » : ' + bo);
+  verifier(await p.evaluate(() => !(COA.SCENES.intro || []).some(l => l.qui === 'Mère Orla')), 'Orla doit parler sur le quai, pas dans l\'intro');
   verifier(v[1] === 'title', 'le jeu ne démarre pas sur le titre : ' + v[1]);
-  verifier(v[2] >= 22, 'liste des niveaux incomplète : ' + v[2]);
+  verifier(v[2] === 4, 'le chapitre 1 doit avoir 3 niveaux + 1 arène : ' + v[2]);
+  verifier(v[3] === 'La Cloche des Oubliés', 'titre de page : ' + v[3]);
+  verifier(v[4] === 64, 'Kaïren doit être en cellule 64 px : ' + v[4]);
 });
 
-test('cartes : les 22 niveaux et arènes se chargent', async p => {
-  const cles = await p.evaluate(() => COA.NIVEAUX.map(n => n.cle));
-  for (const c of cles) {
+test('cartes : les 3 niveaux et l\'arène se chargent', async p => {
+  const L = await p.evaluate(() => COA.NIVEAUX.map(n => [n.cle, !!n.arene]));
+  for (const [c, arene] of L) {
     await lancer(p, c); await attendre(250);
-    const r = await p.evaluate(() => { const j = COA.jeu; return { cle: j.niv.cle, boss: !!j.boss, portail: !!j.portail, x: j.pl.x }; });
+    const r = await p.evaluate(() => { const j = COA.jeu; return { cle: j.niv.cle, boss: !!j.boss, portail: !!j.portail, noyes: j.enemies.filter(e => e.type === 'noye' || (e.def && e.def.nom === 'Noyé')).length, frag: j.runes.length }; });
     verifier(r.cle === c, c + ' : carte non chargée');
-    verifier(/^arene/.test(c) ? r.boss : r.portail, c + ' : ' + (/^arene/.test(c) ? 'boss' : 'portail') + ' introuvable');
+    verifier(arene ? r.boss : r.portail, c + ' : ' + (arene ? 'boss' : 'portail') + ' introuvable');
+    if (c === 'c1_ancien_quai') verifier(r.frag === 4, 'l\'ancien quai doit cacher 4 fragments de mémoire : ' + r.frag);
+    if (c === 'c1_plage') verifier(r.noyes >= 2, 'la plage des épaves doit avoir des Noyés : ' + r.noyes);
   }
 });
 
-test('parcours : du portail du niveau 3 à la Reine Crapaude, puis victoire', async p => {
-  await lancer(p, 'niveau3');
+test('pouvoirs : rien aux niveaux 1 et 2 (cloche muette), Onde de choc et Marche d\'onde au niveau 3', async p => {
+  const sansCloche = async cle => {
+    await lancer(p, cle); await attendre(300);
+    const r = await p.evaluate(async () => {
+      const j = COA.jeu, k = j.pl, inp = COA.inp; inp.dp = 1; inp.ap = 1;
+      await new Promise(res => setTimeout(res, 120));
+      return { dash: k.dashT > 0, atk: k.atkT > 0, bA: document.getElementById('bA').classList.contains('hide'), en: document.getElementById('energie').classList.contains('hide') };
+    });
+    verifier(!r.dash && !r.atk, cle + ' : Kaïren utilise la cloche alors qu\'elle doit rester muette : ' + JSON.stringify(r));
+    verifier(r.bA && r.en, cle + ' : boutons CLOCHE / jauge de Résonance visibles sans la cloche');
+  };
+  const marche = async () => p.evaluate(async () => {
+    const j = COA.jeu, k = j.pl, att = ms => new Promise(res => setTimeout(res, ms)); j.marchesOnde = [];
+    for (let i = 0; i < 4 && !(j.marchesOnde || []).length; i++) {   // en l'air, hors du temps de grâce (coyote) : 2e saut = Marche d'onde
+      j.kZone.body.reset(k.x, k.y - 120); k.onGround = false; await att(60); k.coyote = 0; k.air = 0; k.buf = 0;
+      COA.inp.jp = 1; await att(150);
+    }
+    return (j.marchesOnde || []).length > 0;
+  });
+  await sansCloche('c1_quai');
+  const img = () => p.evaluate(() => COA.jeu.sprKairo && +COA.jeu.sprKairo.frame.name);
+  verifier(await img() >= 13, 'au quai principal, le sprite de Kaïren montre la cloche (image ' + await img() + ')');
+  await sansCloche('c1_plage');
+  verifier(await img() < 13, 'à la plage, Kaïren devrait tenir la cloche (image ' + await img() + ')');
+  verifier(!(await marche()), 'la Marche d\'onde marche déjà à la plage des épaves (niveau 2)');
+  await lancer(p, 'c1_ancien_quai'); await attendre(300);
+  let r = await p.evaluate(async () => {
+    const j = COA.jeu, k = j.pl, e = j.enemies.find(x => !x.dead);
+    j.kZone.body.reset(e.x - 30, e.y + e.h - k.h); k.en = 3;
+    await new Promise(res => setTimeout(res, 150));
+    const pv0 = e.hp; COA.inp.dp = 1;
+    await new Promise(res => setTimeout(res, 200));
+    return { onde: (j.ondesChoc || []).length > 0 || k.dashT > 0, touche: e.dead || e.hp < pv0 };
+  });
+  verifier(r.onde && r.touche, 'l\'Onde de choc ne repousse pas le Noyé : ' + JSON.stringify(r));
+  // Un Noyé vaincu se dissout en lumière (son âme monte)
+  r = await p.evaluate(async () => { const j = COA.jeu, e = j.enemies.find(x => !x.dead); j.killEnemy(e); await new Promise(res => setTimeout(res, 100)); return (j.ames || []).length; });
+  verifier(r > 0, 'le Noyé vaincu ne libère pas son âme');
+  verifier(await marche(), 'pas de Marche d\'onde à l\'ancien quai');
+});
+
+test('esquive : au niveau 2, chaque Noyé se passe d\'un simple saut, sans pouvoir', async p => {
+  await lancer(p, 'c1_plage'); await attendre(300);
+  // position de départ de chaque Noyé : il patrouille sur un sol plat d'au moins 9 cases de chaque côté
+  const x0 = await p.evaluate(() => COA.jeu.enemies.map(e => [e.x, e.y + e.h]));
+  const n = x0.length;
+  verifier(n >= 3 && n <= 6, 'nombre de Noyés au niveau 2 : ' + n);
+  for (let i = 0; i < n; i++) {
+    const r = await p.evaluate(async ([i, x0, pied]) => {
+      const j = COA.jeu, k = j.pl, e = j.enemies[i], inp = COA.inp, att = ms => new Promise(res => setTimeout(res, ms));
+      k.hp = 3; k.inv = 0;
+      j.kZone.body.reset(Math.min(x0, e.x) - 150, pied - k.h - 2); await att(250);
+      // le robot décide à chaque image du jeu (événement 'update'), donc indépendamment de la vitesse de la machine
+      inp.kr = 1; let saute = false, fini = false;
+      const robot = () => {
+        const d = e.x - (k.x + k.w);
+        if (!saute && d < 56 && d > -10 && k.onGround) { inp.jp = 1; inp.kjh = 1; saute = true; }
+        if (saute && k.onGround && k.vy >= 0) inp.kjh = 0;
+        if ((k.x > e.x + e.w + 24 && k.onGround) || k.hp < 3) fini = true;
+      };
+      j.events.on('update', robot);
+      const t0 = performance.now();
+      while (!fini && performance.now() - t0 < 15000) await att(30);
+      j.events.off('update', robot);
+      inp.kr = 0; inp.kjh = 0;
+      return { passe: k.x > e.x + e.w + 24, hp: k.hp, x: Math.round(e.x / 32) };
+    }, [i, x0[i][0], x0[i][1]]);
+    verifier(r.passe && r.hp === 3, 'Noyé ' + (i + 1) + ' (case ' + r.x + ') pas esquivé d\'un saut : ' + JSON.stringify(r));
+  }
+});
+
+test('parcours : du portail de l\'ancien quai au Collecteur, puis victoire et foulard', async p => {
+  await lancer(p, 'c1_ancien_quai');
   await p.evaluate(() => { const j = COA.jeu; j.kZone.body.reset(j.portail.x, j.portail.y - 30); });
-  await p.waitForFunction(() => COA.jeu.niv.cle === 'arene3', null, { timeout: 12000 });
+  await p.waitForFunction(() => COA.jeu.niv.cle === 'c1_arene', null, { timeout: 12000 });
   await attendre(800);
   await p.evaluate(() => { const j = COA.jeu; if (j.etat !== 'play') { j.etat = 'play'; j.physics.world.resume(); COA.ui.show(null); } j.pl.hp = 99; });
   await attendre(1500);
   await p.evaluate(() => { const j = COA.jeu, b = j.boss; b.pv = 1; b.st = 'epuise'; b.stT = 3; j.pl.hit = new Set(); j.frapperBoss(j.pl, { x: b.x, y: b.y, w: b.w, h: b.h }, false); });
-  await p.waitForFunction(() => COA.jeu.etat === 'clear', null, { timeout: 8000 });
-  const r = await p.evaluate(() => [COA.etatNiveau('arene3').fait, document.getElementById('cCap').textContent]);
+  await p.waitForFunction(() => COA.jeu.etat === 'clear' || COA.sceneEnCours(), null, { timeout: 8000 });
+  const r = await p.evaluate(() => [COA.etatNiveau('c1_arene').fait, COA.tenuePossedee(COA.TENUES.find(t => t.id === 'collecteur'))]);
   verifier(r[0], 'victoire non enregistrée');
-  verifier(/Pattes de crapaud/.test(r[1]), 'capacité non annoncée : ' + r[1]);
+  verifier(r[1], 'foulard du Collecteur non débloqué');
 });
 
-// Indicateur de la mécanique propre à chaque boss (phase 2 puis 3)
-const MECA = {
-  arene3: 'm.vase > 0', arene4: 'm.cristaux.length > 0', arene5: "(j.zones||[]).some(z => z.type === 'sable' && z.x0 !== undefined && z.w > z.w0)",
-  arene6: 'j.nuitCible === 1', arene7: 'j.bossVent !== 0', arene8: 'm.boules.length > 0', arene9: 'm.copies.length > 0',
-  arene10: 'm.laveY !== null && m.laveY < b.sol - 10', arene11: 'j.ralenti > 0'
-};
-test('boss : chaque boss 3 à 11 déclenche sa mécanique et prend des dégâts', async p => {
-  for (const [a, cond] of Object.entries(MECA)) {
-    await lancer(p, a);
-    await p.evaluate(() => { const b = COA.jeu.boss; b.phase = 2; b.pv = Math.round(b.max * 0.6); b.suite = 0; b.stT = 0.3; });
-    let vu = false;
-    for (let i = 0; i < 60 && !vu; i++) {
-      await attendre(250);
-      if (i === 30) await p.evaluate(() => { const b = COA.jeu.boss; b.phase = 3; b.pv = Math.round(b.max * 0.3); b.suite = 0; });
-      vu = await p.evaluate(c => { const j = COA.jeu, b = j.boss, m = j.bm; j.pl.hp = 999; return eval(c); }, cond);
-    }
-    verifier(vu, a + ' : mécanique jamais vue (' + cond + ')');
-    const d = await p.evaluate(() => { const j = COA.jeu, b = j.boss, avant = b.pv; b.st = 'epuise'; b.stT = 2; j.pl.hit = new Set(); j.frapperBoss(j.pl, { x: b.x, y: b.y, w: b.w, h: b.h }, false); return avant - b.pv; });
-    verifier(d > 0, a + ' : aucun dégât quand il est épuisé');
+test('boss : le Collecteur balaie, frappe le sol, et prend des dégâts à genoux', async p => {
+  await lancer(p, 'c1_arene');
+  const vus = new Set();
+  for (let i = 0; i < 70 && vus.size < 2; i++) {
+    await attendre(200);
+    const st = await p.evaluate(() => { const j = COA.jeu, b = j.boss; j.pl.hp = 999; if (b.st === 'attente') { b.stT = 0; } return b.st; });
+    if (['balayage', 'saut'].includes(st)) vus.add(st);
   }
+  verifier(vus.size === 2, 'attaques vues : ' + [...vus].join(', '));
+  const d = await p.evaluate(() => { const j = COA.jeu, b = j.boss, avant = b.pv; b.st = 'epuise'; b.stT = 2; j.pl.hit = new Set(); j.frapperBoss(j.pl, { x: b.x, y: b.y, w: b.w, h: b.h }, false); return avant - b.pv; });
+  verifier(d > 0, 'aucun dégât quand il est à genoux');
 });
 
-// Pilote automatique : chaque salle de relique doit être fermée sans la capacité et ouverte avec
-async function essaiRelique(p, cle, type, capas) {
-  await lancer(p, cle, capas);
-  return p.evaluate(async type => {
-    const j = COA.jeu, inp = COA.inp, r = j.reliques[0], T = 32, B = (j.barrieres || [])[0];
-    const set = d => { inp.kr = d > 0; inp.kl = d < 0; };
-    let t = 0, phase = 0, dir = 1;
-    if (type === 'cristal' || type === 'spectre') j.kZone.body.reset(B.x - 50, B.y + B.h - 24);
-    else if (type === 'plane') { const x0 = Math.round(r.x / T - 26.5), g = r.y / T + 9; j.kZone.body.reset((x0 + 8) * T + 10, (g - 12) * T - 24); }
-    else { const x0 = Math.round(r.x / T - 18.5), g = r.y / T + 10; j.kZone.body.reset((x0 + 14) * T, g * T - 24); r.g = g; }
-    await new Promise(res => setTimeout(res, 300));
-    return new Promise(res => {
-      // piloté image par image (événement du jeu) : indépendant de la vitesse de la machine
-      const pas = () => {
-        const k = j.pl; t += 16; k.hp = 999;
-        if (type === 'cristal' || type === 'spectre') { set(1); if (t > 150 && t < 200) inp.dp = 1; }
-        else if (type === 'plane') {
-          if (t === 16) { set(1); inp.jp = 1; inp.kjh = true; }
-          if (phase === 0 && k.vy > -50 && t > 200) { inp.jp = 1; phase = 1; }
-          if (k.x > r.x - 70) inp.kjh = false; if (k.x > r.x - 40) set(0);
-          // posé sur l'îlot mais à côté de la relique (machine lente : il a glissé plus loin) : marcher vers elle
-          if (phase === 1 && k.onGround && k.y < r.y - 20 && Math.abs(k.x - r.x) > 12) set(Math.sign(r.x - k.x));
-        } else {
-          if (t === 16) { set(1); inp.jp = 1; inp.kjh = true; }
-          if (k.y < (r.g - 9.5) * T) set(1);
-          else if (k.murT > 0 && !k.onGround) { dir = -k.murDir; set(dir); inp.jp = 1; }
-        }
-        if (r.pris || t > 6000) { j.events.off('preupdate', pas); set(0); inp.kjh = false; res({ pris: r.pris, diag: j.niv.cle + ' t=' + t + ' Kairo ' + Math.round(k.x) + ',' + Math.round(k.y) + ' relique ' + Math.round(r.x) + ',' + Math.round(r.y) + ' capas ' + (COA.CAPACITES || []).filter(c => COA.aCapacite(c.id)).map(c => c.id).join('+') }); }
-      };
-      j.events.on('preupdate', pas);
-    });
-  }, type);
-}
-test('reliques : fermées sans la capacité, ouvertes avec (4 types)', async p => {
-  for (const [cle, type, boss] of [['niveau2', 'cristal', 'arene'], ['niveau1', 'plane', 'arene2'], ['niveau3', 'griffes', 'arene3'], ['niveau4', 'spectre', 'arene9']]) {
-    let e = await essaiRelique(p, cle, type, []);
-    verifier(!e.pris, cle + ' : relique prise SANS la capacité ' + type + ' (' + e.diag + ')');
-    e = await essaiRelique(p, cle, type, [boss]);
-    verifier(e.pris, cle + ' : relique impossible AVEC la capacité ' + type + ' (' + e.diag + ')');
-  }
-});
-
-test('scènes : montrées une fois, Passer, puis carte de boss', async p => {
-  await p.evaluate(() => {
-    COA.SCENES = { 'niveau2:avant': [{ qui: 'A', texte: 'un' }, { qui: 'B', texte: 'deux', cote: 'droite' }], 'arene2:avant': [{ qui: 'G', texte: 'boss' }] };
-    COA.PG.scenesVues = [];
-  });
-  await p.evaluate(() => { COA.jeu.startLevel('niveau2'); }); await attendre(300);
-  verifier(await p.evaluate(() => COA.sceneEnCours() && COA.jeu.etat === 'scene'), 'scène de début de niveau absente');
+test('scènes : intro au 1er niveau, Passer, puis carte de boss', async p => {
+  await p.evaluate(() => { COA.PG.scenesVues = []; COA.jeu.startLevel('c1_quai'); }); await attendre(300);
+  verifier(await p.evaluate(() => COA.sceneEnCours() && COA.jeu.etat === 'scene' && /deux mers/.test(document.querySelector('#scene .texte').textContent + COA.SCENES.intro[0].texte)), 'scène d\'intro absente');
   await p.click('#scene .passer'); await attendre(200);
   verifier(await p.evaluate(() => !COA.sceneEnCours() && COA.jeu.etat === 'play'), 'Passer ne relance pas le jeu');
   await p.evaluate(() => COA.jeu.startLevel()); await attendre(200);
   verifier(await p.evaluate(() => !COA.sceneEnCours()), 'scène rejouée une 2e fois');
-  await p.evaluate(() => { COA.PG.niv.niveau1 = { fait: true }; COA.PG.niv.arene = { fait: true }; COA.PG.niv.niveau2 = { fait: true }; COA.ui.show(null); COA.jeu.startLevel('arene2'); }); await attendre(300);
+  await p.evaluate(() => { for (const c of ['c1_quai', 'c1_plage', 'c1_ancien_quai']) COA.PG.niv[c] = { fait: true }; COA.ui.show(null); COA.jeu.startLevel('c1_arene'); }); await attendre(300);
   verifier(await p.evaluate(() => COA.sceneEnCours()), 'scène d\'avant boss absente');
   await p.click('#scene .passer'); await attendre(300);
   verifier(await p.evaluate(() => !document.getElementById('sBoss').classList.contains('hide')), 'carte de boss absente après la scène');
 });
 
 test('progression et avis : écran de progression, formulaire d\'avis', async p => {
-  await p.evaluate(() => { const PG = COA.PG; PG.niv.niveau1 = { fait: true, best: 100, med: 3 }; PG.niv.arene = { fait: true, best: 50, med: 1 }; PG.reliques = ['niveau1']; });
+  await p.evaluate(() => { const PG = COA.PG; PG.niv.c1_quai = { fait: true, best: 100, med: 3 }; });
   await p.click('#tProg'); await attendre(200);
   const tot = await p.textContent('#prgTotal');
-  verifier(/complété à \d+ %/.test(tot) && /reliques 1\//.test(tot) && /capacités 1\//.test(tot), 'résumé faux : ' + tot);
-  verifier(await p.locator('#prgNiv tr').count() >= 23, 'tableau des niveaux incomplet');
+  verifier(/complété à \d+ %/.test(tot), 'résumé faux : ' + tot);
+  verifier(await p.locator('#prgNiv tr').count() >= 4, 'tableau des niveaux incomplet');
   await p.click('#prgRetour'); await p.click('#sTitle .avis'); await attendre(200);
   verifier(await p.isVisible('#sAvis'), 'le formulaire d\'avis ne s\'ouvre pas');
   await p.click('#avQ [data-q=plaisir] [data-v="5"]'); await p.fill('#avMoins', 'test');
@@ -167,35 +196,34 @@ test('progression et avis : écran de progression, formulaire d\'avis', async p 
 });
 
 test('mémoire : changer de niveau ne garde pas les anciens décors', async p => {
-  const n = () => p.evaluate(() => Object.keys(COA.jeu.textures.list).filter(k => /^terrain-/.test(k)).length);
-  for (const c of ['niveau5', 'arene5', 'niveau8', 'arene8', 'niveau10', 'niveau2']) { await p.evaluate(c => COA.jeu.startLevel(c), c); await attendre(250); }
+  for (const c of ['c1_quai', 'c1_plage', 'c1_arene', 'c1_quai']) { await p.evaluate(c => COA.jeu.startLevel(c), c); await attendre(250); }
   const cles = await p.evaluate(() => [...new Set(Object.keys(COA.jeu.textures.list).filter(k => /^terrain-/.test(k)).map(k => k.split('-')[1]))]);
   verifier(cles.length <= 2, 'décors encore en mémoire : ' + cles.join(', '));
 });
 
-test('carte du monde : Kairo marche d\'un niveau à l\'autre, puis on joue', async p => {
-  await p.evaluate(() => { for (const c of ['niveau1', 'arene', 'niveau2']) COA.PG.niv[c] = { fait: true, best: 100 }; });
+test('carte du monde : Kaïren marche d\'un niveau à l\'autre, puis on joue', async p => {
+  await p.evaluate(() => { for (const c of ['c1_quai', 'c1_plage']) COA.PG.niv[c] = { fait: true, best: 100 }; });
   await p.click('#goSelect'); await attendre(400);
   let e = await p.evaluate(() => COA.carteMondeEtat());
-  verifier(e.sel === 3 && e.nds.length >= 22, 'étape de départ fausse : ' + e.sel);
+  verifier(e.sel === 2 && e.nds.length === 4, 'étape de départ fausse : ' + e.sel + ' / ' + e.nds.length);
   await p.keyboard.press('ArrowLeft'); await attendre(100);
   e = await p.evaluate(() => COA.carteMondeEtat());
-  verifier(e.sel === 2 && e.marche, 'Kairo ne marche pas vers l\'étape d\'avant');
-  await attendre(1600);
+  verifier(e.sel === 1 && e.marche, 'Kaïren ne marche pas vers l\'étape d\'avant');
+  await p.waitForFunction(() => !COA.carteMondeEtat().marche, null, { timeout: 10000 }).catch(() => {});   // marche ~2 s, plus sur une machine lente
   e = await p.evaluate(() => COA.carteMondeEtat());
-  verifier(!e.marche && Math.abs(e.kx - e.nds[2].x) < 1, 'Kairo n\'est pas arrivé');
+  verifier(!e.marche && Math.abs(e.kx - e.nds[1].x) < 1, 'Kaïren n\'est pas arrivé');
   await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await attendre(100);
-  verifier((await p.evaluate(() => COA.carteMondeEtat().sel)) === 3, 'une étape fermée a été atteinte');
-  // toucher l'étape où se tient Kairo = jouer
-  await attendre(1600);
+  verifier((await p.evaluate(() => COA.carteMondeEtat().sel)) === 2, 'une étape fermée a été atteinte');
+  await p.waitForFunction(() => !COA.carteMondeEtat().marche, null, { timeout: 10000 }).catch(() => {});
   const cx = await p.evaluate(() => { const r = document.querySelector('#carte canvas').getBoundingClientRect(); return r.left + r.width / 2; });
-  await p.mouse.click(cx, 200); await attendre(500);
+  await p.mouse.click(cx, 240);
+  await p.waitForFunction(() => COA.jeu.niv.cle === 'c1_ancien_quai', null, { timeout: 8000 }).catch(() => {});
   const etat = await p.evaluate(() => [COA.jeu.niv.cle, document.getElementById('sSelect').classList.contains('hide')]);
-  verifier(etat[0] === 'arene2' && etat[1], 'toucher l\'étape ne lance pas le niveau : ' + etat.join(' '));
+  verifier(etat[0] === 'c1_ancien_quai' && etat[1], 'toucher l\'étape ne lance pas le niveau : ' + etat.join(' '));
 });
 
 test('sauvegarde : export puis import sur un autre appareil', async (p, nav) => {
-  await p.evaluate(() => { COA.PG.bank = 1234; COA.PG.niv = { niveau1: { fait: true, best: 90 } }; COA.PG.reliques = ['niveau2']; COA.sauver(); document.getElementById('tSauv').click(); });
+  await p.evaluate(() => { COA.PG.bank = 1234; COA.PG.niv = { c1_quai: { fait: true, best: 90 } }; COA.PG.reliques = ['c1_plage']; COA.sauver(); document.getElementById('tSauv').click(); });
   await attendre(300);
   const code = await p.evaluate(() => document.getElementById('svCode').value);
   verifier(/^COA1-/.test(code), 'code de sauvegarde invalide');
@@ -204,7 +232,7 @@ test('sauvegarde : export puis import sur un autre appareil', async (p, nav) => 
   await p2.fill('#svColler', code.slice(0, -5)); await p2.click('#svCharger');
   verifier(/abîmé|incomplet|invalide|reconnu/i.test(await p2.textContent('#svMsg')), 'code abîmé accepté');
   await p2.fill('#svColler', code); await p2.click('#svCharger'); await p2.click('#svCharger'); await attendre(300);
-  const r = await p2.evaluate(() => [COA.PG.bank, COA.etatNiveau('niveau1').fait, (COA.PG.reliques || []).length]);
+  const r = await p2.evaluate(() => [COA.PG.bank, COA.etatNiveau('c1_quai').fait, (COA.PG.reliques || []).length]);
   verifier(r[0] === 1234 && r[1] && r[2] === 1, 'import incomplet : ' + JSON.stringify(r));
   verifier(!p2.erreurs.length, 'erreurs sur le 2e appareil : ' + p2.erreurs.join(' | '));
 });

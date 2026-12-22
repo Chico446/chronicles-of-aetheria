@@ -1,6 +1,6 @@
 /* =====================================================================
    AJOUTS DU 19/12 (bêta 0.7)
-   - Journal des morts (où et comment Kairo meurt, à envoyer à Claude)
+   - Journal des morts (où et comment Kaïren meurt, à envoyer à Claude)
    - Autels cachés (fragments → palier d'amélioration gratuit)
    - Ruée des boss (les 11 boss à la suite)
    - Réglages : zoom de caméra, réduire secousses et flashs, boutons déplaçables
@@ -17,7 +17,7 @@
   /* =================================================================
      JOURNAL DES MORTS
      ================================================================= */
-  const CLE_J = 'coa-journal-v1', MAX_J = 400;
+  const CLE_J = 'cloche-journal-v1', MAX_J = 400;
   let journal = [];
   try { journal = JSON.parse(localStorage.getItem(CLE_J) || '[]') || []; } catch (e) { journal = []; }
   const sauverJ = () => { try { localStorage.setItem(CLE_J, JSON.stringify(journal)); } catch (e) {} };
@@ -49,7 +49,7 @@
   }
   COA.texteJournal = function () {
     const S = resume();
-    let t = 'Journal des morts · Chronicles of Aetheria ' + COA.VERSION + ' · ' + S.total + ' morts\n';
+    let t = 'Journal des morts · La Cloche des Oubliés ' + COA.VERSION + ' · ' + S.total + ' morts\n';
     for (const l of S.L) t += '\n' + l.cle + ' (' + l.titre + ') : ' + l.n + ' morts\n  causes : ' + l.causes + '\n  ' + (l.cle.startsWith('arene') ? 'phases' : 'zones') + ' : ' + l.zones + '\n';
     t += '\nDétail (niveau;colonne;%;cause;phase;difficulté;ruée)\n' + journal.map(e => [e.n, e.col, e.p, e.c, e.ph, e.d, e.r].join(';')).join('\n');
     return t;
@@ -84,7 +84,7 @@
     const PG = COA.PG; A.pris = true; PG.autels = (PG.autels || []).concat(A.cle); PG.fragments = (PG.fragments || 0) + 1; COA.sauver();
     COA.SFX.secret(); sc.burst(A.x, A.y - 26, 40, [190, 140, 255], 220);
     const n = PG.fragments, F = R.AUTEL_FRAGMENTS;
-    COA.ui.toast(n >= F ? 'Autel ancien : ' + n + ' fragments ! Un palier gratuit t\'attend dans l\'Évolution de Kairo' : 'Autel ancien : fragment d\'autel (' + n + '/' + F + ')', true);
+    COA.ui.toast(n >= F ? 'Autel ancien : ' + n + ' fragments ! Un palier gratuit t\'attend dans l\'Évolution de Kaïren' : 'Autel ancien : fragment d\'autel (' + n + '/' + F + ')', true);
   };
   COA.dessinerAutel = function (p, H, tm, A) {
     const x = A.x, y = A.y, D = COA.PROF;
@@ -215,11 +215,11 @@
   };
   const resumePG = PG => {
     const niv = Object.values(PG.niv || {}).filter(e => e.fait).length;
-    return niv + ' niveaux et boss terminés · ' + (PG.bank || 0) + ' éclats · ' + (PG.runes || []).length + ' runes';
+    return niv + ' niveaux et boss terminés · ' + (PG.bank || 0) + ' éclats · ' + (PG.runes || []).length + ' fragments';
   };
   COA.importerSauvegarde = function (d) {
     const ancien = COA.PG;
-    localStorage.setItem('coa-phaser-v1', JSON.stringify({ PG: d.PG, muted: !!d.muted, boutons: COA.boutons }));
+    localStorage.setItem('cloche-oublies-v1', JSON.stringify({ PG: d.PG, muted: !!d.muted, boutons: COA.boutons }));
     COA.charger();
     if (!COA.PG || !COA.PG.niv) { COA.PG = ancien; COA.sauver(); return false; }
     COA.sauver(); return true;
@@ -256,7 +256,7 @@
       try { navigator.clipboard.writeText(t).then(() => ui.toast('Code copié', true), () => { $('svCode').select(); ui.toast('Sélectionne le code et copie-le'); }); }
       catch (e) { $('svCode').select(); }
     });
-    on('svPartager', () => { const t = $('svCode').value; if (navigator.share) navigator.share({ title: 'Sauvegarde Aetheria', text: t }).catch(() => {}); else $('svCopier').click(); });
+    on('svPartager', () => { const t = $('svCode').value; if (navigator.share) navigator.share({ title: 'Sauvegarde Cloche des Oubliés', text: t }).catch(() => {}); else $('svCopier').click(); });
     $('svColler').addEventListener('input', () => { codeLu = null; $('svMsg').textContent = ''; $('svCharger').textContent = 'Charger ce code'; });
     on('svColle', () => { try { navigator.clipboard.readText().then(t => { $('svColler').value = t; $('svColler').dispatchEvent(new Event('input')); }, () => ui.toast('Colle le code à la main dans la case')); } catch (e) { ui.toast('Colle le code à la main dans la case'); } });
     on('svCharger', () => {

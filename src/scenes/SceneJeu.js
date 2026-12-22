@@ -2,7 +2,7 @@
    SCÈNE DE JEU (Phaser)
    - Phaser gère : la boucle de jeu, la caméra, l'affichage (WebGL),
      la carte Tiled et les collisions (Arcade Physics).
-   - Ce fichier contient les règles : Kairo, ennemis, éclats, runes,
+   - Ce fichier contient les règles : Kaïren, ennemis, éclats, runes,
      points de sauvegarde, portail.
    ===================================================================== */
 (function () {
@@ -184,7 +184,7 @@
         this.physics.add.existing(this.kZone);
         this.kZone.body.setAllowGravity(false).setCollideWorldBounds(true);
       }
-      // Collision Kairo / carte (recréée quand on change de niveau)
+      // Collision Kaïren / carte (recréée quand on change de niveau)
       if (this.kZoneCalque !== this.calque) {
         if (this.kCol) this.physics.world.removeCollider(this.kCol);
         this.kCol = this.physics.add.collider(this.kZone, this.calque); this.kZoneCalque = this.calque;
@@ -254,13 +254,56 @@
       e.dead = true; this.run.kills++; COA.SFX.kill();
       if (e.zone) e.zone.body.enable = false;
       const cx = e.x + e.w / 2, cy = e.y + e.h / 2, n = { s: 2, b: 4, w: 1, n: 3, h: 2, p: 2, t: 4 }[e.k] || 12;
-      this.burst(cx, cy, e.k === 'g' ? 50 : 22, 'sbnht'.includes(e.k) ? C.ORA : e.k === 'w' || e.k === 'p' ? C.MAG : C.GRN, e.k === 'g' ? 280 : 200);
+      if (e.nom === 'noye') {
+        // Canon (LIAISON vidéo 22/12) : un Noyé ne meurt pas, il se dissout en lumière et son âme monte, libérée
+        this.burst(cx, cy, 26, [210, 250, 255], 90, { vy: -60 - Math.random() * 60, life: 0.7 + Math.random() * 0.5 });
+        (this.ames = this.ames || []).push({ x: cx, y: cy, t: 0, ph: Math.random() * 6.283 });
+      } else this.burst(cx, cy, e.k === 'g' ? 50 : 22, 'sbnht'.includes(e.k) ? C.ORA : e.k === 'w' || e.k === 'p' ? C.MAG : C.GRN, e.k === 'g' ? 280 : 200);
       for (let i = 0; i < n; i++) this.orbs.push({ x: cx, y: cy, vx: (Math.random() - .5) * 240, vy: -120 - Math.random() * 200, t: 0 });
       if (e.k === 'g') { this.shake(9); COA.ui.toast((e.def ? e.def.nom : 'Golem de mousse') + ' vaincu !', true); }
     }
 
-    /* ---------- Kairo ---------- */
+    /* ---------- Pouvoirs de la cloche (Le Retour) ---------- */
+    // Onde de choc : anneau cyan qui repousse et blesse les ennemis proches (rayon COA.R.ONDE_RAYON)
+    ondeDeChoc(k) {
+      const cx = k.x + k.w / 2, cy = k.y + k.h / 2, R0 = R.ONDE_RAYON;
+      (this.ondesChoc = this.ondesChoc || []).push({ x: cx, y: cy, t: 0 });
+      for (const e of this.enemies) {
+        if (e.dead) continue;
+        const dx = e.x + e.w / 2 - cx, dy = e.y + e.h / 2 - cy;
+        if (dx * dx + dy * dy < R0 * R0) this.hitEnemy(e, R.ONDE_DEGATS, dx >= 0 ? 1 : -1, true);
+      }
+    }
+    majPouvoirs(dt) {
+      for (const L of [this.marchesOnde, this.ondesChoc, this.ames]) if (L) { for (const o of L) o.t += dt; }
+      if (this.ames) this.ames = this.ames.filter(o => o.t < 1.8);
+      if (this.marchesOnde) this.marchesOnde = this.marchesOnde.filter(o => o.t < 0.45);
+      if (this.ondesChoc) this.ondesChoc = this.ondesChoc.filter(o => o.t < 0.4);
+    }
+    dessinerPouvoirs(g, Hl) {
+      for (const m of this.marchesOnde || []) {
+        const u = m.t / 0.45, a = 1 - u, w = 30 + u * 10;
+        g.lineStyle(2, 0x63d9ea, a).strokeEllipse(m.x, m.y, w, 8 + u * 2);
+        g.lineStyle(1, 0xd2faff, a * 0.8).strokeEllipse(m.x, m.y, w * 0.55, 4);
+        g.fillStyle(0x63d9ea, a * 0.35).fillEllipse(m.x, m.y, w, 8);
+        Hl.ajoute(m.x, m.y, 22, [99, 217, 234], a * 0.6, COA.PROF.PARTICULES_HALO);
+      }
+      for (const o of this.ames || []) {   // âme d'un Noyé libéré : une petite lumière qui monte en ondulant
+        const u = o.t / 1.8, a = u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85, x = o.x + Math.sin(o.ph + o.t * 4) * 5, y = o.y - o.t * 46;
+        g.fillStyle(0xd2faff, a).fillCircle(x, y, 2.5); g.fillStyle(0x9fb8ff, a * 0.5).fillCircle(x, y + 4, 1.6);
+        Hl.ajoute(x, y, 16, [180, 220, 255], a * 0.7, COA.PROF.PARTICULES_HALO);
+      }
+      for (const o of this.ondesChoc || []) {
+        const u = o.t / 0.4, r = 14 + u * R.ONDE_RAYON;
+        g.lineStyle(3 * (1 - u) + 1, 0x63d9ea, 1 - u).strokeCircle(o.x, o.y, r);
+        g.lineStyle(1, 0xd2faff, (1 - u) * 0.7).strokeCircle(o.x, o.y, r * 0.7);
+        Hl.ajoute(o.x, o.y, r, [99, 217, 234], (1 - u) * 0.35, COA.PROF.PARTICULES_HALO);
+      }
+    }
+
+    /* ---------- Kaïren ---------- */
     updPlayer(k, dt) {
+      this.majPouvoirs(dt);
       if (k.dead) return;
       const inp = COA.inp, b = this.kZone.body;
       // Ce que la physique Arcade vient de calculer
@@ -274,6 +317,9 @@
       const dir = (COA.droite() ? 1 : 0) - (COA.gauche() ? 1 : 0);
       k.inv = Math.max(0, k.inv - dt); k.toucheT = Math.max(0, k.toucheT - dt); k.flashT = Math.max(0, k.flashT - dt); k.en = Math.min(COA.maxEnergie(), k.en + dt / COA.rechargeEnergie()); k.dashCD = Math.max(0, k.dashCD - dt); k.coyote = Math.max(0, k.coyote - dt); k.buf = Math.max(0, k.buf - dt);
       if (inp.jp) { k.buf = R.TAMPON_SAUT; inp.jp = 0; }
+      const pw = p => COA.pouvoir(this.niv.cle, p);   // pouvoirs de la cloche permis dans ce niveau (COA.NIVEAUX)
+      if (inp.dp && !pw('onde')) inp.dp = 0;
+      if (inp.ap && !pw('coup')) inp.ap = 0;
       if (inp.dp) {
         inp.dp = 0;
         if (k.dashCD <= 0 && !k.dashT && (k.onGround || k.airDash > 0) && k.en < R.ENERGIE_DASH) COA.ui.energieVide();
@@ -281,6 +327,7 @@
           k.en -= R.ENERGIE_DASH;
           k.dashT = R.DASH_DUREE; k.dashDir = dir || k.face; k.face = k.dashDir; k.dashCD = R.DASH_ENTRE_DEUX + R.DASH_DUREE;
           if (!k.onGround) k.airDash = 0; k.atkT = 0; k.atkQ = false; COA.SFX.dash(); this.shake(2); this.burst(k.x + k.w / 2, k.y + k.h / 2, 12, C.CY, 140);
+          this.ondeDeChoc(k);
         }
       }
       if (inp.ap) { inp.ap = 0; if (!k.dashT) { if (k.atkT <= 0) this.startSwing(k, k.atkIdle > 0 ? Math.min(k.combo + 1, 3) : 1); else if (k.atkT < 0.14) k.atkQ = true; } }
@@ -299,8 +346,9 @@
       }
       if (k.buf > 0 && !k.dashT) {
         if (k.onGround || k.coyote > 0) { k.vy = -R.IMPULSION_SAUT * (Z.sable ? R.MECA.SABLE_SAUT : 1); k.buf = 0; k.coyote = 0; k.onGround = false; k.sq = 1.25; COA.SFX.jump(); this.dust(k.x + k.w / 2, k.y + k.h, 6); }
-        else if (k.air < COA.maxAir()) {
+        else if (pw('marche') && k.air < COA.maxAir()) {
           k.vy = -R.IMPULSION_DOUBLE_SAUT; k.air++; k.buf = 0; k.sq = 1.2; COA.SFX.dj();
+          (this.marchesOnde = this.marchesOnde || []).push({ x: k.x + k.w / 2, y: k.y + k.h + 2, t: 0 });   // Marche d'onde sous les pieds
           for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; this.part({ x: k.x + k.w / 2, y: k.y + k.h, vx: Math.cos(a) * 150, vy: Math.sin(a) * 40 + 40, life: 0.3, s: 2, c: C.CY }); }
         }
       }
@@ -318,7 +366,7 @@
       for (const g of k.ghosts) g.a -= dt * 3.2; k.ghosts = k.ghosts.filter(g => g.a > 0);
       this.updScarf(k, dt);
 
-      // Coup d'épée : zone de frappe devant Kairo
+      // Coup d'épée : zone de frappe devant Kaïren
       if (k.atkT > 0 && (1 - k.atkT / k.atkDur) < 0.65) {
         const big = k.combo === 3, w = big ? 46 : 36, hb = { x: k.face > 0 ? k.x + k.w - 4 : k.x - w + 4, y: k.y - (big ? 8 : 2), w, h: big ? 42 : 32 };
         for (const e of this.enemies) if (!e.dead && !k.hit.has(e) && ov(hb, e)) { k.hit.add(e); this.hitEnemy(e, COA.dmgBase() + (big ? 1 : 0), k.face, big); }
@@ -363,7 +411,7 @@
           e.vx = approach(e.vx, e.garde > 0 ? 0 : e.dir * (e.k === 'b' ? 35 : e.k === 'h' ? 30 : e.k === 'n' ? 40 : 55), 500 * dt); e.vy = Math.min(e.vy + 2000 * dt, 700);
           e.zone.body.setVelocity(e.vx, e.vy);
           if (e.y > this.MAPH + 60) { e.dead = true; e.zone.body.enable = false; }
-        } else if (e.k === 'w') { // Chauve-souris : vole et fonce vers Kairo
+        } else if (e.k === 'w') { // Chauve-souris : vole et fonce vers Kaïren
           const dx = k.x + k.w / 2 - (e.x + 10), dy = k.y + 12 - (e.y + 10), d = Math.hypot(dx, dy);
           if (d < 170 && !k.dead) { e.ox = approach(e.ox, clamp(dx * 0.6, -70, 70), 55 * dt); e.oy = approach(e.oy, clamp(dy * 0.6, -50, 60), 55 * dt); }
           else { e.ox = approach(e.ox, 0, 40 * dt); e.oy = approach(e.oy, 0, 40 * dt); }
@@ -394,8 +442,16 @@
         if (r.got) continue;
         if (Math.hypot(pcx - r.x, pcy - r.y) < 22 && !k.dead) {
           r.got = true; this.run.runes++; if (!COA.PG.runes.includes(r.id)) { COA.PG.runes.push(r.id); COA.sauver(); }
-          COA.SFX.secret(); this.burst(r.x, r.y, 30, C.GOLD, 200); COA.ui.toast('Rune secrète trouvée !', true); COA.ui.majHUD();
+          COA.SFX.secret(); this.burst(r.x, r.y, 30, C.GOLD, 200); COA.ui.toast('Fragment de mémoire trouvé !', true); COA.ui.majHUD();
+          // Souvenir lié au fragment (COA.SCENES['souvenir:<id>'], vide tant que le projet vidéo ne l'a pas écrit)
+          const cs = 'souvenir:' + r.id;
+          if (COA.jouerScenes && COA.sceneAJouer(cs)) { this.etat = 'scene'; this.physics.world.pause(); COA.jouerScenes([cs], () => { if (this.etat === 'scene') { this.etat = 'play'; this.physics.world.resume(); } }); }
         }
+      }
+      // Rencontres pendant la course (COA.NIVEAUX[].rencontres : [{ x: case, scene: clé }]), comme dans la vidéo de l'E01
+      const ren = (COA.infoNiveau(this.niv.cle) || {}).rencontres;
+      if (ren && COA.jouerScenes && this.etat === 'play' && !k.dead) for (const rc of ren) {
+        if (pcx >= rc.x * T && COA.sceneAJouer(rc.scene)) { this.etat = 'scene'; this.physics.world.pause(); k.vx = 0; COA.jouerScenes([rc.scene], () => { if (this.etat === 'scene') { this.etat = 'play'; this.physics.world.resume(); } }); break; }
       }
       for (const o of this.orbs) {
         o.t += dt;
@@ -407,7 +463,7 @@
         const c = this.cps[i];
         if (k.x + k.w / 2 > c.x - 8 && Math.abs(k.y + k.h - c.y) < 90) {
           this.cpIdx = i; c.on = true; if (COA.diff().soin) k.hp = COA.maxHp(); COA.SFX.cp(); this.burst(c.x, c.y - 20, 24, C.CY, 150);
-          COA.ui.toast('Point de sauvegarde · Kairo reprend des forces'); COA.ui.majHUD();
+          COA.ui.toast('Point de sauvegarde · Kaïren reprend des forces'); COA.ui.majHUD();
         }
       }
       const A = this.autel;
@@ -423,7 +479,7 @@
     updCam(dt) {
       const k = this.pl, kx = k.x + k.w / 2;
       let tx = clamp(kx - this.W * 0.42 + k.face * 46, 0, this.MAPW - this.W);
-      // Combat de boss : la caméra cadre Kairo ET le boss (Kairo reste à l'écran)
+      // Combat de boss : la caméra cadre Kaïren ET le boss (Kaïren reste à l'écran)
       const b = this.boss;
       if (b && b.st !== 'vaincu' && b.vis !== false) {
         const bx = b.x + b.w / 2, mid = kx * 0.55 + bx * 0.45;
@@ -448,7 +504,7 @@
           this.updParts(dt); this.updCam(dt);
           for (const z of this.secrets) z.a = approach(z.a, z.rev ? 0 : 1, dt * 1.8);
           for (const c of this.cps) if (c.on && Math.random() < 0.08) this.part({ x: c.x + (Math.random() - .5) * 10, y: c.y - 24, vy: -40, life: 0.8, s: 1.6, c: C.CY, dr: 1 });
-          if (this.portail && Math.random() < 0.3) this.part({ x: this.portail.x + (Math.random() - .5) * 50, y: this.portail.y - 34 + (Math.random() - .5) * 70, life: 0.9, s: 1.6, c: C.CW, dr: 1, toX: this.portail.x, toY: this.portail.y - 34 });
+          if (this.portail && !(COA.infoNiveau(this.niv.cle) || {}).finPonton && Math.random() < 0.3) this.part({ x: this.portail.x + (Math.random() - .5) * 50, y: this.portail.y - 34 + (Math.random() - .5) * 70, life: 0.9, s: 1.6, c: C.CW, dr: 1, toX: this.portail.x, toY: this.portail.y - 34 });
         }
         COA.ui.majChrono(); COA.ui.majEnergie();
       } else if (e === 'dying') { this.updParts(dt); this.updEnemies(dt); if (this.boss) this.updBoss(dt); }
@@ -561,10 +617,11 @@
       for (const s of this.panneaux) if (inView(s.x, 40)) COA.dessinerPanneau(pd, Hl, tm, s);
       for (const c of this.cps) if (inView(c.x, 40)) COA.dessinerSauvegarde(pd, Hl, tm, c);
       this.gPortail.clear(); const fx = this.pFx; fx.clear();
-      if (this.portail && inView(this.portail.x, 100)) COA.dessinerPortail(this.gPortail, fx, Hl, tm, this.portail);
+      if (this.portail && inView(this.portail.x, 100)) ((COA.infoNiveau(this.niv.cle) || {}).finPonton && COA.dessinerBoutPonton ? COA.dessinerBoutPonton : COA.dessinerPortail)(this.gPortail, fx, Hl, tm, this.portail);
+      const visSecret = (COA.infoNiveau(this.niv.cle) || {}).secretVisuel;   // chapitre 1 : objets du port, ni fond sombre ni halo cyan
       for (const z of this.secrets) {
         const B = z.B;
-        if (inView(B.x, 200)) { pd.fillStyle = 'rgba(12,8,6,.9)'; pd.fillRect(B.x, B.y, B.w, B.h); Hl.ajoute(B.x + B.w / 2, B.y + B.h - 20, 70, C.CY, 0.12, D.DECOR_HALO); }
+        if (inView(B.x, 200) && !visSecret) { pd.fillStyle = 'rgba(12,8,6,.9)'; pd.fillRect(B.x, B.y, B.w, B.h); Hl.ajoute(B.x + B.w / 2, B.y + B.h - 20, 70, C.CY, 0.12, D.DECOR_HALO); }
         z.img.setAlpha(z.a).setVisible(z.a > 0.01);
       }
 
@@ -578,7 +635,7 @@
       if (this.dessinerMecaniques) this.dessinerMecaniques(Hl, ox, oy);
       if (this.dessinerBoss) this.dessinerBoss(Hl, enJeu);
 
-      // Kairo
+      // Kaïren
       const pk = this.pKairo; pk.clear();
       COA.cacherKairo(this);
       if (this.pl && enJeu) COA.dessinerKairo(pk, fx, Hl, tm, this.pl);
@@ -592,6 +649,7 @@
         if (p.glow) Hl.ajoute(p.x, p.y, p.s * 3, p.c, k * 0.8, D.PARTICULES_HALO);
         pp.g.fillStyle(COA.rgb(p.c), p.glow ? k : k * 0.7); pp.g.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s);
       }
+      this.dessinerPouvoirs(pp.g, Hl);
       for (const f of this.lucioles) {
         const [x, y] = this.posP(f), tP = M ? M.particules : 'lucioles';
         if (x < ox - 20 || x > ox + W + 20 || y < oy - 20 || y > oy + H + 20) continue;

@@ -120,7 +120,7 @@
     }
   };
 
-  /* ---------- Effets sur Kairo : plané, rebond mural, atouts ---------- */
+  /* ---------- Effets sur Kaïren : plané, rebond mural, atouts ---------- */
   const zones0 = P.zonesKairo;
   P.zonesKairo = function (k) {
     const r = zones0.call(this, k);

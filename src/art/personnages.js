@@ -20,7 +20,7 @@
     p.lineTo(x2, y2); p.stroke(); p.globalAlpha = 1;
   };
 
-  // ---------- Kairo ----------
+  // ---------- Kaïren ----------
   function corps(p, tm, cx, fy, face, k, ghost, alpha) {
     p.globalAlpha = alpha;
     p.save(); p.translate(cx, fy); p.scale(face, 1);
@@ -51,8 +51,8 @@
     p.restore(); p.globalAlpha = 1;
   }
 
-  // ---------- Kairo en sprites pixel art (src/art/kairo-sprites.js) ----------
-  // Tant que l'image n'est pas prête, Kairo reste dessiné par code (corps ci-dessus).
+  // ---------- Kaïren en sprites pixel art (src/art/kairo-sprites.js) ----------
+  // Tant que l'image n'est pas prête, Kaïren reste dessiné par code (corps ci-dessus).
   const ORIG_Y = S => (S.piedY + 1) / S.taille;
   function spriteKairo(scene) {
     const S = COA.KAIRO_SPRITES; if (!S || !scene) return null;
@@ -86,7 +86,7 @@
     if (!scene.sprKairo || !scene.sprKairo.scene) return;
     scene.sprKairo.setVisible(false); for (const o of scene.ombresKairo) o.setVisible(false);
   };
-  // Choix de l'image selon l'état de Kairo
+  // Choix de l'image selon l'état de Kaïren
   function imageKairo(k, tm) {
     const S = COA.KAIRO_SPRITES;
     if (k.dashT) return S.dash;
@@ -118,7 +118,7 @@
       p.globalAlpha = 1;
     }
     if (sp) {
-      sp.setVisible(true).setPosition(Math.round(cx), Math.round(fy)).setFrame(imageKairo(k, tm))
+      sp.setVisible(true).setPosition(Math.round(cx), Math.round(fy)).setFrame(imageKairo(k, tm) + (COA.sansCloche && COA.sansCloche(p.g.scene) ? COA.KAIRO_SPRITES.sansCloche || 0 : 0))
         .setFlipX(k.face < 0).setAlpha(al).setScale(1 / Math.sqrt(k.sq), k.sq);
       // flash blanc au moment du coup, puis teinte rouge qui s'efface pendant l'image « touché »
       if (k.flashT > 0) sp.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
@@ -130,7 +130,7 @@
       corps(p, tm, cx, fy, k.face, k, false, al);
       H.ajoute(cx + k.face * 4.5, fy - 30.5, 6, C.CW, 0.5, D.KAIRO_HALO_AVANT);
     }
-    if (Math.random() < (k.dashT ? 0.9 : 0.12)) {
+    if (k.dashT && Math.random() < 0.5) {   // Kaïren n'a pas d'éclairs : seulement des filets cyan pendant l'Onde de choc
       const a = Math.random() * 6.28, r = 12 + Math.random() * 8;
       COA.eclair(fx, cx + Math.cos(a) * r * 0.5, fy - 17 + Math.sin(a) * r * 0.7, cx + Math.cos(a) * r, fy - 17 + Math.sin(a) * r * 1.1, 3, 5, '#9fe8ff', 1, 0.9);
     }
@@ -268,6 +268,20 @@
     if (c.on) H.ajoute(x, y - 18, 26, C.CY, 0.45 + Math.sin(tm * 4) * 0.1, D.DECOR_HALO);
   };
 
+  // Bout du ponton (chapitre 1, niveau 1) : pas de portail magique, une bitte d'amarrage en bois
+  // et son cordage ; c'est là que Kaïren s'attache à la corde et plonge (scène c1_quai:apres)
+  COA.dessinerBoutPonton = function (g, fx, H, tm, P) {
+    const x = P.x + 22, y = P.y;
+    H.ajoute(x, y - 16, 40, [255, 214, 150], 0.18, D.DECOR_HALO);
+    g.fillStyle(0x2c1d12, 1); g.fillRect(x - 7, y - 30, 14, 30);
+    g.fillStyle(0x7a5332, 1); g.fillRect(x - 6, y - 29, 12, 29);
+    g.fillStyle(0xa47a4e, 1); g.fillRect(x - 6, y - 29, 3, 29);
+    g.fillStyle(0x4a3220, 1); g.fillRect(x - 8, y - 33, 16, 5);
+    g.lineStyle(2, 0xaa8858, 1);                      // cordage enroulé autour de la bitte
+    for (let i = 0; i < 3; i++) g.strokeEllipse(x, y - 12 - i * 4, 18, 5);
+    g.lineStyle(2, 0xaa8858, 1); g.beginPath(); g.moveTo(x - 8, y - 10); g.lineTo(x - 26, y - 1); g.strokePath();
+  };
+
   // Portail : g = Graphics normal, fx = Pinceau en mode lumière
   COA.dessinerPortail = function (g, fx, H, tm, P) {
     const x = P.x, y = P.y - 36;
@@ -278,5 +292,35 @@
     fx.save(); fx.translate(x, y); fx.scale(0.66, 1);
     for (let i = 0; i < 4; i++) { fx.strokeStyle = i % 2 ? 'rgba(160,230,255,.8)' : 'rgba(79,190,255,.7)'; fx.lineWidth = 2.5; fx.beginPath(); const a = tm * (1.4 + i * 0.4) * (i % 2 ? -1 : 1) + i; fx.arc(0, 0, 36 + i * 2, a, a + 2.2); fx.stroke(); }
     fx.restore();
+  };
+})();
+
+/* Insert de l'E01 (script séq. 1, vidéo 1:46) : la boussole d'Elya dans la main gantée de Kaïren,
+   « E. Sol » gravé dessus. Pixel art 64 px dessiné une fois, rendu en image (data URL). */
+(function () {
+  let url = null;
+  COA.vignetteBoussole = function () {
+    if (url) return url;
+    const N = 64, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+    const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+    // planches du ponton
+    for (let y = 0; y < N; y += 8) { R(0, y, N, 8, (y / 8) % 2 ? '#a5835c' : '#9a7852'); R(0, y + 7, N, 1, '#6e5236'); }
+    for (let i = 0; i < 9; i++) R((i * 23) % 60, (i * 13) % 56 + 3, 3, 1, '#7d6142');
+    // main gantée (cuir sombre), doigts autour du boîtier
+    const disque = (cx, cy, r, col) => { g.fillStyle = col; for (let y = -r; y <= r; y++) { const w = Math.floor(Math.sqrt(r * r - y * y + r)); g.fillRect(cx - w, cy + y, 2 * w + 1, 1); } };
+    disque(30, 44, 20, '#2b211c'); disque(30, 44, 18, '#3d2f27');
+    R(8, 50, 14, 12, '#3d2f27'); R(48, 30, 8, 16, '#3d2f27'); R(50, 32, 5, 12, '#4c3a30');
+    // boîtier en laiton
+    disque(31, 36, 17, '#4a3410'); disque(31, 36, 16, '#a07a30'); disque(31, 36, 14, '#c99a44'); disque(29, 33, 9, '#d8ae58');
+    R(28, 17, 7, 3, '#4a3410'); R(29, 15, 5, 3, '#a07a30'); R(30, 13, 3, 3, '#4a3410'); R(31, 14, 1, 1, '#c99a44');   // bélière
+    // gravure « E. SOL »
+    const t = document.createElement('canvas'); t.width = 40; t.height = 12; const tg = t.getContext('2d');
+    tg.fillStyle = '#000'; tg.font = 'bold 9px Georgia, serif'; tg.textAlign = 'center'; tg.textBaseline = 'middle'; tg.fillText('E. SOL', 20, 6.5);
+    const d = tg.getImageData(0, 0, 40, 12).data;
+    for (let y = 0; y < 12; y++) for (let x = 0; x < 40; x++) if (d[(y * 40 + x) * 4 + 3] > 110) { R(11 + x, 31 + y, 1, 1, '#6a4a18'); if (y < 11) R(11 + x, 32 + y, 1, 1, '#e8c47a'); }
+    for (let y = 0; y < 12; y++) for (let x = 0; x < 40; x++) if (d[(y * 40 + x) * 4 + 3] > 110) R(11 + x, 31 + y, 1, 1, '#6a4a18');
+    // pouce par-dessus le bord
+    R(44, 44, 9, 6, '#2b211c'); R(45, 45, 7, 4, '#3d2f27'); R(50, 45, 3, 3, '#d9a37e');
+    return (url = c.toDataURL());
   };
 })();

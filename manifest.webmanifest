@@ -1,6 +1,6 @@
 {
- "name": "Chronicles of Aetheria",
- "short_name": "Aetheria",
+ "name": "La Cloche des Oubliés",
+ "short_name": "Cloche des Oubliés",
  "start_url": "./index.html",
  "scope": "./",
  "display": "fullscreen",

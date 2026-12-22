@@ -1,7 +1,7 @@
 /* =====================================================================
    PINCEAU : petit traducteur entre le dessin « Canvas 2D » du prototype
    et l'objet Graphics de Phaser. Il permet de garder les dessins
-   provisoires (placeholders) de Kairo et des ennemis tels quels,
+   provisoires (placeholders) de Kaïren et des ennemis tels quels,
    en attendant les vrais sprites PNG.
    ===================================================================== */
 (function () {

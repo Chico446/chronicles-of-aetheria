@@ -4,13 +4,13 @@
    - plateforme : propriété « mode » =
        mobile  (aller-retour : dx, dy en pixels, duree en s, phase 0..1, largeur en tuiles)
        fragile (s'effrite après le contact puis repousse)        largeur
-       rebond  (champignon, ressort, bulle : propulse Kairo)     largeur
+       rebond  (champignon, ressort, bulle : propulse Kaïren)     largeur
        spectre (apparaît / disparaît en rythme : phase 0 ou 1)  largeur
-       coule   (s'enfonce quand Kairo est dessus : dy = profondeur max) largeur
+       coule   (s'enfonce quand Kaïren est dessus : dy = profondeur max) largeur
    - courant : rectangle ; force_x, force_y (-1..1). Courant d'air ou marin.
    - sable / glace : rectangle posé sur le sol (sable mouvant, sol glissant).
    - geyser : point au sol ; hauteur (px), phase (0..1). Jaillit à intervalle.
-   - tombe : point au plafond ; tombe quand Kairo passe dessous (glaçon, stalactite…).
+   - tombe : point au plafond ; tombe quand Kaïren passe dessous (glaçon, stalactite…).
    Les chiffres se règlent dans src/reglages.js (COA.R.MECA).
    ===================================================================== */
 (function () {
@@ -50,11 +50,11 @@
     this.colPlatsAttente = !this.kZone && this.plats.length > 0;
   };
 
-  // Kairo est-il posé sur cette plate-forme ?
+  // Kaïren est-il posé sur cette plate-forme ?
   function surPlat(k, p) { return p.etat !== 'cachee' && p.etat !== 'tombee' && Math.abs(k.y + k.h - p.y) < 3 && k.x + k.w > p.x + 2 && k.x < p.x + p.w - 2 && k.vy >= -1; }
   P.platSousKairo = function (k) { for (const p of this.plats || []) if (surPlat(k, p)) return p; return null; };
 
-  /* ---------- Mise à jour (appelée à chaque image, avant Kairo) ---------- */
+  /* ---------- Mise à jour (appelée à chaque image, avant Kaïren) ---------- */
   P.updMecaniques = function (dt) {
     const k = this.pl, R = M(), tt = T();
     if (this.colPlatsAttente && this.kZone) { this.platCol = this.physics.add.collider(this.kZone, this.plats.map(p => p.zone)); this.colPlatsAttente = false; }
@@ -114,8 +114,8 @@
     if (!this.astuceRebond) { this.astuceRebond = true; COA.ui.toast('Rebond ! Maintiens SAUT pour aller plus haut'); }
   };
 
-  /* ---------- Effets sur Kairo (appelé par updPlayer) ---------- */
-  // Zones où se trouve Kairo : { sable, glace, courant: {fx, fy} }
+  /* ---------- Effets sur Kaïren (appelé par updPlayer) ---------- */
+  // Zones où se trouve Kaïren : { sable, glace, courant: {fx, fy} }
   P.zonesKairo = function (k) {
     const r = { sable: false, glace: false, fx: 0, fy: 0 }, box = { x: k.x, y: k.y, w: k.w, h: k.h + 2 };
     for (const z of this.zones || []) if (ov(box, z)) { if (z.type === 'courant') { r.fx += z.fx; r.fy += z.fy; } else r[z.type] = true; }

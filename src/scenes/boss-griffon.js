@@ -1,8 +1,8 @@
 /* =====================================================================
    BOSS DES ÎLES CÉLESTES : LE GRIFFON D'ORAGE
    Arène : 3 îles au-dessus du vide (niveaux/arene2.tmj, objet Tiled « griffon »).
-   - Il vole hors de portée, puis enchaîne : PLONGEON sur Kairo, rafale de PLUMES,
-     SOUFFLE (ses ailes poussent Kairo vers le vide).
+   - Il vole hors de portée, puis enchaîne : PLONGEON sur Kaïren, rafale de PLUMES,
+     SOUFFLE (ses ailes poussent Kaïren vers le vide).
    - Après un plongeon réussi au sol, il reste planté, épuisé : sa plume-cœur
      brille, c'est le moment de frapper. Sinon, les coups ne l'atteignent pas.
    - Phase 2 (2/3 des PV) : souffles plus fréquents, 5 plumes.

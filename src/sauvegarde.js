@@ -1,7 +1,7 @@
 /* Sauvegarde de la progression dans le navigateur (localStorage) */
 (function () {
-  const CLE = 'coa-phaser-v1';
-  const defaut = () => ({ bank: 0, upg: { hp: 0, dmg: 0, dash: 0, jump: 0, energie: 0, aimant: 0 }, tenue: 'orage', tenues: ['orage'], difficulte: 'normal', runesPrimes: [], autels: [], fragments: 0, signatures: [], reliques: [], capaVues: [], scenesVues: [], rueeFaite: false, rueeBest: 0, best: 0, runes: [], done: false, plays: 0, boss: false, bossBest: 0, niv: {} });
+  const CLE = 'cloche-oublies-v1';   // nouvelle clé (21/12) : les sauvegardes de la bêta Aetheria repartent de zéro
+  const defaut = () => ({ bank: 0, upg: { hp: 0, dmg: 0, dash: 0, jump: 0, energie: 0, aimant: 0 }, tenue: 'rouge', tenues: ['rouge'], difficulte: 'normal', runesPrimes: [], autels: [], fragments: 0, signatures: [], reliques: [], capaVues: [], scenesVues: [], rueeFaite: false, rueeBest: 0, best: 0, runes: [], done: false, plays: 0, boss: false, bossBest: 0, niv: {} });
 
   COA.PG = defaut();
   COA.muted = false;
@@ -59,8 +59,7 @@
     }
     const ids = COA.runesDuNiveau(cle); PG.runesPrimes = PG.runesPrimes || [];
     if (ids.length && ids.every(id => PG.runes.includes(id)) && !PG.runesPrimes.includes(cle)) {
-      PG.runesPrimes.push(cle); gain += R.PRIME_RUNES; notes.push('Toutes les runes du niveau : +' + R.PRIME_RUNES + ' éclats !');
-      if (COA.toutesLesRunes().every(id => PG.runes.includes(id))) notes.push('Toutes les runes d\'Aetheria : tenue « Gardien des runes » débloquée !');
+      PG.runesPrimes.push(cle); gain += R.PRIME_RUNES; notes.push('Tous les fragments de mémoire du niveau : +' + R.PRIME_RUNES + ' éclats !');
     }
     PG.bank += gain; run.gain = gain; run.notes = notes;
     COA.finirNiveau(cle, run.time);

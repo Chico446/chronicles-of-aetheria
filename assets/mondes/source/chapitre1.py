@@ -64,23 +64,25 @@ NIVEAUX = [
 
 
 def esquive(c, maxi):
-    """Niveau sans pouvoir (cloche muette) : on ne garde que des Noyés faciles à sauter, au milieu
-    d'un sol plat et large (9 cases libres de chaque côté), espacés d'au moins 40 cases, loin des
-    sauvegardes et des fragments, et pas plus de `maxi`."""
+    """Niveau sans pouvoir (cloche muette) : Noyés faciles à sauter, chacun au milieu d'un sol plat et large
+    (9 cases libres de chaque côté), loin des sauvegardes et des fragments. Retour d'okba (22/12, « trop facile ») :
+    jusqu'à `maxi` Noyés, de plus en plus rapprochés vers la fin (écart mini de 40 cases au début, 22 à la fin)."""
     T = 32
     def surface(x):
         for y in range(2, c.H):
             if c.get(x, y) in (1, 4) and all(c.get(x, y - k) == 0 for k in (1, 2, 3)): return y
         return None
-    reperes = [o['x'] / T for o in c.objs if o['type'] in ('checkpoint', 'portail', 'rune')]
-    gardes, retires = [], []
-    for o in sorted([o for o in c.objs if o['type'] == 'noye'], key=lambda o: o['x']):
-        x = int(o['x'] // T); y = surface(x)
-        large = y is not None and all(surface(x + k) == y for k in range(-9, 10))
-        if large and len(gardes) < maxi and all(abs(x - g) >= 40 for g in gardes) and all(abs(x - r) > 8 for r in reperes):
-            gardes.append(x)
-        else: retires.append(o)
-    for o in retires: c.objs.remove(o)
+    reperes = [(o['x'] / T, 8 if o['type'] == 'rune' else 5) for o in c.objs if o['type'] in ('checkpoint', 'portail', 'rune')]
+    for o in [o for o in c.objs if o['type'] == 'noye']: c.objs.remove(o)
+    gardes, dernier = [], -999
+    for x in range(14, c.W - 16):
+        y = surface(x)
+        if y is None or not all(surface(x + k) == y for k in range(-9, 10)): continue
+        if not all(abs(x - r) > d for r, d in reperes): continue
+        ecart = round(40 - 18 * x / c.W)
+        if x - dernier < ecart or len(gardes) >= maxi: continue
+        c.au_sol('noye', x, y); gardes.append(x); dernier = x
+    return gardes
 
 
 def construire(cfg, dossier, verbose=True):
@@ -112,7 +114,9 @@ def construire(cfg, dossier, verbose=True):
         c.sol(x, W - 1, g); c.checkpoint(x + 2, g); c.eclats(x + 4, W - 8, g, pas=2)
         c.au_sol('portail', W - 6, g); c.bloc(W - 2, W - 1, 0, g - 1)
     N.peupler(c, G, cfg)
-    if cfg.get('esquive'): esquive(c, cfg['esquive'])
+    if cfg.get('esquive'):
+        pos = esquive(c, cfg['esquive'])
+        if verbose: print(cfg['cle'], 'Noyés aux cases', pos)
     ok, info = valider.valider(c)
     if verbose: print(cfg['cle'], 'largeur', W, 'fragments', c.nrune, 'objets', len(c.objs), '| atteignable :', ok, info)
     c.ecrire(dossier)

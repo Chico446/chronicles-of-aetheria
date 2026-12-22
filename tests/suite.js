@@ -84,7 +84,10 @@ test('pouvoirs : rien aux niveaux 1 et 2 (cloche muette), Onde de choc et Marche
     return (j.marchesOnde || []).length > 0;
   });
   await sansCloche('c1_quai');
+  const img = () => p.evaluate(() => COA.jeu.sprKairo && +COA.jeu.sprKairo.frame.name);
+  verifier(await img() >= 13, 'au quai principal, le sprite de Kaïren montre la cloche (image ' + await img() + ')');
   await sansCloche('c1_plage');
+  verifier(await img() < 13, 'à la plage, Kaïren devrait tenir la cloche (image ' + await img() + ')');
   verifier(!(await marche()), 'la Marche d\'onde marche déjà à la plage des épaves (niveau 2)');
   await lancer(p, 'c1_ancien_quai'); await attendre(300);
   let r = await p.evaluate(async () => {

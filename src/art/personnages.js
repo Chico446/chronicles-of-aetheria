@@ -118,7 +118,7 @@
       p.globalAlpha = 1;
     }
     if (sp) {
-      sp.setVisible(true).setPosition(Math.round(cx), Math.round(fy)).setFrame(imageKairo(k, tm))
+      sp.setVisible(true).setPosition(Math.round(cx), Math.round(fy)).setFrame(imageKairo(k, tm) + (COA.sansCloche && COA.sansCloche(p.g.scene) ? COA.KAIRO_SPRITES.sansCloche || 0 : 0))
         .setFlipX(k.face < 0).setAlpha(al).setScale(1 / Math.sqrt(k.sq), k.sq);
       // flash blanc au moment du coup, puis teinte rouge qui s'efface pendant l'image « touché »
       if (k.flashT > 0) sp.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);

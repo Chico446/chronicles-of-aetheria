@@ -171,7 +171,9 @@ def torse(s, cx, top, lean=0):
     # pan avant de veste
     s.poly([(c + 3, top), (c + 7, top), (c + 7, top + 15), (c + 4, top + 15)], 'G')
     s.line(c + 3, top + 1, c + 4, top + 14, 'g')
-    s.px(c + 6, top + 4, 'O'); s.px(c + 5, top + 5, 'm')      # emblème brodé
+    # une seule étoile à 4 branches, ivoire, sur la poitrine (REF_VALIDEES/kairen, canon 22/12)
+    for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)): s.px(c + 5 + dx, top + 5 + dy, 'i')
+    s.px(c + 5, top + 5, 'I')
     # bandoulière (épaule avant -> hanche arrière)
     s.line(c + 5, top, c - 6, top + 12, 'O', 2)
     # ceinture
@@ -218,6 +220,9 @@ def cloche(s, hx, hy, ang=90, taille=1.0):
     s.line(*P(5, -2.5), *P(7.5, -3.2), 'y'); s.px(*P(4.5, 1.5), 'Y')
 
 
+SANS_CLOCHE = False   # vrai : Kaïren avant l'épave (chapitre 1, niveau 1), main libre
+
+
 def kairen(u=(0, 0), lean=0, jB=((29, 47), (27, 54), (27, 62)), jA=((35, 47), (37, 54), (37, 62)),
            bB=((27, 34), (25, 40), (25, 45)), bA=((38, 34), (40, 40), (40, 45)),
            pans=((19, 36), (18, 40)), tete=None, cloche_ang=90, cloche_main=None, cloche_t=1.0, cloche_devant=True):
@@ -233,16 +238,18 @@ def kairen(u=(0, 0), lean=0, jB=((29, 47), (27, 54), (27, 62)), jA=((35, 47), (3
     s.rect(cx - 7, hy - 2, cx + 6, hy + 1, 'P'); s.rect(cx - 7, hy, cx - 6, hy + 1, 'p')
     torse(s, cx, top, lean)
     main = cloche_main or bA[2]
-    if not cloche_devant: cloche(s, main[0], main[1] + 1, cloche_ang, cloche_t)
+    if not cloche_devant and not SANS_CLOCHE: cloche(s, main[0], main[1] + 1, cloche_ang, cloche_t)
     bras(s, sh(bA[0]), bA[1], bA[2])
-    if cloche_devant: cloche(s, main[0], main[1] + 1, cloche_ang, cloche_t)
+    if cloche_devant and not SANS_CLOCHE: cloche(s, main[0], main[1] + 1, cloche_ang, cloche_t)
     s.stamp(tete or HEAD, cx - 8 + lean // 2, top - 16)
     foulard_col(s, cx + lean // 2, top - 3)
     s.outline()
     return s.image()
 
 
-def images():
+def images(sans_cloche=False):
+    global SANS_CLOCHE
+    SANS_CLOCHE = sans_cloche
     F = []
     # 0-1 repos (respiration), cloche pendue à la main avant
     F.append(kairen())
@@ -280,6 +287,7 @@ def images():
     # 12 touché : projeté en arrière
     F.append(kairen(u=(-3, 1), lean=-2, tete=HEAD_TOUCHE, jB=((27, 48), (23, 54), (20, 61)), jA=((33, 48), (38, 52), (41, 58)),
                     bB=((23, 34), (18, 31), (14, 27)), bA=((35, 34), (40, 30), (44, 26)), pans=((38, 47), (42, 45)), cloche_ang=150))
+    SANS_CLOCHE = False
     return F
 
 
@@ -288,9 +296,10 @@ NOMS = ['repos 1', 'repos 2', 'course 1', 'course 2', 'course 3', 'course 4', 's
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '.'
-    F = images()
-    sh = Image.new('RGBA', (T * len(F), T))
+    F = images(); F2 = images(sans_cloche=True)
+    sh = Image.new('RGBA', (T * len(F), T * 2))
     for i, im in enumerate(F): sh.alpha_composite(im, (T * i, 0))
+    for i, im in enumerate(F2): sh.alpha_composite(im, (T * i, T))
     sh.save(os.path.join(out, 'kairen_sheet_64.png'))
     ap = Image.new('RGBA', sh.size, (24, 40, 52, 255)); ap.alpha_composite(sh)
     ap.resize((sh.width * 4, sh.height * 4), Image.NEAREST).save(os.path.join(out, 'kairen_sheet_apercu.png'))

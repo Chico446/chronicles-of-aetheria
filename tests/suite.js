@@ -60,7 +60,7 @@ test('cartes : les 3 niveaux et l\'arène se chargent', async p => {
   }
 });
 
-test('pouvoirs : rien au quai principal, Onde de choc et Marche d\'onde ensuite', async p => {
+test('pouvoirs : rien au quai principal, Onde de choc au niveau 2, Marche d\'onde au niveau 3', async p => {
   await lancer(p, 'c1_quai'); await attendre(300);
   let r = await p.evaluate(async () => {
     const j = COA.jeu, k = j.pl, inp = COA.inp; inp.dp = 1; inp.ap = 1;
@@ -79,6 +79,18 @@ test('pouvoirs : rien au quai principal, Onde de choc et Marche d\'onde ensuite'
     return { onde: (j.ondesChoc || []).length > 0 || k.dashT > 0, touche: e.dead || e.hp < pv0 };
   });
   verifier(r.onde && r.touche, 'l\'Onde de choc ne repousse pas le Noyé : ' + JSON.stringify(r));
+  // Un Noyé vaincu se dissout en lumière (son âme monte)
+  r = await p.evaluate(async () => { const j = COA.jeu, e = j.enemies.find(x => !x.dead); j.killEnemy(e); await new Promise(res => setTimeout(res, 100)); return (j.ames || []).length; });
+  verifier(r > 0, 'le Noyé vaincu ne libère pas son âme');
+  // Marche d'onde : pas encore à la plage (niveau 2), apprise à l'ancien quai (niveau 3, séq. 5)
+  const marche = async () => p.evaluate(async () => {
+    const j = COA.jeu, k = j.pl; j.kZone.body.reset(k.x, k.y - 120); j.marchesOnde = [];
+    await new Promise(res => setTimeout(res, 120)); COA.inp.jp = 1;
+    await new Promise(res => setTimeout(res, 120)); return (j.marchesOnde || []).length > 0;
+  });
+  verifier(!(await marche()), 'la Marche d\'onde marche déjà à la plage des épaves (niveau 2)');
+  await lancer(p, 'c1_ancien_quai'); await attendre(300);
+  verifier(await marche(), 'pas de Marche d\'onde à l\'ancien quai');
 });
 
 test('parcours : du portail de l\'ancien quai au Collecteur, puis victoire et foulard', async p => {

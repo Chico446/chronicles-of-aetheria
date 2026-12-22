@@ -47,14 +47,15 @@ NIVEAUX = [
          plan=['calme', 'marches', ('m_mobile_h', 'barque'), 'calme', 'gouffre', 'marches', 'secret_bas', ('m_fragile', 'planche'),
                'calme', 'gouffre', 'marches', ('m_mobile_h', None), 'calme', 'marches', 'gouffre', 'secret_bas', 'calme', 'marches',
                ('m_fragile', None), 'calme', 'gouffre', 'calme']),
-    dict(cle='c1_plage', nom='La Plage des épaves', monde='breche_sec', d=2, H=22, graine=202,
+    # Niveau 2 : la cloche frappe et fait l'Onde de choc, mais la Marche d'onde n'arrive qu'au niveau 3 (séq. 5) : saut simple.
+    dict(cle='c1_plage', nom='La Plage des épaves', monde='breche_sec', d=2, H=22, graine=202, simple=True,
          ennemis={'marche': ['noye'], 'vol': [], 'tir': [], 'charge': []}, intro=TXT['cloche'],
-         plan=['plat', ('gouffre', 'eau_noire'), 'marches', ('plat', 'marche'), 'gouffre_plats', 'plat', 'tour', 'secret', ('m_mobile_h', 'barque'),
-               'plat', 'descente', 'gouffre', 'marches', 'm_tombe', 'plat', 'gouffre_plats', 'secret', 'tour', 'plat', ('m_fragile', 'planche'),
+         plan=['plat', ('gouffre', 'eau_noire'), 'marches', 'plat', 'gouffre_plats', 'plat', 'marches', 'secret_bas', ('m_mobile_h', 'barque'),
+               'plat', 'descente', 'gouffre', 'marches', 'm_tombe', 'plat', 'gouffre_plats', 'secret_bas', 'marches', 'plat', ('m_fragile', 'planche'),
                'marches', 'plat', 'gouffre', 'plat']),
     dict(cle='c1_ancien_quai', nom="L'Ancien quai", monde='breche_sec', d=3, H=22, graine=303,
          ennemis={'marche': ['noye'], 'vol': [], 'tir': [], 'charge': []}, intro=TXT['fragments'],
-         plan=['plat', 'fragment', 'gouffre_plats', 'm_fragile', 'tour', 'plat', 'fragment', 'gouffre', 'm_tombe', 'marches',
+         plan=[('plat', 'marche'), 'fragment', 'gouffre_plats', 'm_fragile', 'tour', 'plat', 'fragment', 'gouffre', 'm_tombe', 'marches',
                'gouffre_plats', 'plat', 'fragment', 'm_mobile_h', 'descente', 'tour', 'gouffre', 'plat', 'fragment', 'gouffre_plats', 'plat']),
 ]
 

@@ -44,8 +44,8 @@ test('chargement : écran titre, nom et version', async p => {
   verifier(/chapitre 1/.test(v[0]), 'version absente : ' + v[0]);
   const pt = await p.evaluate(() => ['Mère Orla', 'Tilo', 'Dargan', 'Elya', 'Kaïren', 'Nima'].filter(q => !Object.values(COA.SCENES).flat().some(L => L.qui === q && /^data:image\/png/.test(L.image || ''))));
   verifier(!pt.length, 'portraits pixel art manquants : ' + pt.join(', '));
-  const sv = await p.evaluate(() => ['souvenir:c1_quai-rune1', 'souvenir:c1_quai-rune2'].filter(c => !(COA.SCENES[c] || []).length));
-  verifier(!sv.length, 'souvenirs d\'Elya manquants : ' + sv.join(', '));
+  const sv = await p.evaluate(() => ['souvenir:c1_quai-rune1', 'souvenir:c1_quai-rune2', 'souvenir:c1_plage-rune1', 'souvenir:c1_plage-rune2'].filter(c => !(COA.SCENES[c] || []).length));
+  verifier(!sv.length, 'souvenirs manquants : ' + sv.join(', '));
   // vidéo validée E01 : rencontres du quai pendant la course, insert de la boussole « E. Sol » avant « Six ans, Elya »
   const ren = await p.evaluate(() => (COA.infoNiveau('c1_quai').rencontres || []).map(r => r.scene).filter(c => (COA.SCENES[c] || []).length));
   verifier(ren.join() === 'c1_quai:orla,c1_quai:marin,c1_quai:tilo', 'rencontres du quai : ' + ren.join());

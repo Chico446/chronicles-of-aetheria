@@ -116,18 +116,22 @@ test('esquive : au niveau 2, chaque Noyé se passe d\'un simple saut, sans pouvo
   // position de départ de chaque Noyé : il patrouille sur un sol plat d'au moins 9 cases de chaque côté
   const x0 = await p.evaluate(() => COA.jeu.enemies.map(e => [e.x, e.y + e.h]));
   const n = x0.length;
-  verifier(n >= 3 && n <= 6, 'nombre de Noyés au niveau 2 : ' + n);
+  verifier(n >= 5 && n <= 6, 'nombre de Noyés au niveau 2 : ' + n);
   for (let i = 0; i < n; i++) {
     const r = await p.evaluate(async ([i, x0, pied]) => {
       const j = COA.jeu, k = j.pl, e = j.enemies[i], inp = COA.inp, att = ms => new Promise(res => setTimeout(res, ms));
       k.hp = 3; k.inv = 0;
-      j.kZone.body.reset(Math.min(x0, e.x) - 150, pied - k.h - 2); await att(250);
+      j.kZone.body.reset(Math.min(x0, e.x) - 150, pied - k.h - 2); await att(250);   // départ à gauche du Noyé
       // le robot décide à chaque image du jeu (événement 'update'), donc indépendamment de la vitesse de la machine
       inp.kr = 1; let saute = false, fini = false;
       const robot = () => {
         const d = e.x - (k.x + k.w);
-        if (!saute && d < 56 && d > -10 && k.onGround) { inp.jp = 1; inp.kjh = 1; saute = true; }
-        if (saute && k.onGround && k.vy >= 0) inp.kjh = 0;
+        // comme un joueur : en contrebas d'un Noyé qui vient vers lui au bord de son plat, il attend qu'il reparte
+        const memeSol = Math.abs((k.y + k.h) - (e.y + e.h)) < 8;
+        inp.kr = (!saute && !memeSol && d < 150 && e.dir < 0) ? 0 : 1;
+        if (!saute && d < 56 && d > -10 && k.onGround && (memeSol || e.dir > 0)) { inp.jp = 1; inp.kjh = 1; saute = true; }
+        else if (!saute && d >= 56 && k.onGround && j.kZone.body.blocked.right) { inp.jp = 1; inp.kjh = 1; }   // marche bloquée loin du Noyé : on la monte
+        if (k.onGround && k.vy >= 0 && !inp.jp) inp.kjh = 0;
         if ((k.x > e.x + e.w + 24 && k.onGround) || k.hp < 3) fini = true;
       };
       j.events.on('update', robot);
@@ -135,9 +139,10 @@ test('esquive : au niveau 2, chaque Noyé se passe d\'un simple saut, sans pouvo
       while (!fini && performance.now() - t0 < 15000) await att(30);
       j.events.off('update', robot);
       inp.kr = 0; inp.kjh = 0;
-      return { passe: k.x > e.x + e.w + 24, hp: k.hp, x: Math.round(e.x / 32) };
+      return { passe: k.x > e.x + e.w + 24, hp: k.hp, saute, x: Math.round(e.x / 32), kx: Math.round(k.x / 32), ky: Math.round(k.y / 32), sol: k.onGround, dir: e.dir };
     }, [i, x0[i][0], x0[i][1]]);
-    verifier(r.passe && r.hp === 3, 'Noyé ' + (i + 1) + ' (case ' + r.x + ') pas esquivé d\'un saut : ' + JSON.stringify(r));
+    if (process.env.DETAIL) console.log('   Noyé', i + 1, JSON.stringify(r));
+    verifier(r.passe && r.saute && r.hp === 3, 'Noyé ' + (i + 1) + ' (case ' + r.x + ') pas esquivé d\'un saut : ' + JSON.stringify(r));
   }
 });
 

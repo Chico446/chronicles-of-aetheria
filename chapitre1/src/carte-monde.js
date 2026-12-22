@@ -144,7 +144,7 @@
     const f = kMarche ? S.course[Math.floor(t * 10) % 4] : S.repos[Math.floor(t * 2) % 2], e = R.KAIRO, y = solK(kx);
     g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(kx, y - 0.5, 8, 2, 0, 0, Math.PI * 2); g.fill();
     g.save(); g.translate(kx, y - S.piedY * e); if (kDir < 0) g.scale(-1, 1);
-    g.drawImage(im, f * S.taille, 0, S.taille, S.taille, -S.taille * e / 2, 0, S.taille * e, S.taille * e); g.restore();
+    g.drawImage(im, f * S.taille, COA.sansCloche && COA.sansCloche() && S.sansCloche ? S.taille : 0, S.taille, S.taille, -S.taille * e / 2, 0, S.taille * e, S.taille * e); g.restore();
   }
 
   function image(now) {

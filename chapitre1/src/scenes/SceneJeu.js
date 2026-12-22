@@ -499,7 +499,7 @@
           this.updParts(dt); this.updCam(dt);
           for (const z of this.secrets) z.a = approach(z.a, z.rev ? 0 : 1, dt * 1.8);
           for (const c of this.cps) if (c.on && Math.random() < 0.08) this.part({ x: c.x + (Math.random() - .5) * 10, y: c.y - 24, vy: -40, life: 0.8, s: 1.6, c: C.CY, dr: 1 });
-          if (this.portail && Math.random() < 0.3) this.part({ x: this.portail.x + (Math.random() - .5) * 50, y: this.portail.y - 34 + (Math.random() - .5) * 70, life: 0.9, s: 1.6, c: C.CW, dr: 1, toX: this.portail.x, toY: this.portail.y - 34 });
+          if (this.portail && !(COA.infoNiveau(this.niv.cle) || {}).finPonton && Math.random() < 0.3) this.part({ x: this.portail.x + (Math.random() - .5) * 50, y: this.portail.y - 34 + (Math.random() - .5) * 70, life: 0.9, s: 1.6, c: C.CW, dr: 1, toX: this.portail.x, toY: this.portail.y - 34 });
         }
         COA.ui.majChrono(); COA.ui.majEnergie();
       } else if (e === 'dying') { this.updParts(dt); this.updEnemies(dt); if (this.boss) this.updBoss(dt); }
@@ -612,7 +612,7 @@
       for (const s of this.panneaux) if (inView(s.x, 40)) COA.dessinerPanneau(pd, Hl, tm, s);
       for (const c of this.cps) if (inView(c.x, 40)) COA.dessinerSauvegarde(pd, Hl, tm, c);
       this.gPortail.clear(); const fx = this.pFx; fx.clear();
-      if (this.portail && inView(this.portail.x, 100)) COA.dessinerPortail(this.gPortail, fx, Hl, tm, this.portail);
+      if (this.portail && inView(this.portail.x, 100)) ((COA.infoNiveau(this.niv.cle) || {}).finPonton && COA.dessinerBoutPonton ? COA.dessinerBoutPonton : COA.dessinerPortail)(this.gPortail, fx, Hl, tm, this.portail);
       for (const z of this.secrets) {
         const B = z.B;
         if (inView(B.x, 200)) { pd.fillStyle = 'rgba(12,8,6,.9)'; pd.fillRect(B.x, B.y, B.w, B.h); Hl.ajoute(B.x + B.w / 2, B.y + B.h - 20, 70, C.CY, 0.12, D.DECOR_HALO); }

@@ -116,15 +116,18 @@ test('esquive : au niveau 2, chaque Noyé se passe d\'un simple saut, sans pouvo
       const j = COA.jeu, k = j.pl, e = j.enemies[i], inp = COA.inp, att = ms => new Promise(res => setTimeout(res, ms));
       k.hp = 3; k.inv = 0;
       j.kZone.body.reset(Math.min(x0, e.x) - 150, pied - k.h - 2); await att(250);
-      inp.kr = 1; let saute = false; const t0 = performance.now();
-      while (performance.now() - t0 < 10000) {
+      // le robot décide à chaque image du jeu (événement 'update'), donc indépendamment de la vitesse de la machine
+      inp.kr = 1; let saute = false, fini = false;
+      const robot = () => {
         const d = e.x - (k.x + k.w);
         if (!saute && d < 56 && d > -10 && k.onGround) { inp.jp = 1; inp.kjh = 1; saute = true; }
-        if (k.onGround && saute && inp.kjh) inp.kjh = 0;
-        if (k.x > e.x + e.w + 24 && k.onGround) break;
-        if (k.hp < 3) break;
-        await att(16);
-      }
+        if (saute && k.onGround && k.vy >= 0) inp.kjh = 0;
+        if ((k.x > e.x + e.w + 24 && k.onGround) || k.hp < 3) fini = true;
+      };
+      j.events.on('update', robot);
+      const t0 = performance.now();
+      while (!fini && performance.now() - t0 < 15000) await att(30);
+      j.events.off('update', robot);
       inp.kr = 0; inp.kjh = 0;
       return { passe: k.x > e.x + e.w + 24, hp: k.hp, x: Math.round(e.x / 32) };
     }, [i, x0[i][0], x0[i][1]]);

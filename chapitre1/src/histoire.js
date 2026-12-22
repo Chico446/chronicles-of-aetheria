@@ -146,9 +146,13 @@ COA.SCENES = {
   'souvenir:c1_quai-rune1': [
     { qui: 'Souvenir d\'Elya', texte: 'Elya recoud l\'accroc de ma veste, assise sur le ponton. « Encore un trésor ? Rapporte-moi plutôt ta peau en entier, Kaïren. »' }
   ],
-  // Fragments du niveau 2 = souvenirs de marins noyés : textes à venir du projet vidéo (vides = rien ne s'affiche)
-  'souvenir:c1_plage-rune1': [],
-  'souvenir:c1_plage-rune2': [],
+  // Fragments du niveau 2 = souvenirs de marins noyés : textes du projet vidéo, validés par okba le 22/12, à garder tels quels
+  'souvenir:c1_plage-rune1': [
+    { qui: 'Souvenir d\'un marin', texte: '« Je rentrais avant l\'orage, la cale pleine de maquereaux. Ma fille m\'attendait sur le quai avec une lanterne. Je la vois encore… mais je ne sais plus son prénom. »' }
+  ],
+  'souvenir:c1_plage-rune2': [
+    { qui: 'Souvenir d\'un marin', texte: '« On avait jeté l\'ancre trop près des vieilles chaînes. Le capitaine riait. Puis la mer s\'est retirée d\'un coup, et plus personne n\'a ri. »' }
+  ],
   'souvenir:c1_quai-rune2': [
     { qui: 'Souvenir d\'Elya', texte: 'Au bout du ponton, Elya m\'apprend à retenir mon souffle. « Compte avec moi. Un… deux… La mer n\'aime pas ceux qui paniquent. »' }
   ]

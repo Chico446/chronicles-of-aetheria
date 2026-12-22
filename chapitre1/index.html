@@ -218,7 +218,7 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
   <p class="sub">Les Marées de l'Ombre · Chapitre 1 : Brèche-Lune</p>
   <p style="margin:0">Kaïren Sol, 18 ans, récupère ce que la mer rejette dans le port de Brèche-Lune. Au fond d'une épave, il touche une cloche fissurée que personne n'aurait dû réveiller.</p>
   <div class="row"><button class="b" id="goSelect">Jouer</button><button class="b gh" id="goHelp">Commandes</button><button class="b gh" id="tJournal">Journal des morts</button><button class="b gh" id="tSauv">Sauvegarde</button><button class="b gh" id="tProg">Progression</button><button class="b gh avis">Donner mon avis</button></div>
-  <p class="note">Version <span class="ver"></span> · Phaser 4 · pixel art.</p>
+  <p class="note">Version <span class="ver"></span> · Phaser 4 · pixel art. · <a id="lienArchive" href="aetheria/" style="color:#9fe8ff">Ancienne version : Chronicles of Aetheria</a></p>
  </div>
 </section>
 
@@ -289,6 +289,8 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
 #sBoss li{margin:3px 0}
 #bossImg{width:192px;height:192px;background-repeat:no-repeat;image-rendering:pixelated;grid-row:1/4;grid-column:2}
 #sBoss .row{grid-column:1/3}
+@media(max-height:420px){#sClear .pan,#sHelp .pan,#sAvis .pan{padding:10px 18px}#sClear h2{margin:0}#sClear .sub{margin:2px 0}#sClear .stats{margin:6px 0;gap:6px}#sClear .st{padding:4px 8px}#sClear .med{margin:4px 0}#sClear .row{margin-top:6px}}
+@media(max-height:420px){#sBoss .pan{width:min(720px,100%);padding:12px 18px}#sBoss h2{font-size:24px;margin:0}#sBoss ul{font-size:13px;margin-top:2px}#sBoss li{margin:1px 0;line-height:1.3}#bossImg{transform:scale(.7);transform-origin:center;margin:-20px 0}#sBoss .row{margin-top:4px}}
 @media(max-width:520px){#sBoss .pan{grid-template-columns:1fr}#bossImg{grid-row:auto;grid-column:1;margin:0 auto}}
 </style>
 <section class="scr hide" id="sBoss">
@@ -310,6 +312,9 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
 .reg input{width:100%;accent-color:var(--acc);height:28px}
 #sBoutons .row{margin-top:8px}
 #sBoutons .b{min-height:38px;padding:7px 14px;font-size:15px}
+/* iPhone en paysage dans Safari (≈ 340 px de haut avec les barres) : l'écran titre tient sans défiler */
+.pan{max-height:calc(100dvh - 32px)}
+@media (max-height:420px){#sTitle .pan{width:min(700px,100%);padding:12px 18px}#sTitle h1{font-size:26px;margin:0}#sTitle .sub{margin:2px 0 6px}#sTitle p{font-size:14px;line-height:1.35}#sTitle .row{margin-top:8px;gap:6px}#sTitle .b{padding:7px 12px;font-size:14px}#sTitle .note{margin:6px 0 0;font-size:11px}}
 @media (max-height:500px){#sBoutons .pan{width:min(760px,100%);padding:8px 14px}#sBoutons .sub{display:none}
  .reg{grid-template-columns:104px minmax(0,1fr) 44px 104px minmax(0,1fr) 44px;font-size:13px}.reg input{height:24px}#sBoutons h2{font-size:17px}#sBoutons .row{margin-top:4px}}
 </style>
@@ -433,6 +438,7 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
 <script src="src/progression.js"></script>
 <script src="src/carte-monde.js"></script>
 <script src="src/main.js"></script>
+<script>(function () { const a = document.getElementById('lienArchive'); if (a && /\/chapitre1\//.test(location.pathname)) a.href = '../aetheria/'; })();</script>
 <script>if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>

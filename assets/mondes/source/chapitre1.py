@@ -36,7 +36,7 @@ class Gen1(N.Gen):
         """Cachette pour un saut simple : un tas de caisses (faux mur) de 2 cases cache un fragment."""
         c = s.c; c.sol(x, x + 9, g)
         c.bloc(x + 2, x + 6, g - 2, g - 1, N.FAUX if hasattr(N, 'FAUX') else 4); c.bloc(x + 7, x + 7, g - 2, g - 1)
-        c.rune(x + 4, g); c.eclats(x + 2, x + 6, g - 3, pas=2)
+        c.rune(x + 4, g)   # pas d'éclats cyan au-dessus : la cachette se repère à son visuel (caisses / barque)
         return x + 10, g
 
     def calme(s, x, g):

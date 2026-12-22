@@ -42,10 +42,16 @@ async function lancer(p, cle, avant) {
 test('chargement : écran titre, nom et version', async p => {
   const v = await p.evaluate(() => [COA.VERSION, COA.jeu.etat, COA.NIVEAUX.length, document.title, !!COA.KAIRO_SPRITES && COA.KAIRO_SPRITES.taille]);
   verifier(/chapitre 1/.test(v[0]), 'version absente : ' + v[0]);
-  const pt = await p.evaluate(() => ['Mère Orla', 'Tilo', 'Dargan', 'Elya'].filter(q => !Object.values(COA.SCENES).flat().some(L => L.qui === q && /^data:image\/png/.test(L.image || ''))));
+  const pt = await p.evaluate(() => ['Mère Orla', 'Tilo', 'Dargan', 'Elya', 'Kaïren', 'Nima'].filter(q => !Object.values(COA.SCENES).flat().some(L => L.qui === q && /^data:image\/png/.test(L.image || ''))));
   verifier(!pt.length, 'portraits pixel art manquants : ' + pt.join(', '));
   const sv = await p.evaluate(() => ['souvenir:c1_quai-rune1', 'souvenir:c1_quai-rune2'].filter(c => !(COA.SCENES[c] || []).length));
   verifier(!sv.length, 'souvenirs d\'Elya manquants : ' + sv.join(', '));
+  // vidéo validée E01 : rencontres du quai pendant la course, insert de la boussole « E. Sol » avant « Six ans, Elya »
+  const ren = await p.evaluate(() => (COA.infoNiveau('c1_quai').rencontres || []).map(r => r.scene).filter(c => (COA.SCENES[c] || []).length));
+  verifier(ren.join() === 'c1_quai:orla,c1_quai:marin,c1_quai:tilo', 'rencontres du quai : ' + ren.join());
+  const bo = await p.evaluate(() => { const L = COA.SCENES['c1_quai:apres'], i = L.findIndex(l => l.vignette), j = L.findIndex(l => /^Six ans, Elya/.test(l.texte)); return [i, j, /^data:image\/png/.test(i >= 0 ? L[i].vignette() : '')]; });
+  verifier(bo[0] >= 0 && bo[0] < bo[1] && bo[2], 'boussole « E. Sol » absente avant « Six ans, Elya » : ' + bo);
+  verifier(await p.evaluate(() => !(COA.SCENES.intro || []).some(l => l.qui === 'Mère Orla')), 'Orla doit parler sur le quai, pas dans l\'intro');
   verifier(v[1] === 'title', 'le jeu ne démarre pas sur le titre : ' + v[1]);
   verifier(v[2] === 4, 'le chapitre 1 doit avoir 3 niveaux + 1 arène : ' + v[2]);
   verifier(v[3] === 'La Cloche des Oubliés', 'titre de page : ' + v[3]);

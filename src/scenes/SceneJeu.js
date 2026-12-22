@@ -448,6 +448,11 @@
           if (COA.jouerScenes && COA.sceneAJouer(cs)) { this.etat = 'scene'; this.physics.world.pause(); COA.jouerScenes([cs], () => { if (this.etat === 'scene') { this.etat = 'play'; this.physics.world.resume(); } }); }
         }
       }
+      // Rencontres pendant la course (COA.NIVEAUX[].rencontres : [{ x: case, scene: clé }]), comme dans la vidéo de l'E01
+      const ren = (COA.infoNiveau(this.niv.cle) || {}).rencontres;
+      if (ren && COA.jouerScenes && this.etat === 'play' && !k.dead) for (const rc of ren) {
+        if (pcx >= rc.x * T && COA.sceneAJouer(rc.scene)) { this.etat = 'scene'; this.physics.world.pause(); k.vx = 0; COA.jouerScenes([rc.scene], () => { if (this.etat === 'scene') { this.etat = 'play'; this.physics.world.resume(); } }); break; }
+      }
       for (const o of this.orbs) {
         o.t += dt;
         if (o.t < 0.35) { o.vy += 900 * dt; o.x += o.vx * dt; o.y += o.vy * dt; }
@@ -613,9 +618,10 @@
       for (const c of this.cps) if (inView(c.x, 40)) COA.dessinerSauvegarde(pd, Hl, tm, c);
       this.gPortail.clear(); const fx = this.pFx; fx.clear();
       if (this.portail && inView(this.portail.x, 100)) ((COA.infoNiveau(this.niv.cle) || {}).finPonton && COA.dessinerBoutPonton ? COA.dessinerBoutPonton : COA.dessinerPortail)(this.gPortail, fx, Hl, tm, this.portail);
+      const visSecret = (COA.infoNiveau(this.niv.cle) || {}).secretVisuel;   // chapitre 1 : objets du port, ni fond sombre ni halo cyan
       for (const z of this.secrets) {
         const B = z.B;
-        if (inView(B.x, 200)) { pd.fillStyle = 'rgba(12,8,6,.9)'; pd.fillRect(B.x, B.y, B.w, B.h); Hl.ajoute(B.x + B.w / 2, B.y + B.h - 20, 70, C.CY, 0.12, D.DECOR_HALO); }
+        if (inView(B.x, 200) && !visSecret) { pd.fillStyle = 'rgba(12,8,6,.9)'; pd.fillRect(B.x, B.y, B.w, B.h); Hl.ajoute(B.x + B.w / 2, B.y + B.h - 20, 70, C.CY, 0.12, D.DECOR_HALO); }
         z.img.setAlpha(z.a).setVisible(z.a > 0.01);
       }
 

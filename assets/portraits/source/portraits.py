@@ -12,15 +12,23 @@ VISAGES = {
     'tilo':   ('tilo/tilo_ref_v1.png',     (1100, 40, 1290, 230)),
     'dargan': ('dargan/dargan_ref_v1.png', (1072, 30, 1270, 228)),   # jamais casqué (canon 22/12)
     'elya':   ('elya/elya_ref_v1.png',     (1058, 26, 1250, 218)),
+    # REF principales (portrait en pied sur décor de port) : visage recadré, ciel retiré par couleur
+    'kairen': ('kairen/kairen_ref_principale_v1.jpeg', (296, 84, 474, 262)),
+    'nima':   ('nima/nima_ref_principale_v1.jpeg',     (296, 214, 494, 412)),   # cheveux bleu argent = couleur du ciel : découpe en ovale
 }
 FOND = (11, 30, 41)          # fond des cadres (bleu nuit des bulles de scène)
 BORD = (99, 217, 234)        # liseré cyan de la cloche
 CONTOUR = (16, 12, 20)
 
-def detourer(im):
-    """Rend transparent le gris clair du fond de planche, par remplissage depuis les bords."""
+def ciel(c):
+    """Ciel du matin des REF principales : bleu pâle ou crème lumineux, peu saturé."""
+    r, g, b = c[:3]; lum = (r + g + b) / 3
+    return (lum > 165 and b >= r - 8 and max(r, g, b) - min(r, g, b) < 70) or (lum > 205 and max(r, g, b) - min(r, g, b) < 60)
+
+def detourer(im, cle=''):
+    """Rend transparent le fond (gris clair des planches, ou ciel des REF principales), par remplissage depuis les bords."""
     im = im.convert('RGBA'); w, h = im.size; px = im.load()
-    def fond(c): return c[0] > 200 and c[1] > 200 and c[2] > 200 and max(c[:3]) - min(c[:3]) < 18
+    def fond(c): return (c[0] > 200 and c[1] > 200 and c[2] > 200 and max(c[:3]) - min(c[:3]) < 18) or (cle in BORDS_CIEL and ciel(c))
     vu = set(); q = deque([(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)])
     while q:
         x, y = q.popleft()
@@ -29,10 +37,18 @@ def detourer(im):
         q.extend([(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
     return im
 
-SATURATION = {'orla': 0.85, 'dargan': 1.0}   # cheveux gris : pas de saturation, sinon ils jaunissent
+BORDS_CIEL = {'kairen'}
+OVALE = {'nima'}
+SATURATION = {'orla': 0.85, 'dargan': 1.0, 'nima': 1.8}   # cheveux gris : pas de saturation, sinon ils jaunissent
 
 def pixeliser(im, cle):
-    im = detourer(im)
+    im = detourer(im, cle)
+    if cle in OVALE:
+        im = ImageEnhance.Brightness(im).enhance(0.86)   # cheveux bleu argent : un peu assombris pour garder le détail   # garde un ovale autour de la tête et le bas (épaules), le reste devient fond
+        w, h = im.size; px = im.load()
+        for y in range(h):
+            for x in range(w):
+                if ((x - w * .5) / (w * .47)) ** 2 + ((y - h * .5) / (h * .52)) ** 2 > 1 and y < h * .8: px[x, y] = (0, 0, 0, 0)
     a = im.split()[3].resize((N, N), Image.BOX).point(lambda v: 255 if v > 110 else 0)
     rgb = Image.new('RGB', im.size, FOND); rgb.paste(im, mask=im.split()[3])
     rgb = ImageEnhance.Color(ImageEnhance.Contrast(rgb).enhance(1.2)).enhance(SATURATION.get(cle, 1.15))

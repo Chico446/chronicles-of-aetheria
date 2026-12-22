@@ -54,6 +54,13 @@
   // ---------- Tuiles pixel art (src/art/ennemis-decor-sprites.js) ----------
   // Autotile : terre (4 variantes) + couches posées selon les voisins (herbe, bords, dessous, racines).
   const SOMBRE = [0, 70, 120, 155, 175];
+  function eauLisse(g, tx, ty) {
+    const x = tx * T, y = ty * T;
+    g.fillStyle = '#2e7186'; g.fillRect(x, y + 21, T, T - 21);
+    g.fillStyle = '#8cc8d4'; g.fillRect(x, y + 21, T, 1);
+    g.fillStyle = 'rgba(248,214,168,.35)'; g.fillRect(x, y + 22, T, 2);      // reflet du ciel du matin
+    g.fillStyle = 'rgba(255,255,255,.12)'; if ((tx % 5) === 1) g.fillRect(x + 6, y + 27, 14, 1);
+  }
   function tuile(g, img, i, tx, ty) { g.drawImage(img, (i % 8) * T, (i / 8 | 0) * T, T, T, tx * T, ty * T, T, T); }
   function pxSolid(g, img, at, tx, ty, fausse) {
     const vis = v => v === 1 || v === 4;
@@ -80,6 +87,8 @@
     // Tuiles en pixel art (32 px, filtre NEAREST) : échelle 1 suffit, même rendu, 4× moins de mémoire.
     // Le décor dessiné par code (secours) garde l'échelle 2 pour rester net.
     const rs = imgTuiles(scene) ? 1 : RS;
+    // Bout du ponton (E01) : « la mer est anormalement lisse » (script séq. 1) : eau miroir sans vaguelettes sous le ponton
+    const infoN = (COA.infoNiveau && COA.infoNiveau(niv.cle)) || {}, lisse = tx => !!infoN.finPonton && tx >= niv.COLS - 24;
     for (let i = 0; i < NCH; i++) {
       const key = 'terrain-' + niv.cle + '-' + i;
       if (!scene.textures.exists(key)) {
@@ -88,7 +97,7 @@
         const a = Math.floor(i * CH / T) - 1, b = Math.ceil((i + 1) * CH / T) + 1;
         if (img) {
           g.imageSmoothingEnabled = false;
-          for (let tx = a; tx <= b; tx++) { if (tx < 0 || tx >= niv.COLS) continue; for (let ty = 0; ty < niv.ROWS; ty++) { const v = niv.grid[ty * niv.COLS + tx]; if (v === 1) pxSolid(g, img, at, tx, ty); else if (v === 2) pxPlat(g, img, at, tx, ty); else if (v === 3) tuile(g, img, 16 + (h2(tx, ty) > .5), tx, ty); } }
+          for (let tx = a; tx <= b; tx++) { if (tx < 0 || tx >= niv.COLS) continue; for (let ty = 0; ty < niv.ROWS; ty++) { const v = niv.grid[ty * niv.COLS + tx]; if (v === 1) pxSolid(g, img, at, tx, ty); else if (v === 2) pxPlat(g, img, at, tx, ty); else if (v === 3) { if (lisse(tx)) eauLisse(g, tx, ty); else tuile(g, img, 16 + (h2(tx, ty) > .5), tx, ty); } } }
           for (let tx = a; tx <= b; tx++) { if (tx < 0 || tx >= niv.COLS) continue; for (let ty = 1; ty < niv.ROWS; ty++) { if (niv.grid[ty * niv.COLS + tx] === 1 && at(tx, ty - 1) === 0) pxDecor(g, img, tx, ty - 1); } }
           scene.textures.addCanvas(key, c); net(scene, key);
           out.push({ key, x: i * CH, w: CH, h: MAPH }); continue;
@@ -129,6 +138,45 @@
   };
 
 
+  /* Chapitre 1 : cachettes dessinées comme des objets du port (pas de cyan) ; le joueur les traverse.
+     'caisses' (niveau 1) : caisses de bois, une étoile blanche à la craie, contre le poteau.
+     'barque' (niveau 2) : barque retournée, une chaîne brisée enroulée autour du poteau. */
+  COA.dessinerSecretChapitre1 = function (g, B, vis) {
+    const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(B.x + x), Math.round(B.y + y), w, h); };
+    const W = B.w, H = B.h, CONT = '#2a1a10';
+    if (vis === 'caisses') {
+      const caisse = (x, y, w, h, c1, c2) => {
+        R(x, y, w, h, CONT); R(x + 2, y + 2, w - 4, h - 4, c1);
+        for (let k = y + 2 + 7; k < y + h - 3; k += 8) R(x + 2, k, w - 4, 1, c2);           // planches
+        R(x + 2, y + 2, 3, h - 4, c2); R(x + w - 5, y + 2, 3, h - 4, c2);                     // montants
+        R(x + 2, y + 2, w - 4, 2, 'rgba(255,230,190,.25)');
+      };
+      caisse(2, H - 32, 52, 32, '#8a5d36', '#5e3d22'); caisse(54, H - 32, 52, 32, '#7d5532', '#553820');
+      caisse(106, H - 32, W - 108, 32, '#8a5d36', '#5e3d22'); caisse(30, H - 64, 54, 32, '#94673e', '#61412a');
+      caisse(84, H - 60, 44, 28, '#7d5532', '#553820');
+      // étoile à la craie (5 branches, trait blanc un peu irrégulier) sur la caisse du haut
+      const cx = B.x + 57, cy = B.y + H - 48, r1 = 9, r2 = 3.6;
+      g.strokeStyle = 'rgba(244,240,228,.92)'; g.lineWidth = 1.6; g.beginPath();
+      for (let i = 0; i <= 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? r2 : r1; const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.stroke(); g.fillStyle = 'rgba(244,240,228,.25)'; g.fill();
+    } else if (vis === 'barque') {
+      // coque retournée : quille en haut, bordés horizontaux, posée sur le sable
+      g.fillStyle = CONT; g.beginPath(); g.moveTo(B.x + 2, B.y + H); g.quadraticCurveTo(B.x + 6, B.y + 10, B.x + W / 2, B.y + 8);
+      g.quadraticCurveTo(B.x + W - 6, B.y + 10, B.x + W - 2, B.y + H); g.closePath(); g.fill();
+      g.fillStyle = '#6e4a2c'; g.beginPath(); g.moveTo(B.x + 5, B.y + H); g.quadraticCurveTo(B.x + 9, B.y + 13, B.x + W / 2, B.y + 11);
+      g.quadraticCurveTo(B.x + W - 9, B.y + 13, B.x + W - 5, B.y + H); g.closePath(); g.fill();
+      for (let k = 0; k < 5; k++) R(10 + k * 2, 20 + k * 9, W - 20 - k * 4, 1, '#4a3020');                   // bordés
+      for (let k = 0; k < 4; k++) R(14 + k * 3, 24 + k * 9, W - 28 - k * 6, 1, 'rgba(255,220,170,.18)');
+      R(W / 2 - 40, 7, 80, 3, '#3a2616'); R(W / 2 - 40, 7, 80, 1, '#8a6440');                                    // quille
+      R(W / 2 - 12, 34, 9, 5, '#2a1a10'); R(W / 2 + 18, 46, 6, 4, '#2a1a10');                                    // trous dans la coque
+      // chaîne brisée enroulée autour du poteau (à droite) ; un bout pend, cassé
+      const maillon = (x, y, vert) => { g.strokeStyle = '#3c3a40'; g.lineWidth = 2; g.strokeRect(Math.round(B.x + x), Math.round(B.y + y), vert ? 4 : 7, vert ? 7 : 4); g.strokeStyle = '#8c8a92'; g.lineWidth = 1; g.beginPath(); g.moveTo(B.x + x + 1, B.y + y + 1); g.lineTo(B.x + x + (vert ? 3 : 6), B.y + y + 1); g.stroke(); };
+      for (let k = 0; k < 4; k++) maillon(W - 14 + (k % 2) * 3, 10 + k * 7, k % 2 === 0);
+      for (let k = 0; k < 3; k++) maillon(W - 30 - k * 8, 38 + k * 2, false);
+      maillon(W - 56, 46, true);
+    }
+  };
+
   /* Plusieurs passages secrets : un groupe de faux murs voisins = une zone */
   COA.construireFauxMurs = function (scene, niv) {
     const vu = new Uint8Array(niv.COLS * niv.ROWS), zones = [];
@@ -144,10 +192,12 @@
         }
       }
       const B = { x: x1 * T, y: y1 * T, w: (x2 - x1 + 1) * T, h: (y2 - y1 + 1) * T, tx1: x1, tx2: x2, ty1: y1, ty2: y2, key: 'fauxmur-' + niv.cle + '-' + zones.length };
+      const vis = (COA.infoNiveau && (COA.infoNiveau(niv.cle) || {}).secretVisuel) || null;
       if (!scene.textures.exists(B.key)) {
         const c = toile(B.w * RS, B.h * RS), g = c.getContext('2d'), img = imgTuiles(scene);
         g.setTransform(RS, 0, 0, RS, -B.x * RS, -B.y * RS);
-        if (img) {
+        if (vis && COA.dessinerSecretChapitre1) { COA.dessinerSecretChapitre1(g, B, vis); scene.textures.addCanvas(B.key, c); net(scene, B.key); }
+        else if (img) {
           g.imageSmoothingEnabled = false;
           // seulement les cases du faux mur (les racines du dessous débordent, on les coupe)
           g.save(); g.beginPath(); g.rect(B.x, B.y, B.w, B.h); g.clip();

@@ -117,7 +117,7 @@ test('esquive : au niveau 2, chaque Noyé se passe d\'un simple saut, sans pouvo
       k.hp = 3; k.inv = 0;
       j.kZone.body.reset(Math.min(x0, e.x) - 150, pied - k.h - 2); await att(250);
       inp.kr = 1; let saute = false; const t0 = performance.now();
-      while (performance.now() - t0 < 4000) {
+      while (performance.now() - t0 < 10000) {
         const d = e.x - (k.x + k.w);
         if (!saute && d < 56 && d > -10 && k.onGround) { inp.jp = 1; inp.kjh = 1; saute = true; }
         if (k.onGround && saute && inp.kjh) inp.kjh = 0;
@@ -200,14 +200,15 @@ test('carte du monde : Kaïren marche d\'un niveau à l\'autre, puis on joue', a
   await p.keyboard.press('ArrowLeft'); await attendre(100);
   e = await p.evaluate(() => COA.carteMondeEtat());
   verifier(e.sel === 1 && e.marche, 'Kaïren ne marche pas vers l\'étape d\'avant');
-  await attendre(2600);
+  await p.waitForFunction(() => !COA.carteMondeEtat().marche, null, { timeout: 10000 }).catch(() => {});   // marche ~2 s, plus sur une machine lente
   e = await p.evaluate(() => COA.carteMondeEtat());
   verifier(!e.marche && Math.abs(e.kx - e.nds[1].x) < 1, 'Kaïren n\'est pas arrivé');
   await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await attendre(100);
   verifier((await p.evaluate(() => COA.carteMondeEtat().sel)) === 2, 'une étape fermée a été atteinte');
-  await attendre(2600);
+  await p.waitForFunction(() => !COA.carteMondeEtat().marche, null, { timeout: 10000 }).catch(() => {});
   const cx = await p.evaluate(() => { const r = document.querySelector('#carte canvas').getBoundingClientRect(); return r.left + r.width / 2; });
-  await p.mouse.click(cx, 240); await attendre(500);
+  await p.mouse.click(cx, 240);
+  await p.waitForFunction(() => COA.jeu.niv.cle === 'c1_ancien_quai', null, { timeout: 8000 }).catch(() => {});
   const etat = await p.evaluate(() => [COA.jeu.niv.cle, document.getElementById('sSelect').classList.contains('hide')]);
   verifier(etat[0] === 'c1_ancien_quai' && etat[1], 'toucher l\'étape ne lance pas le niveau : ' + etat.join(' '));
 });

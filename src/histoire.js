@@ -96,6 +96,11 @@ COA.SCENES = {
     { qui: 'Voix inconnue', texte: 'La cloche a choisi son héritier.', cote: 'droite' }
   ]
 };
+// Portraits pixel art (src/art/portraits.js, d'après REF_VALIDEES) ajoutés aux répliques de chaque personnage
+const PORTRAIT = { 'Mère Orla': 'orla', 'Tilo': 'tilo', [DA]: 'dargan', 'Elya': 'elya' };
+for (const cle in COA.SCENES) for (const L of COA.SCENES[cle]) {
+  const p = PORTRAIT[L.qui]; if (p && COA.PORTRAITS && COA.PORTRAITS[p] && !L.image) L.image = COA.PORTRAITS[p];
+}
 })();
 
 COA.PISTES = {

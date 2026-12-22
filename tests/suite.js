@@ -42,6 +42,8 @@ async function lancer(p, cle, avant) {
 test('chargement : écran titre, nom et version', async p => {
   const v = await p.evaluate(() => [COA.VERSION, COA.jeu.etat, COA.NIVEAUX.length, document.title, !!COA.KAIRO_SPRITES && COA.KAIRO_SPRITES.taille]);
   verifier(/chapitre 1/.test(v[0]), 'version absente : ' + v[0]);
+  const pt = await p.evaluate(() => ['Mère Orla', 'Tilo', 'Dargan', 'Elya'].filter(q => !Object.values(COA.SCENES).flat().some(L => L.qui === q && /^data:image\/png/.test(L.image || ''))));
+  verifier(!pt.length, 'portraits pixel art manquants : ' + pt.join(', '));
   verifier(v[1] === 'title', 'le jeu ne démarre pas sur le titre : ' + v[1]);
   verifier(v[2] === 4, 'le chapitre 1 doit avoir 3 niveaux + 1 arène : ' + v[2]);
   verifier(v[3] === 'La Cloche des Oubliés', 'titre de page : ' + v[3]);

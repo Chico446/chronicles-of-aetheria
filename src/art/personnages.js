@@ -268,6 +268,20 @@
     if (c.on) H.ajoute(x, y - 18, 26, C.CY, 0.45 + Math.sin(tm * 4) * 0.1, D.DECOR_HALO);
   };
 
+  // Bout du ponton (chapitre 1, niveau 1) : pas de portail magique, une bitte d'amarrage en bois
+  // et son cordage ; c'est là que Kaïren s'attache à la corde et plonge (scène c1_quai:apres)
+  COA.dessinerBoutPonton = function (g, fx, H, tm, P) {
+    const x = P.x + 22, y = P.y;
+    H.ajoute(x, y - 16, 40, [255, 214, 150], 0.18, D.DECOR_HALO);
+    g.fillStyle(0x2c1d12, 1); g.fillRect(x - 7, y - 30, 14, 30);
+    g.fillStyle(0x7a5332, 1); g.fillRect(x - 6, y - 29, 12, 29);
+    g.fillStyle(0xa47a4e, 1); g.fillRect(x - 6, y - 29, 3, 29);
+    g.fillStyle(0x4a3220, 1); g.fillRect(x - 8, y - 33, 16, 5);
+    g.lineStyle(2, 0xaa8858, 1);                      // cordage enroulé autour de la bitte
+    for (let i = 0; i < 3; i++) g.strokeEllipse(x, y - 12 - i * 4, 18, 5);
+    g.lineStyle(2, 0xaa8858, 1); g.beginPath(); g.moveTo(x - 8, y - 10); g.lineTo(x - 26, y - 1); g.strokePath();
+  };
+
   // Portail : g = Graphics normal, fx = Pinceau en mode lumière
   COA.dessinerPortail = function (g, fx, H, tm, P) {
     const x = P.x, y = P.y - 36;

@@ -44,7 +44,7 @@ class Gen1(N.Gen):
 
 
 NIVEAUX = [
-    dict(cle='c1_quai', nom='Le Quai principal', monde='breche', d=1, H=20, graine=101, simple=True,
+    dict(cle='c1_quai', nom='Le Quai principal', monde='breche', d=1, H=20, graine=101, simple=True, ponton=True,
          ennemis={'marche': [], 'vol': [], 'tir': [], 'charge': []}, intro=TXT['quai'],
          plan=['calme', 'marches', ('m_mobile_h', 'barque'), 'calme', 'gouffre', 'marches', 'secret_bas', ('m_fragile', 'planche'),
                'calme', 'gouffre', 'marches', ('m_mobile_h', None), 'calme', 'marches', 'gouffre', 'secret_bas', 'calme', 'marches',
@@ -97,10 +97,20 @@ def construire(cfg, dossier, verbose=True):
         if pan:
             c.sol(x, x + 3, g); c.panneau(x + 1, g, pan, TXT[pan][0], TXT[pan][1] or TXT[pan][0]); x += 4
         x, g = getattr(G, nom)(x, g)
-    W = x + 14
-    c.W = W; c.g = [row[:W] for row in c.g]
-    c.sol(x, W - 1, g); c.checkpoint(x + 2, g); c.eclats(x + 4, W - 8, g, pas=2)
-    c.au_sol('portail', W - 6, g); c.bloc(W - 2, W - 1, 0, g - 1)
+    if cfg.get('ponton'):
+        # Fin au bout du ponton (séquence vidéo 1:41-2:00) : quai, puis ponton de planches sur la mer calme ;
+        # la sortie est au bout, là où Kaïren plonge (scène c1_quai:apres).
+        W = x + 30
+        c.W = W; c.g = [row[:W] for row in c.g]
+        c.sol(x, x + 7, g); c.checkpoint(x + 2, g)
+        c.plat(x + 8, W - 1, g); c.danger(x + 8, W - 1, min(c.H - 2, g + 2))
+        c.eclats(x + 9, W - 10, g, pas=3)
+        c.obj('portail', (W - 4) * T + 16, g * T)
+    else:
+        W = x + 14
+        c.W = W; c.g = [row[:W] for row in c.g]
+        c.sol(x, W - 1, g); c.checkpoint(x + 2, g); c.eclats(x + 4, W - 8, g, pas=2)
+        c.au_sol('portail', W - 6, g); c.bloc(W - 2, W - 1, 0, g - 1)
     N.peupler(c, G, cfg)
     if cfg.get('esquive'): esquive(c, cfg['esquive'])
     ok, info = valider.valider(c)

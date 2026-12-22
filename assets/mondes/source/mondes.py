@@ -35,9 +35,9 @@ MAREES = {
                    dessus='dalle', dessus_c=((128, 88, 59), (80, 54, 36), (176, 132, 90)),
                    pendant='algues', pendant_c=(46, 113, 100), plat='bois', plat_c=((128, 88, 59), (80, 54, 36), (176, 132, 90)),
                    danger='liquide', danger_c=((46, 113, 134), (70, 150, 170), (150, 220, 230)), deco=['coquillage', 'lanterne', 'cailloux'],
-                   lueur_deco=(255, 200, 120), ciel=((128, 176, 196), (233, 224, 201)),
-                   couches=[('port_loin', (150, 176, 184)), ('port', (92, 116, 124))], particules='plumes', brume=(233, 230, 220),
-                   astre=(1000, 70, 24, (255, 244, 220)),
+                   lueur_deco=(255, 200, 120), ciel=((142, 186, 204), (248, 214, 168)),     # matin chaud (séquence vidéo validée 22/12)
+                   couches=[('port_loin', (156, 176, 180)), ('port', (96, 112, 118))], particules='plumes', brume=(246, 222, 190),
+                   astre=(300, 96, 26, (255, 214, 150)), defenses=True,                 # soleil bas du matin ; défenses de quai en corde
                    fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
     # Brèche-Lune, port à sec : la mer s'est retirée d'un coup ; sable mouillé, épaves, fissures d'eau noire
     # (Mer Inversée) ; lumière de fin de jour. Réf. : Decors_recurrents/decor_breche_lune_epave_v1.png
@@ -177,8 +177,23 @@ def chaine():
     return s
 
 
+def defenses_corde(im, cote):
+    """Défense de quai en corde (jamais de pneu) accrochée au bord d'une tuile de dessus de quai."""
+    d = ImageDraw.Draw(im); CO, CF, CC = (170, 136, 88), (112, 84, 50), (206, 176, 126)
+    x0 = 1 if cote < 0 else T - 8
+    d.line([(x0 + 3, 1), (x0 + 3, 5)], fill=CF, width=1)                       # filin d'attache
+    d.ellipse([x0, 5, x0 + 6, 17], fill=CO, outline=(44, 32, 22))               # boudin tressé
+    for y in range(7, 16, 2): d.line([(x0 + 1, y), (x0 + 5, y + 1)], fill=CF)  # torsades
+    d.point((x0 + 2, 7), fill=CC); d.point((x0 + 2, 9), fill=CC)
+    return im
+
+
 def feuille_tuiles(th):
     base = A.jeu(th)
+    if th.get('defenses'):      # tuiles de dessus avec bord gauche / droit (index 4 à 7 : g, d)
+        for i, (g, dr) in enumerate(((0, 0), (1, 0), (0, 1), (1, 1))):
+            if g: base[4 + i] = defenses_corde(base[4 + i], -1)
+            if dr: base[4 + i] = defenses_corde(base[4 + i], 1)
     ext = [fragile(th, False), fragile(th, True), mobile(th, 0), mobile(th, 1), mobile(th, 2),
            rebond(th, False), rebond(th, True), tombe(th), surface_zone(th), chaine()]
     ims = base + [e.image() for e in ext]

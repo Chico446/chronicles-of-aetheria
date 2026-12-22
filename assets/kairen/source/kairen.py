@@ -37,6 +37,8 @@ PAL = {
     'b': (78, 48, 30),      # bottes ombre
     'M': (44, 38, 40),      # cloche noir-bronze
     'm': (120, 88, 52),     # bronze (anse, bord)
+    'N': (201, 160, 76),    # boussole d'Elya (laiton)
+    'n': (122, 88, 40),
     'Y': (99, 217, 234),    # fissures cyan
     'y': (40, 150, 180),    # cyan ombre
     'F': (210, 250, 255),   # effets (sans contour)
@@ -171,6 +173,8 @@ def torse(s, cx, top, lean=0):
     # pan avant de veste
     s.poly([(c + 3, top), (c + 7, top), (c + 7, top + 15), (c + 4, top + 15)], 'G')
     s.line(c + 3, top + 1, c + 4, top + 14, 'g')
+    # boussole d'Elya (laiton) au cou, sur la chemise, sous le foulard (REF_VALIDEES/kairen, script S1E01)
+    s.px(c - 2, top + 1, 'n'); s.rect(c - 3, top + 2, c - 1, top + 4, 'N'); s.rect(c - 3, top + 4, c - 1, top + 4, 'n'); s.px(c - 2, top + 3, 'I')
     # une seule étoile à 4 branches, ivoire, sur la poitrine (REF_VALIDEES/kairen, canon 22/12)
     for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)): s.px(c + 5 + dx, top + 5 + dy, 'i')
     s.px(c + 5, top + 5, 'I')

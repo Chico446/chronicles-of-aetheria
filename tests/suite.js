@@ -62,17 +62,30 @@ test('cartes : les 3 niveaux et l\'arène se chargent', async p => {
   }
 });
 
-test('pouvoirs : rien au quai principal, Onde de choc au niveau 2, Marche d\'onde au niveau 3', async p => {
-  await lancer(p, 'c1_quai'); await attendre(300);
-  let r = await p.evaluate(async () => {
-    const j = COA.jeu, k = j.pl, inp = COA.inp; inp.dp = 1; inp.ap = 1;
-    await new Promise(res => setTimeout(res, 120));
-    return { dash: k.dashT > 0, atk: k.atkT > 0, bA: document.getElementById('bA').classList.contains('hide'), en: document.getElementById('energie').classList.contains('hide') };
+test('pouvoirs : rien aux niveaux 1 et 2 (cloche muette), Onde de choc et Marche d\'onde au niveau 3', async p => {
+  const sansCloche = async cle => {
+    await lancer(p, cle); await attendre(300);
+    const r = await p.evaluate(async () => {
+      const j = COA.jeu, k = j.pl, inp = COA.inp; inp.dp = 1; inp.ap = 1;
+      await new Promise(res => setTimeout(res, 120));
+      return { dash: k.dashT > 0, atk: k.atkT > 0, bA: document.getElementById('bA').classList.contains('hide'), en: document.getElementById('energie').classList.contains('hide') };
+    });
+    verifier(!r.dash && !r.atk, cle + ' : Kaïren utilise la cloche alors qu\'elle doit rester muette : ' + JSON.stringify(r));
+    verifier(r.bA && r.en, cle + ' : boutons CLOCHE / jauge de Résonance visibles sans la cloche');
+  };
+  const marche = async () => p.evaluate(async () => {
+    const j = COA.jeu, k = j.pl, att = ms => new Promise(res => setTimeout(res, ms)); j.marchesOnde = [];
+    for (let i = 0; i < 4 && !(j.marchesOnde || []).length; i++) {   // en l'air, hors du temps de grâce (coyote) : 2e saut = Marche d'onde
+      j.kZone.body.reset(k.x, k.y - 120); k.onGround = false; await att(60); k.coyote = 0; k.air = 0; k.buf = 0;
+      COA.inp.jp = 1; await att(150);
+    }
+    return (j.marchesOnde || []).length > 0;
   });
-  verifier(!r.dash && !r.atk, 'au quai principal, Kaïren n\'a pas encore la cloche : ' + JSON.stringify(r));
-  verifier(r.bA && r.en, 'boutons CLOCHE / jauge de Résonance visibles sans la cloche');
-  await lancer(p, 'c1_plage'); await attendre(300);
-  r = await p.evaluate(async () => {
+  await sansCloche('c1_quai');
+  await sansCloche('c1_plage');
+  verifier(!(await marche()), 'la Marche d\'onde marche déjà à la plage des épaves (niveau 2)');
+  await lancer(p, 'c1_ancien_quai'); await attendre(300);
+  let r = await p.evaluate(async () => {
     const j = COA.jeu, k = j.pl, e = j.enemies.find(x => !x.dead);
     j.kZone.body.reset(e.x - 30, e.y + e.h - k.h); k.en = 3;
     await new Promise(res => setTimeout(res, 150));
@@ -84,18 +97,34 @@ test('pouvoirs : rien au quai principal, Onde de choc au niveau 2, Marche d\'ond
   // Un Noyé vaincu se dissout en lumière (son âme monte)
   r = await p.evaluate(async () => { const j = COA.jeu, e = j.enemies.find(x => !x.dead); j.killEnemy(e); await new Promise(res => setTimeout(res, 100)); return (j.ames || []).length; });
   verifier(r > 0, 'le Noyé vaincu ne libère pas son âme');
-  // Marche d'onde : pas encore à la plage (niveau 2), apprise à l'ancien quai (niveau 3, séq. 5)
-  const marche = async () => p.evaluate(async () => {
-    const j = COA.jeu, k = j.pl, att = ms => new Promise(res => setTimeout(res, ms)); j.marchesOnde = [];
-    for (let i = 0; i < 4 && !(j.marchesOnde || []).length; i++) {   // en l'air, hors du temps de grâce (coyote) : 2e saut = Marche d'onde
-      j.kZone.body.reset(k.x, k.y - 120); k.onGround = false; await att(60); k.coyote = 0; k.air = 0; k.buf = 0;
-      COA.inp.jp = 1; await att(150);
-    }
-    return (j.marchesOnde || []).length > 0;
-  });
-  verifier(!(await marche()), 'la Marche d\'onde marche déjà à la plage des épaves (niveau 2)');
-  await lancer(p, 'c1_ancien_quai'); await attendre(300);
   verifier(await marche(), 'pas de Marche d\'onde à l\'ancien quai');
+});
+
+test('esquive : au niveau 2, chaque Noyé se passe d\'un simple saut, sans pouvoir', async p => {
+  await lancer(p, 'c1_plage'); await attendre(300);
+  // position de départ de chaque Noyé : il patrouille sur un sol plat d'au moins 9 cases de chaque côté
+  const x0 = await p.evaluate(() => COA.jeu.enemies.map(e => [e.x, e.y + e.h]));
+  const n = x0.length;
+  verifier(n >= 3 && n <= 6, 'nombre de Noyés au niveau 2 : ' + n);
+  for (let i = 0; i < n; i++) {
+    const r = await p.evaluate(async ([i, x0, pied]) => {
+      const j = COA.jeu, k = j.pl, e = j.enemies[i], inp = COA.inp, att = ms => new Promise(res => setTimeout(res, ms));
+      k.hp = 3; k.inv = 0;
+      j.kZone.body.reset(Math.min(x0, e.x) - 150, pied - k.h - 2); await att(250);
+      inp.kr = 1; let saute = false; const t0 = performance.now();
+      while (performance.now() - t0 < 4000) {
+        const d = e.x - (k.x + k.w);
+        if (!saute && d < 56 && d > -10 && k.onGround) { inp.jp = 1; inp.kjh = 1; saute = true; }
+        if (k.onGround && saute && inp.kjh) inp.kjh = 0;
+        if (k.x > e.x + e.w + 24 && k.onGround) break;
+        if (k.hp < 3) break;
+        await att(16);
+      }
+      inp.kr = 0; inp.kjh = 0;
+      return { passe: k.x > e.x + e.w + 24, hp: k.hp, x: Math.round(e.x / 32) };
+    }, [i, x0[i][0], x0[i][1]]);
+    verifier(r.passe && r.hp === 3, 'Noyé ' + (i + 1) + ' (case ' + r.x + ') pas esquivé d\'un saut : ' + JSON.stringify(r));
+  }
 });
 
 test('parcours : du portail de l\'ancien quai au Collecteur, puis victoire et foulard', async p => {

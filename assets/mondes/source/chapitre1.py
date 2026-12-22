@@ -16,6 +16,8 @@ TXT = {
     'planche': ("Planches pourries : elles cèdent sous ton poids, ne t'y attarde pas.", None),
     'cloche': ("La cloche est à toi. Bouton CLOCHE : frappe (jusqu'à 3 coups). Bouton ONDE : une Onde de choc te propulse et repousse les Noyés. Elle use ta Résonance (jauge cyan).",
                "La cloche est à toi. X : frappe (jusqu'à 3 coups). C : une Onde de choc te propulse et repousse les Noyés. Elle use ta Résonance (jauge cyan)."),
+    'muette': ("La cloche reste muette. Les Noyés remontent : saute par-dessus et rejoins Tilo, sous sa barque.",
+               "La cloche reste muette. Les Noyés remontent : saute par-dessus (Espace) et rejoins Tilo, sous sa barque."),
     'eau_noire': ("Eau noire : la Mer Inversée remonte par les fissures. N'y tombe pas.", None),
     'marche': ("En l'air, appuie encore sur SAUT : la cloche crée une Marche d'onde sous tes pieds.",
                "En l'air, appuie encore sur Espace : la cloche crée une Marche d'onde sous tes pieds."),
@@ -47,17 +49,38 @@ NIVEAUX = [
          plan=['calme', 'marches', ('m_mobile_h', 'barque'), 'calme', 'gouffre', 'marches', 'secret_bas', ('m_fragile', 'planche'),
                'calme', 'gouffre', 'marches', ('m_mobile_h', None), 'calme', 'marches', 'gouffre', 'secret_bas', 'calme', 'marches',
                ('m_fragile', None), 'calme', 'gouffre', 'calme']),
-    # Niveau 2 : la cloche frappe et fait l'Onde de choc, mais la Marche d'onde n'arrive qu'au niveau 3 (séq. 5) : saut simple.
-    dict(cle='c1_plage', nom='La Plage des épaves', monde='breche_sec', d=2, H=22, graine=202, simple=True,
-         ennemis={'marche': ['noye'], 'vol': [], 'tir': [], 'charge': []}, intro=TXT['cloche'],
+    # Niveau 2 : la cloche reste muette (l'Accord a lieu à la barque, en fin de niveau) : saut simple,
+    # aucun pouvoir, Kaïren esquive les Noyés (peu nombreux, sur du sol plat et large).
+    dict(cle='c1_plage', nom='La Plage des épaves', monde='breche_sec', d=2, H=22, graine=202, simple=True, esquive=6,
+         ennemis={'marche': ['noye'], 'vol': [], 'tir': [], 'charge': []}, intro=TXT['muette'],
          plan=['plat', ('gouffre', 'eau_noire'), 'marches', 'plat', 'gouffre_plats', 'plat', 'marches', 'secret_bas', ('m_mobile_h', 'barque'),
                'plat', 'descente', 'gouffre', 'marches', 'm_tombe', 'plat', 'gouffre_plats', 'secret_bas', 'marches', 'plat', ('m_fragile', 'planche'),
                'marches', 'plat', 'gouffre', 'plat']),
     dict(cle='c1_ancien_quai', nom="L'Ancien quai", monde='breche_sec', d=3, H=22, graine=303,
          ennemis={'marche': ['noye'], 'vol': [], 'tir': [], 'charge': []}, intro=TXT['fragments'],
-         plan=[('plat', 'marche'), 'fragment', 'gouffre_plats', 'm_fragile', 'tour', 'plat', 'fragment', 'gouffre', 'm_tombe', 'marches',
+         plan=[('plat', 'cloche'), 'fragment', ('gouffre_plats', 'marche'), 'm_fragile', 'tour', 'plat', 'fragment', 'gouffre', 'm_tombe', 'marches',
                'gouffre_plats', 'plat', 'fragment', 'm_mobile_h', 'descente', 'tour', 'gouffre', 'plat', 'fragment', 'gouffre_plats', 'plat']),
 ]
+
+
+def esquive(c, maxi):
+    """Niveau sans pouvoir (cloche muette) : on ne garde que des Noyés faciles à sauter, au milieu
+    d'un sol plat et large (9 cases libres de chaque côté), espacés d'au moins 40 cases, loin des
+    sauvegardes et des fragments, et pas plus de `maxi`."""
+    T = 32
+    def surface(x):
+        for y in range(2, c.H):
+            if c.get(x, y) in (1, 4) and all(c.get(x, y - k) == 0 for k in (1, 2, 3)): return y
+        return None
+    reperes = [o['x'] / T for o in c.objs if o['type'] in ('checkpoint', 'portail', 'rune')]
+    gardes, retires = [], []
+    for o in sorted([o for o in c.objs if o['type'] == 'noye'], key=lambda o: o['x']):
+        x = int(o['x'] // T); y = surface(x)
+        large = y is not None and all(surface(x + k) == y for k in range(-9, 10))
+        if large and len(gardes) < maxi and all(abs(x - g) >= 40 for g in gardes) and all(abs(x - r) > 8 for r in reperes):
+            gardes.append(x)
+        else: retires.append(o)
+    for o in retires: c.objs.remove(o)
 
 
 def construire(cfg, dossier, verbose=True):
@@ -79,6 +102,7 @@ def construire(cfg, dossier, verbose=True):
     c.sol(x, W - 1, g); c.checkpoint(x + 2, g); c.eclats(x + 4, W - 8, g, pas=2)
     c.au_sol('portail', W - 6, g); c.bloc(W - 2, W - 1, 0, g - 1)
     N.peupler(c, G, cfg)
+    if cfg.get('esquive'): esquive(c, cfg['esquive'])
     ok, info = valider.valider(c)
     if verbose: print(cfg['cle'], 'largeur', W, 'fragments', c.nrune, 'objets', len(c.objs), '| atteignable :', ok, info)
     c.ecrire(dossier)

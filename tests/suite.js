@@ -84,9 +84,12 @@ test('pouvoirs : rien au quai principal, Onde de choc au niveau 2, Marche d\'ond
   verifier(r > 0, 'le Noyé vaincu ne libère pas son âme');
   // Marche d'onde : pas encore à la plage (niveau 2), apprise à l'ancien quai (niveau 3, séq. 5)
   const marche = async () => p.evaluate(async () => {
-    const j = COA.jeu, k = j.pl; j.kZone.body.reset(k.x, k.y - 120); j.marchesOnde = [];
-    await new Promise(res => setTimeout(res, 120)); COA.inp.jp = 1;
-    await new Promise(res => setTimeout(res, 120)); return (j.marchesOnde || []).length > 0;
+    const j = COA.jeu, k = j.pl, att = ms => new Promise(res => setTimeout(res, ms)); j.marchesOnde = [];
+    for (let i = 0; i < 4 && !(j.marchesOnde || []).length; i++) {   // en l'air, hors du temps de grâce (coyote) : 2e saut = Marche d'onde
+      j.kZone.body.reset(k.x, k.y - 120); k.onGround = false; await att(60); k.coyote = 0; k.air = 0; k.buf = 0;
+      COA.inp.jp = 1; await att(150);
+    }
+    return (j.marchesOnde || []).length > 0;
   });
   verifier(!(await marche()), 'la Marche d\'onde marche déjà à la plage des épaves (niveau 2)');
   await lancer(p, 'c1_ancien_quai'); await attendre(300);

@@ -44,6 +44,8 @@ test('chargement : écran titre, nom et version', async p => {
   verifier(/chapitre 1/.test(v[0]), 'version absente : ' + v[0]);
   const pt = await p.evaluate(() => ['Mère Orla', 'Tilo', 'Dargan', 'Elya'].filter(q => !Object.values(COA.SCENES).flat().some(L => L.qui === q && /^data:image\/png/.test(L.image || ''))));
   verifier(!pt.length, 'portraits pixel art manquants : ' + pt.join(', '));
+  const sv = await p.evaluate(() => ['souvenir:c1_quai-rune1', 'souvenir:c1_quai-rune2'].filter(c => !(COA.SCENES[c] || []).length));
+  verifier(!sv.length, 'souvenirs d\'Elya manquants : ' + sv.join(', '));
   verifier(v[1] === 'title', 'le jeu ne démarre pas sur le titre : ' + v[1]);
   verifier(v[2] === 4, 'le chapitre 1 doit avoir 3 niveaux + 1 arène : ' + v[2]);
   verifier(v[3] === 'La Cloche des Oubliés', 'titre de page : ' + v[3]);

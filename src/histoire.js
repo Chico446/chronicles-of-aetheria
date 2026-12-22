@@ -99,12 +99,16 @@ COA.SCENES = {
     { qui: K, texte: 'Si ce port sait quelque chose sur ma sœur, j\'irai.' },
     { qui: 'Voix inconnue', texte: 'La cloche a choisi son héritier.', cote: 'droite' }
   ],
-  // Souvenirs d'Elya (fragments de mémoire du niveau 1) : textes à fournir par le projet vidéo. Vides = rien ne s'affiche.
-  'souvenir:c1_quai-rune1': [],
-  'souvenir:c1_quai-rune2': []
+  // Souvenirs d'Elya (fragments de mémoire du niveau 1) : textes du projet vidéo (LIAISON 22/12), à garder tels quels.
+  'souvenir:c1_quai-rune1': [
+    { qui: 'Souvenir d\'Elya', texte: 'Elya recoud l\'accroc de ma veste, assise sur le ponton. « Encore un trésor ? Rapporte-moi plutôt ta peau en entier, Kaïren. »' }
+  ],
+  'souvenir:c1_quai-rune2': [
+    { qui: 'Souvenir d\'Elya', texte: 'Au bout du ponton, Elya m\'apprend à retenir mon souffle. « Compte avec moi. Un… deux… La mer n\'aime pas ceux qui paniquent. »' }
+  ]
 };
 // Portraits pixel art (src/art/portraits.js, d'après REF_VALIDEES) ajoutés aux répliques de chaque personnage
-const PORTRAIT = { 'Mère Orla': 'orla', 'Tilo': 'tilo', [DA]: 'dargan', 'Elya': 'elya' };
+const PORTRAIT = { 'Mère Orla': 'orla', 'Tilo': 'tilo', [DA]: 'dargan', 'Elya': 'elya', 'Souvenir d\'Elya': 'elya' };
 for (const cle in COA.SCENES) for (const L of COA.SCENES[cle]) {
   const p = PORTRAIT[L.qui]; if (p && COA.PORTRAITS && COA.PORTRAITS[p] && !L.image) L.image = COA.PORTRAITS[p];
 }

@@ -61,19 +61,23 @@ COA.SCENES = {
     { qui: K, texte: 'Lui, il ne peut pas courir !' },
     { qui: NI, texte: 'Kaïren, tu ne sais pas ce que tu fais !', cote: 'droite' },
     { qui: K, texte: 'Jamais. C\'est ma spécialité.' },
-    { qui: NA, texte: 'La cloche sonne. Une seule note, immense. Une onde de choc cyan repousse le bras du Collecteur.' },
-    { qui: K, texte: '… D\'accord. Ça, c\'est nouveau.' },
-    { qui: NI, texte: 'Le Retour… Elle t\'a choisi. Mais tout pouvoir a un prix. Fais attention !', cote: 'droite' },
     { qui: NI, texte: '(jeu) Des Noyés remontent par les fissures du port. Tilo est coincé plus loin, sous une barque !', cote: 'droite' }
   ],
+  // Le premier Accord (séq. 5) : à la barque de Tilo, à la fin du niveau 2 joué cloche muette
+  'c1_plage:apres': [
+    { qui: NA, texte: 'Kaïren soulève la barque de toutes ses forces. Elle ne bouge pas. Au-dessus d\'eux, le bras-chaîne du Collecteur se lève.' },
+    { qui: NA, texte: 'La cloche sonne. Une seule note, immense. Une onde de choc cyan repousse le bras du Collecteur. La barque se soulève d\'un coup : Tilo se dégage.' },
+    { qui: K, texte: '… D\'accord. Ça, c\'est nouveau.' },
+    { qui: NI, texte: 'Le Retour… Elle t\'a choisi. Mais tout pouvoir a un prix. Fais attention !', cote: 'droite' }
+  ],
   'c1_ancien_quai:avant': [
-    { qui: NA, texte: 'Tilo est libre. Mais le chemin vers le quai est coupé par l\'eau noire qui remonte du fond.' },
+    { qui: NA, texte: 'Kaïren attrape Tilo par la main. Le chemin vers le quai est coupé par une fissure d\'eau noire qui remonte du fond.' },
     { qui: K, texte: 'Tilo, tu me fais confiance ?' },
     { qui: 'Tilo', texte: 'N-non…', cote: 'droite' },
     { qui: K, texte: 'Tu as raison. Accroche-toi quand même.' }
   ],
   'c1_ancien_quai:apres': [
-    { qui: NA, texte: 'Kaïren dépose Tilo sur le quai, dans les bras d\'Orla. Il se retourne : le Collecteur est sur lui.' }
+    { qui: NA, texte: 'Kaïren dépose Tilo sur le quai. Orla le met à l\'abri. Kaïren se retourne : le Collecteur est sur lui.' }
   ],
   'c1_arene:avant': [
     { qui: 'Elya', texte: 'Ne fais confiance à personne. Même pas aux Veilleurs.', cote: 'droite' },
@@ -94,7 +98,10 @@ COA.SCENES = {
     { qui: K, texte: 'Oublier, j\'ai déjà commencé. Sans vous demander votre avis.' },
     { qui: K, texte: 'Si ce port sait quelque chose sur ma sœur, j\'irai.' },
     { qui: 'Voix inconnue', texte: 'La cloche a choisi son héritier.', cote: 'droite' }
-  ]
+  ],
+  // Souvenirs d'Elya (fragments de mémoire du niveau 1) : textes à fournir par le projet vidéo. Vides = rien ne s'affiche.
+  'souvenir:c1_quai-rune1': [],
+  'souvenir:c1_quai-rune2': []
 };
 // Portraits pixel art (src/art/portraits.js, d'après REF_VALIDEES) ajoutés aux répliques de chaque personnage
 const PORTRAIT = { 'Mère Orla': 'orla', 'Tilo': 'tilo', [DA]: 'dargan', 'Elya': 'elya' };

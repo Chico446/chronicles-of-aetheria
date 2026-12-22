@@ -442,7 +442,10 @@
         if (r.got) continue;
         if (Math.hypot(pcx - r.x, pcy - r.y) < 22 && !k.dead) {
           r.got = true; this.run.runes++; if (!COA.PG.runes.includes(r.id)) { COA.PG.runes.push(r.id); COA.sauver(); }
-          COA.SFX.secret(); this.burst(r.x, r.y, 30, C.GOLD, 200); COA.ui.toast('Rune secrète trouvée !', true); COA.ui.majHUD();
+          COA.SFX.secret(); this.burst(r.x, r.y, 30, C.GOLD, 200); COA.ui.toast('Fragment de mémoire trouvé !', true); COA.ui.majHUD();
+          // Souvenir lié au fragment (COA.SCENES['souvenir:<id>'], vide tant que le projet vidéo ne l'a pas écrit)
+          const cs = 'souvenir:' + r.id;
+          if (COA.jouerScenes && COA.sceneAJouer(cs)) { this.etat = 'scene'; this.physics.world.pause(); COA.jouerScenes([cs], () => { if (this.etat === 'scene') { this.etat = 'play'; this.physics.world.resume(); } }); }
         }
       }
       for (const o of this.orbs) {

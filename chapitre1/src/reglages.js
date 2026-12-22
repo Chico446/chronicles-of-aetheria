@@ -124,9 +124,9 @@ COA.TENUES = [
 COA.NIVEAUX = [
   // Chapitre 1 « La Cloche des Oubliés » (S1E01, Brèche-Lune). pouvoirs : ce que Kaïren sait faire dans
   // ce niveau (saut toujours ; coup = frapper avec la cloche ; onde = Onde de choc ; marche = Marche d'onde).
-  // Au quai principal, il n'a pas encore remonté la cloche de l'épave.
+  // Au quai principal, il n'a pas encore remonté la cloche ; à la plage, elle reste muette jusqu'au premier Accord (fin du niveau 2).
   { cle: 'c1_quai', n: 1, nom: 'Le Quai principal', monde: 'breche', pouvoirs: [] },
-  { cle: 'c1_plage', n: 2, nom: 'La Plage des épaves', monde: 'breche_sec', pouvoirs: ['coup', 'onde'] },
+  { cle: 'c1_plage', n: 2, nom: 'La Plage des épaves', monde: 'breche_sec', pouvoirs: [] },
   { cle: 'c1_ancien_quai', n: 3, nom: "L'Ancien quai", monde: 'breche_sec', suite: 'c1_arene' },
   { cle: 'c1_arene', nom: 'Le Fond du port', monde: 'breche_sec', arene: 'Le Collecteur' }
 ];

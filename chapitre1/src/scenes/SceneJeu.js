@@ -254,7 +254,11 @@
       e.dead = true; this.run.kills++; COA.SFX.kill();
       if (e.zone) e.zone.body.enable = false;
       const cx = e.x + e.w / 2, cy = e.y + e.h / 2, n = { s: 2, b: 4, w: 1, n: 3, h: 2, p: 2, t: 4 }[e.k] || 12;
-      this.burst(cx, cy, e.k === 'g' ? 50 : 22, 'sbnht'.includes(e.k) ? C.ORA : e.k === 'w' || e.k === 'p' ? C.MAG : C.GRN, e.k === 'g' ? 280 : 200);
+      if (e.nom === 'noye') {
+        // Canon (LIAISON vidéo 22/12) : un Noyé ne meurt pas, il se dissout en lumière et son âme monte, libérée
+        this.burst(cx, cy, 26, [210, 250, 255], 90, { vy: -60 - Math.random() * 60, life: 0.7 + Math.random() * 0.5 });
+        (this.ames = this.ames || []).push({ x: cx, y: cy, t: 0, ph: Math.random() * 6.283 });
+      } else this.burst(cx, cy, e.k === 'g' ? 50 : 22, 'sbnht'.includes(e.k) ? C.ORA : e.k === 'w' || e.k === 'p' ? C.MAG : C.GRN, e.k === 'g' ? 280 : 200);
       for (let i = 0; i < n; i++) this.orbs.push({ x: cx, y: cy, vx: (Math.random() - .5) * 240, vy: -120 - Math.random() * 200, t: 0 });
       if (e.k === 'g') { this.shake(9); COA.ui.toast((e.def ? e.def.nom : 'Golem de mousse') + ' vaincu !', true); }
     }
@@ -271,7 +275,8 @@
       }
     }
     majPouvoirs(dt) {
-      for (const L of [this.marchesOnde, this.ondesChoc]) if (L) { for (const o of L) o.t += dt; }
+      for (const L of [this.marchesOnde, this.ondesChoc, this.ames]) if (L) { for (const o of L) o.t += dt; }
+      if (this.ames) this.ames = this.ames.filter(o => o.t < 1.8);
       if (this.marchesOnde) this.marchesOnde = this.marchesOnde.filter(o => o.t < 0.45);
       if (this.ondesChoc) this.ondesChoc = this.ondesChoc.filter(o => o.t < 0.4);
     }
@@ -282,6 +287,11 @@
         g.lineStyle(1, 0xd2faff, a * 0.8).strokeEllipse(m.x, m.y, w * 0.55, 4);
         g.fillStyle(0x63d9ea, a * 0.35).fillEllipse(m.x, m.y, w, 8);
         Hl.ajoute(m.x, m.y, 22, [99, 217, 234], a * 0.6, COA.PROF.PARTICULES_HALO);
+      }
+      for (const o of this.ames || []) {   // âme d'un Noyé libéré : une petite lumière qui monte en ondulant
+        const u = o.t / 1.8, a = u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85, x = o.x + Math.sin(o.ph + o.t * 4) * 5, y = o.y - o.t * 46;
+        g.fillStyle(0xd2faff, a).fillCircle(x, y, 2.5); g.fillStyle(0x9fb8ff, a * 0.5).fillCircle(x, y + 4, 1.6);
+        Hl.ajoute(x, y, 16, [180, 220, 255], a * 0.7, COA.PROF.PARTICULES_HALO);
       }
       for (const o of this.ondesChoc || []) {
         const u = o.t / 0.4, r = 14 + u * R.ONDE_RAYON;

@@ -89,7 +89,7 @@ COA.R.BOSS = {
    Repère : un premier passage des 11 niveaux rapporte environ 3 500 éclats ;
    tout acheter coûte 3 430 éclats, les tenues servent à dépenser le reste. */
 /* Numéro de version affiché (écran titre, pause, formulaire d'avis) : à changer à chaque mise en ligne */
-COA.VERSION = 'chapitres 1 à 5 (essai) · 25/12/2026';
+COA.VERSION = 'chapitres 1 à 6 (essai) · 25/12/2026';
 /* Lien du formulaire de retours (Tally ou Google Forms, à créer par okba). Vide = le bouton copie les infos de version. */
 COA.AVIS_URL = '';
 
@@ -150,7 +150,12 @@ COA.NIVEAUX = [
   // seule la Marche d'onde pour grimper pendant que l'eau noire monte.
   { cle: 'c5_route', n: 13, nom: 'La Route côtière', monde: 'falaise', secretVisuel: 'caisses' },
   { cle: 'c5_village', n: 14, nom: 'Pierre-Basse', monde: 'pierre_basse', secretVisuel: 'barque' },
-  { cle: 'c5_tour', n: 15, nom: 'La Tour de treuil', monde: 'pierre_basse', pouvoirs: ['marche'], finPonton: true }
+  { cle: 'c5_tour', n: 15, nom: 'La Tour de treuil', monde: 'pierre_basse', pouvoirs: ['marche'], finPonton: true },
+  // Chapitre 6 « Le Poids des noms » (S1E06) : ni ennemi ni boss (les échos ne sont pas hostiles). Dans le dépôt, pas de cloche :
+  // le moindre tintement fait paniquer les échos (« Pas de cloche. Parle-leur. »).
+  { cle: 'c6_tempete', n: 16, nom: 'La Côte dans la tempête', monde: 'tempete', secretVisuel: 'caisses' },
+  { cle: 'c6_depot', n: 17, nom: 'Le Dépôt maritime', monde: 'depot', pouvoirs: [], secretVisuel: 'caisses' },
+  { cle: 'c6_echos', n: 18, nom: "L'Écho des absents", monde: 'depot', pouvoirs: [] }
 ];
 /* Les 22 niveaux de la bêta 0.12 (Aetheria) restent dans niveaux/ et assets/ comme réserve de mécaniques. */
 // Kaïren sans la cloche (avant l'épave) : dans un niveau marqué sansCloche ; sur la carte, tant que ce niveau n'est pas fait

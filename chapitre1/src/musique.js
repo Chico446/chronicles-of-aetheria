@@ -25,6 +25,8 @@
     cap:       { r: 50, g: 'dorien',   bpm: 70,  acc: [0, 5, 3, 5], mel: 'sine',     arp: 'sine',     bas: 'triangle', bat: 0, s: 199 },
     phare_inverse:{ r: 57, g: 'mineur', bpm: 66, acc: [0, 6, 3, 5], mel: 'sine',    arp: 'triangle', bas: 'sine',     bat: 0, s: 211 },
     pierre_basse:{ r: 52, g: 'mineur', bpm: 88,  acc: [0, 5, 6, 4], mel: 'triangle', arp: 'sine',     bas: 'triangle', bat: 1, s: 223 },
+    tempete:   { r: 47, g: 'phrygien', bpm: 118, acc: [0, 1, 5, 4], mel: 'sawtooth', arp: 'triangle', bas: 'sawtooth', bat: 2, s: 229 },
+    depot:     { r: 50, g: 'mineur',   bpm: 62,  acc: [0, 6, 5, 3], mel: 'sine',     arp: 'sine',     bas: 'sine',     bat: 0, s: 233 },
     breche_soir:{ r: 53, g: 'mineur',  bpm: 104, acc: [0, 3, 5, 4], mel: 'triangle', arp: 'sine',     bas: 'triangle', bat: 1, s: 179 },
     boss:      { r: 45, g: 'mineur',   bpm: 146, acc: [0, 5, 6, 4], mel: 'square',   arp: 'sawtooth', bas: 'sawtooth', bat: 2, s: 131 }
   };

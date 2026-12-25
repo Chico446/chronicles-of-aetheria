@@ -152,8 +152,8 @@ test('parcours : du portail de l\'ancien quai au Collecteur, puis victoire et fo
   // la scène de fin du niveau 3 (Orla met Tilo à l'abri) doit se jouer avant l'arène, malgré l'enchaînement direct
   await p.evaluate(() => { const PG = COA.PG; PG.scenesVues = PG.scenesVues.filter(c => c !== 'c1_ancien_quai:apres' && c !== 'c1_arene:avant'); });
   await p.evaluate(() => { const j = COA.jeu; j.kZone.body.reset(j.portail.x, j.portail.y - 30); });
-  await p.waitForFunction(() => COA.sceneEnCours() && /\S/.test(document.querySelector('#scene .texte').textContent), null, { timeout: 8000 }).catch(() => {});
-  await attendre(1200);
+  // le texte s'écrit lettre à lettre : on attend la phrase entière (la machine de CI est lente)
+  await p.waitForFunction(() => COA.sceneEnCours() && /Orla le met à l'abri/.test(document.querySelector('#scene .texte').textContent), null, { timeout: 8000 }).catch(() => {});
   const tx = await p.evaluate(() => document.querySelector('#scene .texte').textContent);
   verifier(/Orla le met à l'abri/.test(tx), 'scène de fin du niveau 3 absente : ' + tx);
   await p.click('#scene .passer');

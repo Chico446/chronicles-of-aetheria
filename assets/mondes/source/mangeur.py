@@ -1,7 +1,7 @@
 """Le Mangeur de noms (S1E07 « L'Île sans ombre »), boss du chapitre 7, regard vers la DROITE.
-Fiche décrite par le projet vidéo (REF_VALIDEES, image pas encore vue côté jeu) : masse de filets d'environ 3,5 m,
-visages pâles pris dans les mailles, lueur bleu glacé. Silhouette choisie par okba le 25/12 : B « la voile dressée »
-(planche /mnt/project-files/propositions/mangeur_de_noms_v1.png). Feuille 128 px, pieds rangée 125 :
+Dessiné d'après la REF validée (Projet vidéo/00_SERIE/REF_VALIDEES/mangeur_de_noms/mangeur_de_noms_ref_v1.png, vue le 25/12) :
+géant de bois flotté, capuche de toile, masque de bois aux yeux bleu glacé, cage thoracique ouverte sur un cœur bleu,
+bras enroulés de cordes, jupe bleue déchirée, ceinture de flotteurs, masques pâles accrochés aux filets. Feuille 128 px, pieds rangée 125 :
 0-1 repos, 2 annonce, 3 attaque (bras de filets levés), 4 épuisé (affaissé, lueur exposée), 5 vaincu (filet qui coule).
 Projectile « filet » 16 px (4 images)."""
 import sys, os, math, random
@@ -9,77 +9,160 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from px import Spr
 from PIL import Image
 
-FI, FId, FIl = (78, 88, 92), (46, 54, 60), (120, 132, 134)
-FL, FLc = (200, 150, 70), (240, 200, 120)
-VIS, VISd, BOU = (214, 226, 232), (150, 168, 180), (40, 50, 60)
-GL, GLc, GLo = (90, 170, 235), (190, 235, 255), (50, 110, 170)
+# Couleurs relevées sur mangeur_de_noms_ref_v1.png (Projet vidéo/00_SERIE/REF_VALIDEES/mangeur_de_noms/, validée par okba)
+BO, BOd, BOl = (112, 92, 72), (70, 56, 44), (150, 128, 100)       # bois flotté (corps, bras)
+CA, CAd, CAl = (206, 192, 158), (156, 142, 110), (232, 222, 192)  # capuche de toile
+MA, MAd = (138, 112, 84), (96, 76, 58)                              # masque de bois
+JU, JUd = (54, 70, 100), (34, 44, 68)                               # jupe de toile bleue déchirée
+CO, COd = (176, 138, 88), (120, 92, 58)                             # cordes
+FL, FLc = (168, 104, 62), (206, 146, 96)                            # flotteurs en liège
+FI, FId, FIl = (78, 88, 92), (46, 54, 60), (120, 132, 134)         # filets (projectile)
+VIS, VISd, BOU = (222, 226, 222), (160, 166, 164), (40, 44, 50)    # masques pâles accrochés
+GL, GLc, GLo = (90, 170, 235), (200, 240, 255), (50, 110, 170)
+VIO = (150, 130, 220)
 RED = (255, 80, 70)
 T = 128; F = T - 3
 
 
-def maille(s, pas=7, c=FIl):
-    for y in range(T):
-        for x in range(T):
-            if s.get(x, y) and s.get(x - 2, y) and s.get(x + 2, y) and ((x + y) % pas == 0 or (x - y) % pas == 0): s.px(x, y, c)
-
-
-def visage(s, x, y, r=4, ouvert=True, oeil=None):
-    s.ell(x, y, r, r + 1, VIS); s.px(x - 2, y - 1, oeil or VISd); s.px(x + 2, y - 1, oeil or VISd)
-    if ouvert: s.ell(x, y + 2, 1, 2 if r > 3 else 1, BOU)
-    else: s.line(x - 1, y + 2, x + 1, y + 2, VISd)
+def maille(s, x0, y0, x1, y1, pas=5, c=BOd):
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            if s.get(x, y) and ((x + y) % pas == 0 or (x - y) % pas == 0): s.px(x, y, c)
 
 
 def lueur(s, x, y, r, c=GL):
-    s.ell(x, y, r + 3, r + 3, GLo); s.ell(x, y, r, r, c); s.ell(x - 1, y - 1, max(1, r // 2), max(1, r // 2), GLc)
+    s.ell(x, y, r + 2, r + 2, GLo); s.ell(x, y, r, r, c); s.ell(x, y - 1, max(1, r // 2), max(1, r // 2), GLc)
 
 
 def flotteurs(s, pts):
-    for x, y in pts: s.ell(x, y, 3, 2, FL); s.px(x - 1, y - 1, FLc)
+    for x, y in pts: s.ell(x, y, 3, 2, FL); s.px(x - 1, y - 1, FLc); s.px(x + 2, y + 1, COd)
+
+
+def bras(s, pts, w0=8, w1=6, cordes=True):
+    """bras de bois flotté (épaule, coude, poignet), enroulé de cordes"""
+    for k in range(len(pts) - 1):
+        w = w0 if k == 0 else w1
+        s.line(pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1], BOd, w + 2)
+    for k in range(len(pts) - 1):
+        w = w0 if k == 0 else w1
+        s.line(pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1], BO, w)
+        s.line(pts[k][0] - 1, pts[k][1], pts[k + 1][0] - 1, pts[k + 1][1], BOl, 1)
+    if cordes:
+        for k in range(len(pts) - 1):
+            (ax, ay), (bx, by) = pts[k], pts[k + 1]
+            n = 4
+            for t in range(1, n):
+                x, y = ax + (bx - ax) * t / n, ay + (by - ay) * t / n
+                s.line(x - 4, y - 2, x + 4, y + 2, CO, 2); s.line(x - 4, y, x + 4, y + 4, COd)
+
+
+def main(s, x, y, sens=1, ouverte=False):
+    """main griffue, doigts vers le bas (ou vers l'avant si ouverte)"""
+    s.ell(x, y, 5, 4, BO)
+    for d in (-4, -1, 2, 5):
+        if ouverte: s.line(x + 3 * sens, y + d // 2, x + 11 * sens, y + d * 2 // 2 - 2, BOd, 2)
+        else: s.line(x + d, y + 2, x + d * 1.4, y + 10, BOd, 2)
+
+
+def capuche(s, cx, ty, larg=28, oeil=GLc):
+    """capuche de toile déchirée retombant sur les épaules ; masque de bois long, yeux bleu glacé"""
+    s.poly([(cx - 2, ty), (cx + 6, ty + 1), (cx + 12, ty + 10), (cx + 16, ty + 20), (cx + larg, ty + 26), (cx + larg - 2, ty + 31),
+            (cx + larg - 7, ty + 28), (cx + larg - 10, ty + 34), (cx + 14, ty + 30), (cx + 8, ty + 36), (cx + 2, ty + 31), (cx - 6, ty + 35),
+            (cx - 12, ty + 29), (cx - 18, ty + 33), (cx - larg + 4, ty + 29), (cx - larg, ty + 31), (cx - larg + 1, ty + 25),
+            (cx - 16, ty + 20), (cx - 12, ty + 8), (cx - 7, ty + 2)], CA)
+    s.poly([(cx + 12, ty + 12), (cx + 16, ty + 20), (cx + larg - 1, ty + 27), (cx + larg - 8, ty + 29), (cx + 12, ty + 27)], CAd)
+    s.poly([(cx - larg + 2, ty + 27), (cx - 16, ty + 22), (cx - 14, ty + 30)], CAd)
+    s.line(cx - 4, ty + 3, cx - 10, ty + 14, CAl); s.px(cx + 3, ty + 1, CAl)
+    s.ell(cx, ty + 15, 6, 9, (24, 22, 26))                   # creux de la capuche
+    s.ell(cx, ty + 16, 5, 8, MA)                             # masque de bois
+    s.line(cx + 4, ty + 11, cx + 4, ty + 23, MAd); s.line(cx - 1, ty + 9, cx - 1, ty + 24, MAd)
+    for ex in (cx - 1, cx + 3):                              # fentes des yeux, bleu glacé
+        s.rect(ex - 1, ty + 14, ex, ty + 15, oeil); s.px(ex - 1, ty + 13, GL)
+    for x in (cx - 14, cx - 4, cx + 9, cx + 20):            # lambeaux
+        s.line(x, ty + 30, x + 1, ty + 37, CAd)
+
+
+def masque_pale(s, x, y):
+    s.ell(x, y, 3, 4, VIS); s.px(x - 1, y - 1, BOU); s.px(x + 1, y - 1, BOU); s.ell(x, y + 2, 1, 1, BOU); s.px(x + 2, y + 3, VISd)
+
+
+def jupe(s, cx, y0, dy=0):
+    bas = [(cx + 24, F - 14), (cx + 20, F - 4), (cx + 14, F - 12), (cx + 8, F - 2), (cx + 2, F - 10), (cx - 4, F - 1),
+           (cx - 10, F - 11), (cx - 16, F - 3), (cx - 22, F - 12), (cx - 26, F - 6)]
+    s.poly([(cx - 18, y0), (cx + 18, y0)] + bas, JU)
+    s.poly([(cx + 6, y0 + 2), (cx + 18, y0)] + bas[:4], JUd)
+    for x in (cx - 18, cx - 8, cx + 4, cx + 14):          # filets et algues qui pendent jusqu'au sol
+        s.line(x, F - 8, x + 2, F, FIl); s.line(x + 3, F - 10, x + 1, F, (70, 96, 60))
+    for x, y in ((cx - 10, y0 + 14), (cx + 8, y0 + 22), (cx - 2, y0 + 30)): s.ell(x, y, 1, 1, (150, 160, 170))   # coquillages
+
+
+def debout(s, etat, dy):
+    cx = 62; at = etat == 'attaque'; an = etat == 'annonce'
+    ep = F - 90 + dy                                         # ligne des épaules
+    jupe(s, cx, F - 50 + dy // 2)
+    # bras gauche (arrière-plan) puis torse
+    if an: bras(s, [(cx - 22, ep + 4), (cx - 40, ep - 8), (cx - 50, ep - 26)])
+    else: bras(s, [(cx - 22, ep + 4), (cx - 36, ep + 36), (cx - 40, F - 18)])
+    s.poly([(cx - 26, ep), (cx + 26, ep), (cx + 18, ep + 26), (cx + 14, F - 48 + dy // 2), (cx - 14, F - 48 + dy // 2), (cx - 18, ep + 26)], BO)
+    s.poly([(cx + 8, ep), (cx + 26, ep), (cx + 18, ep + 26), (cx + 14, F - 48 + dy // 2), (cx + 6, F - 48)], BOd)
+    # cage thoracique ouverte, cœur bleu glacé
+    s.ell(cx, ep + 22, 11, 10, (26, 26, 34))
+    for k in range(4): s.line(cx - 11, ep + 15 + k * 4, cx + 11, ep + 15 + k * 4, BOl if k % 2 == 0 else BO)
+    s.line(cx, ep + 12, cx, ep + 34, BOd, 2)
+    lueur(s, cx + 1, ep + 22, 6 if an else 4, RED if an else GL)
+    maille(s, cx - 26, ep - 2, cx + 26, ep + 12, 6, CO)
+    s.line(cx - 24, ep + 10, cx + 24, ep + 10, COd)
+    # ceinture de corde et flotteurs
+    yb = F - 50 + dy // 2
+    s.line(cx - 18, yb, cx + 18, yb + 1, CO, 3); s.line(cx - 18, yb + 3, cx + 18, yb + 4, COd, 1)
+    flotteurs(s, ((cx - 20, yb + 2), (cx + 20, yb + 3), (cx - 6, yb + 4), (cx + 8, yb + 4)))
+    # bras droit (premier plan)
+    if at:
+        bras(s, [(cx + 22, ep + 4), (cx + 44, ep + 2), (cx + 58, ep - 6)]); main(s, cx + 60, ep - 6, 1, True)
+    elif an:
+        bras(s, [(cx + 22, ep + 4), (cx + 40, ep - 8), (cx + 50, ep - 26)]); main(s, cx + 50, ep - 30, 1, True)
+    else:
+        bras(s, [(cx + 22, ep + 4), (cx + 38, ep + 36), (cx + 42, F - 18)]); main(s, cx + 42, F - 16)
+    if not an: main(s, cx - 40, F - 16)
+    else: main(s, cx - 50, ep - 30, -1, True)
+    capuche(s, cx, ep - 24, 30, RED if (an or at) else GLc)
+    masque_pale(s, cx - 20, ep + 8)
+    if etat != 'attaque':                                    # eau qui goutte
+        for x in (cx - 38, cx + 44, cx - 4): s.px(x, F - 2, GL); s.px(x, F - 4, GLc)
+
+
+def rampant(s):
+    """épuisé : à quatre pattes comme sur la REF, cœur à nu"""
+    cx = 60; y = F - 34
+    jupe_pts = [(cx - 34, y - 2), (cx - 10, y - 6), (cx - 12, F - 10), (cx - 22, F - 4), (cx - 30, F - 12), (cx - 42, F - 6)]
+    s.poly(jupe_pts, JU)
+    bras(s, [(cx + 8, y + 2), (cx + 2, F - 12)], 7, 6, False); main(s, cx + 2, F - 8)
+    s.poly([(cx - 34, y - 4), (cx + 22, y - 12), (cx + 28, y + 8), (cx - 30, y + 14)], BO)
+    maille(s, cx - 34, y - 14, cx + 28, y + 2)
+    s.ell(cx - 2, y + 8, 9, 6, (26, 26, 34)); lueur(s, cx - 2, y + 8, 6)
+    bras(s, [(cx + 24, y), (cx + 40, F - 12)], 7, 6, False); main(s, cx + 42, F - 8)
+    capuche(s, cx + 34, y - 22, 20)
+    for k, (x, yy) in enumerate(((cx - 20, y - 30), (cx + 2, y - 36), (cx + 20, y - 28))):   # fumée violette
+        s.line(x, yy + 12, x + 4, yy, VIO, 1, fx=True); s.px(x + 4, yy - 1, (200, 190, 240), fx=True)
 
 
 def mangeur(etat):
-    s = Spr(T, T); r = random.Random(7)
-    if etat == 'vaincu':     # le filet retombe et coule, les visages s'apaisent
-        s.poly([(10, F), (24, F - 14), (50, F - 20), (80, F - 18), (106, F - 12), (120, F)], FId)
-        s.poly([(18, F), (30, F - 10), (60, F - 14), (98, F - 8), (112, F)], FI); maille(s)
-        for x in (36, 60, 86): visage(s, x, F - 8, 3, False)
-        flotteurs(s, ((28, F - 12), (72, F - 16), (100, F - 9)))
+    s = Spr(T, T)
+    if etat == 'vaincu':     # effondré, il se défait : souvenirs libérés
+        y = F - 10
+        s.poly([(14, F), (30, y - 4), (70, y - 8), (100, y - 2), (116, F)], JU)
+        bras(s, [(70, y - 4), (96, y - 20), (112, y - 34)], 6, 5, True)
+        s.poly([(24, F), (36, y - 10), (74, y - 12), (82, F)], BO)
+        lueur(s, 52, y - 4, 3)
+        capuche(s, 30, y - 30, 18)
+        flotteurs(s, ((90, F - 3), (100, F - 2)))
         s.outline()
-        for x, y in ((40, 70), (62, 52), (84, 64), (52, 34), (76, 26)):    # souvenirs libérés
-            s.ell(x, y, 3, 3, (200, 240, 255), fx=True); s.px(x, y - 5, (150, 220, 255), fx=True)
+        for x, yy in ((40, 70), (62, 52), (84, 64), (52, 34), (76, 26)):
+            s.ell(x, yy, 3, 3, (200, 240, 255), fx=True); s.px(x, yy - 5, (150, 220, 255), fx=True)
         return s.image()
-    br = 2 if etat == 'repos1' else 0
-    k = 16 if etat == 'epuise' else 0         # affaissé
-    at = etat == 'attaque'; an = etat == 'annonce'
-    dy = br + k; cx = 64
-    # corps : voile de filets dressée
-    s.poly([(cx - 30, F), (cx - 40, F - 60 + dy), (cx - 24, F - 104 + dy), (cx, F - 118 + dy), (cx + 24, F - 104 + dy),
-            (cx + 40, F - 60 + dy), (cx + 30, F), (cx + 16, F - 8), (cx, F), (cx - 16, F - 8)], FId)
-    s.poly([(cx - 22, F - 6), (cx - 28, F - 58 + dy), (cx - 16, F - 96 + dy), (cx, F - 108 + dy), (cx + 16, F - 96 + dy),
-            (cx + 28, F - 58 + dy), (cx + 22, F - 6)], FI)
-    # bras de filets
-    if at:     # levés, prêts à ramasser / lancer
-        s.line(cx - 24, F - 74 + dy, cx - 46, F - 104, FId, 6); s.line(cx - 46, F - 104, cx - 58, F - 112, FId, 4)
-        s.line(cx + 24, F - 74 + dy, cx + 50, F - 100, FId, 6); s.line(cx + 50, F - 100, cx + 62, F - 106, FId, 4)
-    elif etat == 'epuise':   # pendants, au sol
-        s.line(cx - 26, F - 50, cx - 50, F - 10, FId, 5); s.line(cx - 50, F - 10, cx - 58, F, FId, 3)
-        s.line(cx + 26, F - 50, cx + 50, F - 10, FId, 5); s.line(cx + 50, F - 10, cx + 58, F, FId, 3)
-    else:
-        s.line(cx - 24, F - 70 + dy, cx - 46, F - 40, FId, 6); s.line(cx - 46, F - 40, cx - 52, F - 4, FId, 5)
-        s.line(cx + 24, F - 70 + dy, cx + 50, F - 44, FId, 6); s.line(cx + 50, F - 44, cx + 56, F - 6, FId, 5)
-        for x in (-56, -52, -48): s.line(cx - 52, F - 4, cx + x, F, FIl)
-        for x in (52, 56, 60): s.line(cx + 56, F - 6, cx + x, F, FIl)
-    maille(s)
-    # lueur bleu glacé (le « garde-manger ») : plus grande quand il est épuisé
-    lueur(s, cx, F - 62 + dy, 12 if etat == 'epuise' else 8, RED if an else GL)
-    # visages pris dans les mailles ; celui du haut sert de tête
-    oeil = RED if (an or at) else None
-    visage(s, cx, F - 92 + dy, 6, True, oeil)
-    for x, y in ((cx - 16, F - 72), (cx + 16, F - 76), (cx - 12, F - 40), (cx + 12, F - 36), (cx, F - 18)):
-        visage(s, x, y + (dy if y < F - 50 else 0), 4, r.random() < .6)
-    if not at and etat != 'epuise':
-        visage(s, cx - 46, F - 40, 3, True); visage(s, cx + 50, F - 44, 3, True)
-    flotteurs(s, ((cx - 20, F - 100 + dy), (cx + 20, F - 98 + dy), (cx - 6, F - 52 + dy), (cx + 8, F - 24)))
+    if etat == 'epuise':
+        rampant(s); s.outline(); return s.image()
+    debout(s, etat, 2 if etat == 'repos1' else 0)
     s.outline()
     return s.image()
 

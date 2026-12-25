@@ -410,7 +410,7 @@ test('appli : de la colline à la citerne, puis Mangeur de noms vaincu', async (
   await f.waitForFunction(() => COA.jeu.niv.cle === 'c7_citerne' && COA.jeu.boss, null, { timeout: LENT });
   await f.evaluate(() => { const j = COA.jeu; j.etat = 'play'; j.physics.world.resume(); COA.ui.show(null); j.pl.hp = 999; j.vaincreBossMonde(); });
   // la scène de fin du script se joue avant l'écran de fin de l'appli
-  await f.waitForFunction(() => { const b = document.querySelector('#scene:not(.hide) .passer'); return b && (b.click(), true); }, null, { timeout: LENT });
+  await f.waitForFunction(() => { const b = document.querySelector('#scene:not(.hide) .passer'); return b && (setTimeout(() => b.click(), 100), true); }, null, { timeout: LENT });
   await a.waitForSelector('#fin:not([hidden])', { timeout: LENT });
   const r = await a.evaluate(() => [document.getElementById('finTitre').textContent, document.getElementById('finTexte').textContent, JSON.parse(localStorage.getItem('cloche-appli-v1')).faites.join()]);
   verifier(r[0] === 'Boss vaincu' && /Chapitre 7 terminé/.test(r[1]) && /c7_colline,c7_citerne/.test(r[2]), 'fin de la citerne : ' + JSON.stringify(r));
@@ -431,7 +431,7 @@ test('appli web : sans vidéo, le jeu raconte l\'épisode 1, aucun fichier manqu
   await f.waitForFunction(() => COA.jeu.niv.cle === 'c1_quai' && document.querySelector('#scene:not(.hide) .texte'), null, { timeout: LENT });
   verifier(await f.evaluate(() => ['c1_quai:orla', 'c1_quai:marin', 'c1_quai:tilo', 'c1_quai:apres'].every(COA.sceneAJouer)), 'des scènes de l\'épisode 1 seraient sautées');
   await f.evaluate(() => { document.querySelector('#scene .passer').click(); COA.finPartie('c1_quai', { cr: 5, time: 90 }); COA.sauver(); COA.ui.ecranVictoire({ time: 90, cr: 5, gain: 5 }, 0, 0, 'c1_quai'); });
-  await f.waitForFunction(() => { const b = document.querySelector('#scene:not(.hide) .passer'); return b && (b.click(), true); }, null, { timeout: LENT });
+  await f.waitForFunction(() => { const b = document.querySelector('#scene:not(.hide) .passer'); return b && (setTimeout(() => b.click(), 100), true); }, null, { timeout: LENT });
   await a.waitForSelector('#fin:not([hidden])', { timeout: LENT });
   verifier(/niveau 2/.test(await a.textContent('#finSuite')) && !/acte/i.test(await a.textContent('#finTexte')), 'suite du niveau 1 : ' + await a.textContent('#fin'));
   verifier(!err.length, 'erreurs : ' + err.join(' | ')); await ctx.close();

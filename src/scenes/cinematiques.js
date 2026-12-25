@@ -63,3 +63,50 @@
     return arreter;
   };
 })();
+
+/* Gros plans pixel art des scènes (vignettes, 64 px, dessinés une fois) :
+   cloche de l'épave (séquence 2 validée) éteinte puis allumée au toucher, et Collecteur qui se dresse (séquence 4). */
+(function () {
+  const cache = {};
+  function toile(fn) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); fn(g, (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); }); return c.toDataURL(); }
+  function cloche(allumee) {
+    return toile((g, R) => {
+      // poche d'air : bois incliné bleu-vert sombre, eau immobile en bas
+      R(0, 0, 64, 64, '#0f2a30'); for (let y = 2; y < 40; y += 7) R(0, y, 64, 2, '#163a40');
+      R(0, 52, 64, 12, '#123c48'); R(0, 52, 64, 1, '#5aa6b4');
+      // autel de bois couvert de coquillages
+      R(14, 40, 36, 12, '#3a2a1c'); R(14, 40, 36, 2, '#5a4430'); R(18, 52, 4, 6, '#2a1d14'); R(42, 52, 4, 6, '#2a1d14');
+      for (const [x, y, c] of [[16, 38, '#e8c8b8'], [24, 39, '#d9a89a'], [40, 38, '#efe2cf'], [46, 39, '#d9a89a'], [20, 44, '#cbb49c'], [36, 45, '#e8c8b8']]) { R(x, y, 3, 2, c); R(x + 1, y - 1, 1, 1, c); }
+      // cloche noir-bronze (anse, robe évasée, bord)
+      const M = '#2c2628', m = '#785834';
+      R(29, 12, 6, 3, m); R(28, 14, 8, 2, M);
+      for (let y = 16; y < 36; y++) { const w = 6 + Math.round((y - 16) * .45); R(32 - w, y, 2 * w, 1, M); }
+      R(21, 35, 22, 3, m); R(23, 34, 18, 1, '#4a3a2a');
+      R(26, 18, 2, 14, 'rgba(255,230,190,.12)');
+      // fissures cyan : à peine visibles, puis embrasées
+      const fis = [[30, 18], [31, 19], [31, 20], [32, 21], [33, 22], [33, 23], [34, 24], [33, 25], [32, 26], [32, 27], [33, 28], [34, 29], [35, 30], [27, 26], [28, 27], [29, 28], [29, 29], [30, 30], [30, 31], [38, 22], [37, 23], [38, 24]];
+      for (const [x, y] of fis) R(x, y, 1, 1, allumee ? '#c8f6ff' : 'rgba(99,217,234,.28)');
+      if (allumee) {
+        for (const [x, y] of fis) R(x - 1, y, 3, 1, 'rgba(99,217,234,.55)');
+        g.strokeStyle = 'rgba(99,217,234,.5)'; g.lineWidth = 1; g.beginPath(); g.ellipse(32, 56, 22, 4, 0, 0, 6.28); g.stroke();   // onde ronde sur l'eau immobile
+        g.strokeStyle = 'rgba(99,217,234,.25)'; g.beginPath(); g.ellipse(32, 56, 30, 6, 0, 0, 6.28); g.stroke();
+        const halo = g.createRadialGradient(32, 26, 2, 32, 26, 26); halo.addColorStop(0, 'rgba(99,217,234,.35)'); halo.addColorStop(1, 'rgba(99,217,234,0)'); g.fillStyle = halo; g.fillRect(0, 0, 64, 64);
+      }
+    });
+  }
+  COA.vignette = function (nom) {
+    if (cache[nom]) return cache[nom];
+    if (nom === 'cloche-eteinte') return (cache[nom] = cloche(false));
+    if (nom === 'cloche-allumee') return (cache[nom] = cloche(true));
+    if (nom === 'collecteur') {   // image « annonce » du sprite du boss, sur le port à sec au ciel gris
+      const d = (COA.MONDES_PX && COA.MONDES_PX.breche && COA.MONDES_PX.breche.ennemis.collecteur) || null; if (!d) return null;
+      const im = new Image(); im.src = d.png; if (!im.complete) return null;
+      const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+      const ciel = g.createLinearGradient(0, 0, 0, 128); ciel.addColorStop(0, '#6c7a84'); ciel.addColorStop(1, '#b8aa96'); g.fillStyle = ciel; g.fillRect(0, 0, 128, 128);
+      g.fillStyle = '#8a7a5c'; g.fillRect(0, 110, 128, 18); g.fillStyle = '#6f6248'; g.fillRect(0, 110, 128, 2);
+      const i = (d.anims.annonce || [0])[0]; g.drawImage(im, i * 128, 0, 128, 128, 0, 0, 128, 128);
+      return (cache[nom] = c.toDataURL());
+    }
+    return null;
+  };
+})();

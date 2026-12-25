@@ -21,7 +21,7 @@ window.EPISODES = [{
       secrets: ['c1_plage-rune1', 'c1_plage-rune2'], cadeau: 'algue' },
     { id: 'n3', type: 'niveau', cle: 'c1_ancien_quai', titre: 'L\'Ancien quai', image: 'images/n3.jpg',
       secrets: ['c1_ancien_quai-rune1', 'c1_ancien_quai-rune2', 'c1_ancien_quai-rune3', 'c1_ancien_quai-rune4'] },
-    { id: 'boss', type: 'niveau', cle: 'c1_arene', titre: 'Le Collecteur', boss: true, image: 'images/boss.jpg', secrets: [], cadeau: 'collecteur' }
+    { id: 'boss', type: 'niveau', cle: 'c1_arene', titre: 'Le Collecteur', boss: true, image: 'images/boss.jpg', imageJeu: 'images/c1_arene.jpg', secrets: [], cadeau: 'collecteur' }
   ],
   note: 'Les niveaux 2 et 3 se passent pendant la séquence 5, dont la vidéo n\'existe pas encore : le jeu raconte la suite.'
 }, {

@@ -13,6 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cloche des Oubliés">
 <meta name="theme-color" content="#0c2a36">
+<!-- pas de vidéo ni d'image de l'épisode dans la version web tant que les droits ne sont pas vérifiés (voir appli.js) -->
+<script>window.SANS_VIDEO = true; document.documentElement.classList.add('web');</script>
 <!-- fin version web -->
 <link rel="icon" href="../icones/icone-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Crimson+Pro:wght@400;600&display=swap" rel="stylesheet">
@@ -20,7 +22,7 @@
 </head>
 <body>
 <div id="ouverture">
-  <video id="oVideo" src="lancement/lancement.mp4" playsinline preload="auto" aria-label="Vidéo de lancement"></video>
+  <video id="oVideo" playsinline preload="auto" aria-label="Vidéo de lancement"></video>
   <button id="oDebut"><b>La Cloche des Oubliés</b><span>Toucher l'écran pour commencer<small>Version 2, chapitres 1 à 7</small></span></button>
   <button id="oPasser">Passer</button>
 </div>
@@ -41,7 +43,7 @@
     </section>
     <section>
       <h2>Foulards de Kaïren</h2>
-      <p>Trouve les secrets des niveaux pour les gagner. L'épisode cache des indices.</p>
+      <p>Trouve les secrets des niveaux pour les gagner.<span id="indices"> L'épisode cache des indices.</span></p>
       <div id="foulards"></div>
       <details>
         <summary>Outils d'essai</summary>

@@ -2,6 +2,14 @@
 {
   const $ = id => document.getElementById(id);
   const JEU = '../index.html';   // version web : le jeu du dépôt ; npm run appli le remplace par la copie jeu/
+  /* Version web sans vidéo : seulement les niveaux, avec des images du jeu. « raconte » est vidé :
+     le jeu joue lui-même les scènes que les actes montrent dans l'appli complète. */
+  const SANS_VIDEO = !!window.SANS_VIDEO;
+  if (SANS_VIDEO) for (const ep of EPISODES) {
+    delete ep.note;
+    ep.etapes = ep.etapes.filter(s => s.type === 'niveau');
+    for (const s of ep.etapes) { delete s.raconte; delete s.indice; s.image = s.imageJeu || s.image; }
+  }
   // ETAPES : toutes les étapes de tous les chapitres, dans l'ordre du jeu (s.ep = chapitre de l'étape)
   const ETAPES = EPISODES.flatMap(ep => ep.etapes.filter(s => !s.avenir).map(s => Object.assign(s, { ep }))), CLE = 'cloche-appli-v1';
 
@@ -164,8 +172,9 @@
     $('ouverture').hidden = true; o.pause(); o.removeAttribute('src'); o.load(); if (secours) URL.revokeObjectURL(secours);
     montrer(null); $('continuer').focus({ preventScroll: true });
   }
+  if (SANS_VIDEO) { $('oVideo').hidden = $('oPasser').hidden = true; $('indices').hidden = true; } else o.src = 'lancement/lancement.mp4';
   const lireOuverture = () => o.play().catch(e => { if (e.name === 'NotAllowedError') $('oDebut').hidden = false; });
-  $('oDebut').addEventListener('click', () => { $('oDebut').hidden = true; $('oPasser').focus({ preventScroll: true }); lireOuverture(); });
+  $('oDebut').addEventListener('click', () => { if (SANS_VIDEO) return entrer(); $('oDebut').hidden = true; $('oPasser').focus({ preventScroll: true }); lireOuverture(); });
   $('oPasser').addEventListener('click', entrer);
   o.addEventListener('ended', entrer);
   o.addEventListener('error', async () => {

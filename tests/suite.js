@@ -369,7 +369,7 @@ async function ouvrirAppli(nav, vue) {
 }
 const jeuPret = async p => {
   await p.waitForFunction(() => { const f = document.querySelector('#zoneJeu iframe'); return f && !f.style.visibility; }, null, { timeout: 25000 });
-  return p.frames().find(f => /jeu\/index\.html$/.test(f.url()));
+  return p.frames()[1];   // le cadre du jeu
 };
 
 // L'horloge du jeu ralentit avec les images par seconde : un passage de 2 s ici en prend plus de 10 sur les serveurs GitHub
@@ -417,16 +417,23 @@ test('appli : de la colline à la citerne, puis Mangeur de noms vaincu', async (
   verifier(!a.erreurs.length, 'erreurs : ' + a.erreurs.join(' | ')); await a.context().close();
 });
 
-test('appli web : à côté du jeu, sans copie (GitHub Pages)', async (p, nav) => {
+test('appli web : sans vidéo, le jeu raconte l\'épisode 1, aucun fichier manquant', async (p, nav) => {
   const ctx = await nav.newContext({ viewport: { width: 760, height: 393 }, hasTouch: true, isMobile: true }), a = await ctx.newPage(), err = [];
   a.on('pageerror', e => err.push(e.message));
+  a.on('requestfailed', r => { if (/^file:/.test(r.url())) err.push('fichier absent : ' + r.url().split('/').slice(-2).join('/')); });
   await a.goto('file://' + path.resolve(__dirname, '..', 'appli', 'index.html'));
-  await a.evaluate(() => { const o = document.getElementById('oPasser'); o.click(); document.getElementById('toutOuvrir').click(); [...document.querySelectorAll('#episodes button')].find(b => /Phare inversé/.test(b.textContent)).click(); });
-  await a.waitForFunction(() => { const f = document.querySelector('#zoneJeu iframe'); return f && !f.style.visibility; }, null, { timeout: LENT });
-  await a.frames()[1].waitForFunction(() => COA.jeu.niv.cle === 'c4_phare', null, { timeout: LENT });
-  // les images de l'épisode ne sont pas dans le dépôt (voir .gitignore) : on vérifie les vignettes des niveaux
-  const absentes = await a.evaluate(() => Promise.all(EPISODES.flatMap(e => e.etapes).filter(s => !/(acte\d|boss)\.jpg$/.test(s.image)).map(s => new Promise(r => { const i = new Image(); i.onload = () => r(''); i.onerror = () => r(s.image); i.src = s.image; }))).then(L => L.filter(Boolean)));
-  verifier(!absentes.length, 'images absentes : ' + absentes.join(', '));
+  await a.tap('#oDebut');
+  verifier(await a.evaluate(() => document.getElementById('ouverture').hidden && !document.querySelector('#episodes .note') && !EPISODES.flatMap(e => e.etapes).some(s => s.type !== 'niveau')), 'il reste une vidéo ou une note de vidéo');
+  const images = await a.evaluate(() => Promise.all(EPISODES.flatMap(e => e.etapes).map(s => new Promise(r => { const i = new Image(); i.onload = () => r(''); i.onerror = () => r(s.image); i.src = s.image; }))).then(L => L.filter(Boolean)));
+  verifier(!images.length, 'images absentes : ' + images.join(', '));
+  // niveau 1 : l'intro et la suite de l'épisode sont jouées par le jeu
+  await a.click('#continuer'); let f = await jeuPret(a);
+  await f.waitForFunction(() => COA.jeu.niv.cle === 'c1_quai' && document.querySelector('#scene:not(.hide) .texte'), null, { timeout: LENT });
+  verifier(await f.evaluate(() => ['c1_quai:orla', 'c1_quai:marin', 'c1_quai:tilo', 'c1_quai:apres'].every(COA.sceneAJouer)), 'des scènes de l\'épisode 1 seraient sautées');
+  await f.evaluate(() => { document.querySelector('#scene .passer').click(); COA.finPartie('c1_quai', { cr: 5, time: 90 }); COA.sauver(); COA.ui.ecranVictoire({ time: 90, cr: 5, gain: 5 }, 0, 0, 'c1_quai'); });
+  await f.waitForFunction(() => { const b = document.querySelector('#scene:not(.hide) .passer'); return b && (b.click(), true); }, null, { timeout: LENT });
+  await a.waitForSelector('#fin:not([hidden])', { timeout: LENT });
+  verifier(/niveau 2/.test(await a.textContent('#finSuite')) && !/acte/i.test(await a.textContent('#finTexte')), 'suite du niveau 1 : ' + await a.textContent('#fin'));
   verifier(!err.length, 'erreurs : ' + err.join(' | ')); await ctx.close();
 });
 

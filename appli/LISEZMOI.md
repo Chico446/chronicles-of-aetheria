@@ -4,6 +4,7 @@ Copie de travail du code de l'appli (accueil, lecteur, liste des chapitres). La 
 
 - **Deux versions, un seul code** : la version web (GitHub Pages, `/appli/`, installable sur l'écran d'accueil) lit le jeu à la racine du dépôt ; `npm run appli` fabrique la version Claude, avec sa copie du jeu dans `jeu/`.
 - **Pas dans le dépôt** (public) : les vidéos (`episode/`, `lancement/`) et les images de l'épisode, tant qu'okba n'a pas vérifié les droits des musiques et la mention des contenus IA. Elles restent dans l'appli Claude ; `.gitignore` les bloque.
+- **Version web sans vidéo** (choix d'okba le 25/12) : `window.SANS_VIDEO` dans `index.html`. Elle passe directement aux niveaux et le jeu joue les scènes des actes. Pour remettre les vidéos : enlever cette ligne, ajouter les fichiers et vider le bloc de `.gitignore`.
 - `contenu.js` : chapitres, étapes, secrets, foulards. Un test vérifie que la liste correspond à `COA.NIVEAUX`.
 - `pont.js` : lien entre l'appli et le jeu. Il enveloppe `COA.sauver`, `COA.ui.show` et `COA.ui.ecranVictoire` : ne pas renommer ces fonctions.
 - `images/` : vignettes des niveaux et foulards, pris dans le jeu (360 × 270).

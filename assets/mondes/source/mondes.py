@@ -74,6 +74,65 @@ MAREES = {
                    couches=[('port_loin', (122, 112, 140)), ('port', (72, 70, 92))], particules='plumes', brume=(250, 190, 160),
                    astre=(760, 230, 34, (255, 168, 108)), defenses=True,
                    fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # Chapitre 3 (S1E03 « Les Cartes qui saignent ») : toits de Brèche-Lune sous la pluie, le matin (Kaïren arrive
+    # trempé à l'atelier de cartographie, séq. 1) ; ciel gris, tuiles mouillées.
+    'pluie': dict(id='pluie', nom='Brèche-Lune sous la pluie', ton='Toits du port sous la pluie, le matin · ardoises mouillées, cheminées, ciel gris',
+                   meca='Gouttières qui lâchent de l\'eau + planches de toit qui cèdent.',
+                   interieur=False, sol=(92, 88, 96), motif='briques', acc=(99, 217, 234),
+                   dessus='dalle', dessus_c=((88, 70, 72), (56, 44, 48), (140, 118, 116)),
+                   pendant='algues', pendant_c=(60, 84, 80), plat='bois', plat_c=((110, 80, 58), (70, 50, 36), (156, 120, 88)),
+                   danger='liquide', danger_c=((52, 84, 104), (78, 116, 136), (160, 200, 214)), deco=['lanterne', 'cailloux', 'coquillage'],
+                   lueur_deco=(255, 200, 120), ciel=((96, 110, 124), (170, 180, 184)),
+                   couches=[('port_loin', (120, 128, 136)), ('port', (78, 84, 94))], particules='bulles', brume=(170, 180, 188),
+                   astre=None,
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # Entrepôts du vieux port, la nuit (séq. 3-4) : hangar de bois au-dessus de l'eau, caisses, treuils, lanterne de Fennick.
+    'entrepot': dict(id='entrepot', nom='Entrepôts du vieux port', ton='Hangar de bois au-dessus de l\'eau, la nuit · caisses, cordages, treuils rouillés',
+                   meca='Palettes de treuil qui montent et descendent + planches qui craquent + tonneaux.',
+                   interieur=True, sol=(84, 60, 44), motif='briques', acc=(255, 190, 110),
+                   dessus='dalle', dessus_c=((128, 92, 60), (80, 56, 38), (176, 134, 90)),
+                   pendant='racines', pendant_c=(70, 56, 40), plat='bois', plat_c=((128, 88, 59), (80, 54, 36), (176, 132, 90)),
+                   danger='liquide', danger_c=((14, 30, 44), (30, 56, 80), (120, 170, 200)), deco=['lanterne', 'cailloux', 'lanterne'],
+                   lueur_deco=(255, 190, 110), ciel=((12, 14, 22), (34, 30, 36)),
+                   couches=[('hangar', (40, 32, 30)), ('hangar', (62, 48, 40))], particules='poussiere', brume=None,
+                   astre=None,
+                   fragile='dalle', mobile='nacelle', rebond='bulle', tombe='goutte', zone='courant'),
+    # Chapitre 4 (S1E04 « Le Phare inversé ») : cap Hérisson au matin, rochers noirs, tour effondrée au sommet ;
+    # le vent tombe, la mer s'assourdit, plus d'oiseaux (script séq. 1) : aucune particule.
+    'cap': dict(id='cap', nom='Cap Hérisson', ton='Cap de rochers noirs au matin · tour du phare effondrée, mer sans bruit, pas d\'oiseaux',
+                   meca='Marches cassées du phare + rochers qui se détachent.',
+                   interieur=False, sol=(46, 46, 52), motif='pierre', acc=(99, 217, 234),
+                   dessus='herbe', dessus_c=((86, 98, 78), (120, 132, 100), (160, 168, 130)),
+                   pendant='algues', pendant_c=(54, 80, 70), plat='bois', plat_c=((110, 80, 58), (70, 50, 36), (156, 120, 88)),
+                   danger='liquide', danger_c=((40, 70, 92), (62, 100, 120), (150, 196, 210)), deco=['cailloux', 'coquillage', 'cailloux'],
+                   lueur_deco=(255, 200, 120), ciel=((150, 166, 178), (214, 210, 200)),
+                   couches=[('cap_ruine', (110, 116, 126)), ('cap_ruine', (60, 62, 70))], particules='poussiere', brume=(210, 212, 210),
+                   astre=(520, 120, 24, (250, 240, 214)),
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # Le phare inversé (séq. 4-5, Seuil hors du temps) : le même phare à l'envers ; le plafond est de l'eau,
+    # le sol un ciel d'encre étoilé, la tour du reflet pend du haut. Tout résonne comme sous l'eau.
+    'phare_inverse': dict(id='phare_inverse', nom='Le Phare inversé', ton='Seuil : phare à l\'envers · plafond d\'eau, ciel d\'encre étoilé en bas',
+                   meca='Coquillages-échos (le phare d\'en bas parle avec le son) + eau du plafond qui coule.',
+                   interieur=True, sol=(58, 62, 84), motif='pierre', acc=(99, 217, 234),
+                   dessus='dalle', dessus_c=((92, 98, 124), (60, 64, 86), (140, 150, 180)),
+                   pendant='algues', pendant_c=(40, 90, 110), plat='bois', plat_c=((90, 84, 110), (60, 56, 76), (130, 124, 160)),
+                   danger='liquide', danger_c=((10, 12, 34), (24, 28, 62), (180, 190, 255)), deco=['coquillage', 'lanterne', 'coquillage'],
+                   lueur_deco=(99, 217, 234), ciel=((40, 90, 120), (8, 10, 30)),
+                   couches=[('reflet_tour', (52, 70, 100)), ('etoiles_bas', (190, 200, 255))], particules='bulles', brume=None,
+                   astre=None,
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # Chapitre 5 (S1E05 « Le Serment brisé ») : Pierre-Basse, hameau de pêcheurs vidé par la quarantaine, fin d'après-midi ;
+    # volets qui claquent, eau noire et immobile sous le ponton (script séq. 5), tour de treuil au bout du ponton.
+    'pierre_basse': dict(id='pierre_basse', nom='Pierre-Basse', ton='Hameau de pêcheurs désert, fin d\'après-midi · maisons basses, filets, eau noire sous le ponton',
+                   meca='Planches du ponton qui cèdent + eau noire qui monte autour de la tour de treuil.',
+                   interieur=False, sol=(100, 96, 92), motif='pierre', acc=(99, 217, 234),
+                   dessus='dalle', dessus_c=((120, 96, 72), (78, 60, 46), (166, 136, 104)),
+                   pendant='algues', pendant_c=(40, 70, 64), plat='bois', plat_c=((116, 84, 60), (72, 52, 38), (160, 124, 90)),
+                   danger='liquide', danger_c=((12, 16, 22), (30, 36, 46), (120, 130, 150)), deco=['cailloux', 'lanterne', 'coquillage'],
+                   lueur_deco=(255, 196, 120), ciel=((120, 128, 150), (232, 182, 140)),
+                   couches=[('port_loin', (132, 128, 138)), ('port', (84, 80, 88))], particules='poussiere', brume=(220, 196, 180),
+                   astre=(860, 200, 28, (255, 190, 130)), defenses=True,
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
 }
 
 
@@ -264,6 +323,20 @@ def couche(th, kind, col, li):
     elif kind == 'piliers':
         for i in range(7):
             x0 = r.randrange(BW); ww = r.randrange(30, 70); W(lambda o, x0=x0, ww=ww: d.rectangle([x0 + o, 0, x0 + o + ww, h], fill=col))
+    elif kind == 'hangar':                   # entrepôt du vieux port (chapitre 3) : poteaux, poutres, treuils et caisses empilées
+        for x0 in range(0, BW, 180):
+            W(lambda o, x0=x0: d.rectangle([x0 + o, 0, x0 + o + 14, h], fill=col))
+        for y in (40, 150):
+            W(lambda o, y=y: d.rectangle([o, y, o + BW, y + 10], fill=col))
+        for i in range(8):
+            cx = r.randrange(BW); ln = r.randrange(40, 160)
+            def tr(o, cx=cx, ln=ln):
+                x = cx + o; d.line([(x, 50), (x, 50 + ln)], fill=col, width=2); d.ellipse([x - 8, 44, x + 8, 58], outline=col, width=3)
+                d.rectangle([x - 10, 50 + ln, x + 10, 50 + ln + 16], fill=col)
+            W(tr)
+        for i in range(10):
+            cx = r.randrange(BW); n = r.randrange(1, 4)
+            W(lambda o, cx=cx, n=n: [d.rectangle([cx + o + k * 6, h - 30 * (k + 1), cx + o + 34 + k * 6, h - 30 * k - 2], fill=col) for k in range(n)])
     elif kind == 'stalactites':
         for x in range(0, BW, 26):
             l = r.randrange(30, 120); d.polygon([(x, 0), (x + 26, 0), (x + 13, l)], fill=col)
@@ -356,6 +429,40 @@ def couche(th, kind, col, li):
                     mx = x + ew * (0.35 + 0.3 * k); d.line([(mx, sol - 40), (mx + inc * 3, sol - 170 + k * 30)], fill=col, width=5)
                     d.line([(mx - 30 + inc, sol - 120 + k * 30), (mx + 34 + inc * 2, sol - 128 + k * 30)], fill=col, width=3)
             W(ep)
+    elif kind == 'cap_ruine':
+        # rochers noirs en dents de scie, tour du phare effondrée sur le plus haut (couche du fond seulement)
+        pts = []
+        for x in range(0, BW + 1, 16):
+            t = x / BW * 2 * math.pi
+            pts.append((x, base - 40 - abs(math.sin(t * 2 + li)) * 90 - r.randrange(0, 22)))
+        pts[-1] = (BW, pts[0][1])
+        d.polygon([(0, h)] + pts + [(BW, h)], fill=col)
+        if li == 0:
+            def tour(o):
+                x = 560 + o; y = base - 120
+                d.polygon([(x, y + 10), (x + 6, y - 120), (x + 40, y - 120), (x + 46, y + 10)], fill=col)
+                d.polygon([(x + 6, y - 120), (x + 14, y - 140), (x + 22, y - 128), (x + 30, y - 146), (x + 40, y - 120)], fill=col)
+                for k in range(3): d.rectangle([x + 18, y - 100 + k * 34, x + 27, y - 88 + k * 34], fill=(40, 40, 48, 255))
+            W(tour)
+    elif kind == 'reflet_tour':
+        # la tour du reflet pend du plafond d'eau : tour entière, à l'envers, lanterne vers le bas
+        d.rectangle([0, 0, BW, 46], fill=(40, 90, 120, 200))
+        for k in range(0, BW, 40): d.line([(k, 46), (k + 20, 50), (k + 40, 46)], fill=(150, 210, 230, 160), width=2)
+        def tour(o):
+            x = 700 + o
+            d.polygon([(x, 46), (x + 60, 46), (x + 48, 330), (x + 12, 330)], fill=col)
+            d.rectangle([x + 10, 330, x + 50, 368], fill=(255, 236, 190, 220)); d.polygon([(x + 8, 368), (x + 30, 392), (x + 52, 368)], fill=col)
+            for k in range(4): d.rectangle([x + 25, 90 + k * 56, x + 35, 106 + k * 56], fill=(20, 30, 50, 255))
+        W(tour)
+        for i in range(5):
+            x0 = r.randrange(BW); hh = r.randrange(60, 160)
+            W(lambda o, x0=x0, hh=hh: d.rectangle([x0 + o, 46, x0 + o + 22, 46 + hh], fill=col))
+    elif kind == 'etoiles_bas':
+        # le sol du Seuil est un ciel d'encre étoilé : étoiles dans la moitié basse
+        for i in range(160):
+            x0 = r.randrange(BW); y0 = r.randrange(int(h * 0.5), h); rr = r.choice((1, 1, 1, 2))
+            a = r.randrange(120, 255)
+            W(lambda o, x0=x0, y0=y0, rr=rr, a=a: d.ellipse([x0 + o - rr, y0 - rr, x0 + o + rr, y0 + rr], fill=(*col[:3], a)))
     elif kind == 'lave_lointaine':
         g = Image.new('RGBA', im.size); ImageDraw.Draw(g).rectangle([0, h - 70, BW, h], fill=(255, 90, 20, 150))
         im = g.filter(ImageFilter.GaussianBlur(25))

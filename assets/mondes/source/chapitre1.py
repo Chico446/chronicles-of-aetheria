@@ -63,25 +63,25 @@ NIVEAUX = [
 ]
 
 
-def esquive(c, maxi):
+def esquive(c, maxi, type_='noye', haut=3, large=9):
     """Niveau sans pouvoir (cloche muette) : Noyés faciles à sauter, chacun au milieu d'un sol plat et large
     (9 cases libres de chaque côté), loin des sauvegardes et des fragments. Retour d'okba (22/12, « trop facile ») :
     jusqu'à `maxi` Noyés, de plus en plus rapprochés vers la fin (écart mini de 40 cases au début, 22 à la fin)."""
     T = 32
     def surface(x):
         for y in range(2, c.H):
-            if c.get(x, y) in (1, 4) and all(c.get(x, y - k) == 0 for k in (1, 2, 3)): return y
+            if c.get(x, y) in (1, 4) and all(c.get(x, y - k) == 0 for k in range(1, haut + 1)): return y
         return None
     reperes = [(o['x'] / T, 8 if o['type'] == 'rune' else 5) for o in c.objs if o['type'] in ('checkpoint', 'portail', 'rune')]
-    for o in [o for o in c.objs if o['type'] == 'noye']: c.objs.remove(o)
+    for o in [o for o in c.objs if o['type'] == type_]: c.objs.remove(o)
     gardes, dernier = [], -999
     for x in range(14, c.W - 16):
         y = surface(x)
-        if y is None or not all(surface(x + k) == y for k in range(-9, 10)): continue
+        if y is None or not all(surface(x + k) == y for k in range(-large, large + 1)): continue
         if not all(abs(x - r) > d for r, d in reperes): continue
         ecart = round(40 - 18 * x / c.W)
         if x - dernier < ecart or len(gardes) >= maxi: continue
-        c.au_sol('noye', x, y); gardes.append(x); dernier = x
+        c.au_sol(type_, x, y); gardes.append(x); dernier = x
     return gardes
 
 
@@ -115,7 +115,7 @@ def construire(cfg, dossier, verbose=True):
         c.au_sol('portail', W - 6, g); c.bloc(W - 2, W - 1, 0, g - 1)
     N.peupler(c, G, cfg)
     if cfg.get('esquive'):
-        pos = esquive(c, cfg['esquive'])
+        pos = esquive(c, cfg['esquive'], cfg.get('esquive_type', 'noye'), cfg.get('esquive_haut', 3), cfg.get('esquive_large', 9))
         if verbose: print(cfg['cle'], 'Noyés aux cases', pos)
     ok, info = valider.valider(c)
     if verbose: print(cfg['cle'], 'largeur', W, 'fragments', c.nrune, 'objets', len(c.objs), '| atteignable :', ok, info)

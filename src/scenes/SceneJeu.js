@@ -408,6 +408,8 @@
           if (e.k === 'b') e.garde = Math.max(0, e.garde - dt);
           if (e.hitWall) e.dir = (e.zone.body.blocked.left ? 1 : -1);
           if (e.onGround) { const fx = e.dir > 0 ? e.x + e.w + 2 : e.x - 2, b = at(Math.floor(fx / T), Math.floor((e.y + e.h + 4) / T)); if (b !== 1 && b !== 2) e.dir *= -1; }
+          // ronde (cases) : le garde ne s'éloigne pas de son poste, pour ne jamais attendre le joueur au bord d'un trou
+          if (e.def && e.def.ronde) { if (e.x0 === undefined) e.x0 = e.x; if ((e.x - e.x0) * e.dir > e.def.ronde * T) e.dir *= -1; }
           e.vx = approach(e.vx, e.garde > 0 ? 0 : e.dir * (e.k === 'b' ? 35 : e.k === 'h' ? 30 : e.k === 'n' ? 40 : 55), 500 * dt); e.vy = Math.min(e.vy + 2000 * dt, 700);
           e.zone.body.setVelocity(e.vx, e.vy);
           if (e.y > this.MAPH + 60) { e.dead = true; e.zone.body.enable = false; }
@@ -541,10 +543,14 @@
       if (suite) {
         const cam = this.cameras.main;
         const v = COA.calme() ? 0 : 255; // fondu noir si « réduire les flashs »
-        this.time.delayedCall(450, () => cam.fadeOut(450, v, v, v));
-        // la scène '<niveau>:apres' se joue avant la suite (sinon elle était sautée : pas d'écran de victoire ici)
-        const go = () => { if (this.etat !== 'clear') return; this.startLevel(suite); cam.fadeIn(500, v, v, v); };
-        this.time.delayedCall(950, () => { if (this.etat !== 'clear') return; COA.jouerScenes ? COA.jouerScenes([this.niv.cle + ':apres'], go) : go(); });
+        // la scène '<niveau>:apres' se joue d'abord, sur le niveau encore visible (sinon elle s'affichait sur l'écran déjà
+        // blanc du fondu), puis fondu et niveau suivant
+        const fondu = () => {
+          if (this.etat !== 'clear') return;
+          cam.fadeOut(450, v, v, v);
+          this.time.delayedCall(500, () => { if (this.etat !== 'clear') return; this.startLevel(suite); cam.fadeIn(500, v, v, v); });
+        };
+        this.time.delayedCall(450, () => { if (this.etat !== 'clear') return; COA.jouerScenes ? COA.jouerScenes([this.niv.cle + ':apres'], fondu) : fondu(); });
         return;
       }
       this.time.delayedCall(700, () => { if (this.etat === 'clear') COA.ui.ecranVictoire(run, this.runes.filter(r => r.got).length, this.runes.length, this.niv.cle); });

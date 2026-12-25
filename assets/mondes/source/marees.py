@@ -186,8 +186,33 @@ def ligne(ims, t):
     return sh
 
 
+# ============================ HOMME DE MAIN (chapitre 3) ============================
+# Gardes de Fennick, le revendeur de documents (script S1E03, séq. 3-4) : des humains, pas des Noyés.
+# Aucune REF validée pour eux : silhouette simple, casquette plate, veste de docker, gourdin.
+HM_V, HM_Vd = (70, 74, 86), (44, 46, 56)            # veste
+HM_P, HM_Pd = (84, 66, 50), (56, 44, 34)            # pantalon
+HM_B = (40, 30, 26)                                 # bottes, casquette
+HM_S, HM_Sd = (214, 168, 132), (170, 126, 96)       # peau
+
+
+def homme_de_main(ph=0):
+    s = Spr(48, 48); P = 45; b = [0, 1, 0, 1][ph]; pas = [0, 3, 0, -3][ph]
+    s.line(22, P - 12, 21 - pas, P - 1, HM_Pd, 3); s.line(26, P - 12, 27 + pas, P - 1, HM_P, 3)
+    s.rect(18 - pas, P - 2, 23 - pas, P, HM_B); s.rect(25 + pas, P - 2, 30 + pas, P, HM_B)
+    s.poly([(18, P - 27 + b), (31, P - 27 + b), (32, P - 11 + b), (17, P - 11 + b)], HM_V)          # veste
+    s.line(24, P - 26 + b, 24, P - 12 + b, HM_Vd); s.rect(17, P - 14 + b, 32, P - 13 + b, HM_B)      # boutonnage, ceinture
+    s.rect(21, P - 33 + b, 29, P - 27 + b, HM_S); s.rect(21, P - 29 + b, 29, P - 27 + b, HM_Sd)       # visage, barbe de trois jours
+    s.px(27, P - 31 + b, (30, 24, 24)); s.rect(20, P - 36 + b, 30, P - 33 + b, HM_B); s.rect(28, P - 34 + b, 32, P - 33 + b, HM_B)   # œil, casquette plate
+    a = [0, 1, 0, -1][ph]
+    s.line(19, P - 25 + b, 16, P - 15 + a, HM_Vd, 3); s.line(30, P - 25 + b, 34, P - 17 - a, HM_V, 3)   # bras
+    s.line(34, P - 17 - a, 39, P - 28 - a, (110, 80, 52), 3)                                         # gourdin
+    s.outline()
+    return s.image()
+
+
 def ennemis():
     return {
+        'homme_de_main': (ligne([homme_de_main(i) for i in range(4)], 48), 48, {'marche': [0, 1, 2, 3]}, 45),
         'noye': (ligne([noye(i) for i in range(4)], 48), 48, {'marche': [0, 1, 2, 3]}, 45),
         'collecteur': (feuille_collecteur(), 128, {'repos': [0, 1], 'annonce': [2], 'attaque': [3], 'epuise': [4], 'vaincu': [5]}, 125),
     }

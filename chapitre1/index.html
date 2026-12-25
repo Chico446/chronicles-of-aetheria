@@ -43,6 +43,7 @@ body.en-scene #pad,body.en-scene #hud,body.en-scene #prog,body.en-scene #bossbar
 #scene .bulle{display:flex;gap:12px;align-items:flex-end;width:min(94%,640px);background:rgba(8,18,26,.94);border:2px solid rgba(120,220,255,.55);border-radius:14px;padding:12px 16px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 #scene .bulle.droite{flex-direction:row-reverse;border-color:rgba(255,190,120,.6)}
 #scene{flex-direction:column;align-items:center;justify-content:flex-end;gap:10px}#scene .vignette{width:min(46vh,220px);height:auto;image-rendering:pixelated;border:2px solid rgba(255,214,150,.6);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+#scene .cinema{position:fixed;inset:0;margin:auto;width:min(100vw,177.8dvh);height:auto;max-height:100dvh;aspect-ratio:16/9;image-rendering:pixelated;z-index:1;background:#040c12}#scene.en-action{background:#040c12}#scene.en-action .bulle,#scene.en-action .vignette{visibility:hidden}
 #scene .portrait{flex:0 0 auto;width:72px;height:72px;background:center/contain no-repeat;image-rendering:pixelated}
 #scene .tx{flex:1;min-width:0}#scene .qui{color:#9fe8ff;font-size:14px;letter-spacing:.06em}#scene .bulle.droite .qui{color:#ffcf8a}
 #scene .texte{margin:4px 0 2px;font-size:17px;line-height:1.35;min-height:2.7em}#scene .suite{color:var(--mute);font-size:12px}
@@ -434,6 +435,7 @@ body.deplace #joy{background:rgba(255,211,110,.08);border-radius:16px}
 <script src="src/art/portraits.js"></script>
 <script src="src/histoire.js"></script>
 <script src="src/scenes/histoire-moteur.js"></script>
+<script src="src/scenes/cinematiques.js"></script>
 <script src="src/extras.js"></script>
 <script src="src/progression.js"></script>
 <script src="src/carte-monde.js"></script>

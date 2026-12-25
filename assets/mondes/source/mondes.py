@@ -51,6 +51,29 @@ MAREES = {
                    couches=[('port_loin', (120, 120, 140)), ('epaves', (70, 70, 86))], particules='poussiere', brume=(200, 190, 210),
                    astre=(420, 210, 30, (255, 200, 150)),
                    fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # Chapitre 2 (S1E02 « Le Prix du Retour ») : falaise de Brèche-Lune en fin d'après-midi (sentier oublié vers
+    # l'ancien local de veille, script séq. 4) : roche grise, herbe rase de bord de mer, mer vivante en contrebas.
+    'falaise': dict(id='falaise', nom='Falaise de Brèche-Lune', ton='Sentier oublié au pied de la falaise, fin d\'après-midi · roche grise, herbe rase, mer en contrebas',
+                   meca='Coquillages-échos : une Onde de choc les fait chanter, ils gardent le son quelques secondes sous forme de marches.',
+                   interieur=False, sol=(112, 110, 108), motif='pierre', acc=(99, 217, 234),
+                   dessus='herbe', dessus_c=((104, 128, 82), (150, 172, 108), (196, 210, 150)),
+                   pendant='racines', pendant_c=(90, 84, 70), plat='bois', plat_c=((128, 88, 59), (80, 54, 36), (176, 132, 90)),
+                   danger='liquide', danger_c=((46, 113, 134), (70, 150, 170), (150, 220, 230)), deco=['coquillage', 'cailloux', 'coquillage'],
+                   lueur_deco=(255, 200, 120), ciel=((136, 170, 196), (246, 196, 146)),
+                   couches=[('montagnes', (150, 146, 150)), ('port_loin', (104, 110, 118))], particules='plumes', brume=(240, 210, 180),
+                   astre=(980, 140, 28, (255, 206, 140)),
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # Brèche-Lune au coucher du soleil (séq. 5-6) : le port réparé, la marée du soir qui monte trop vite.
+    'breche_soir': dict(id='breche_soir', nom='Brèche-Lune au soir', ton='Port au coucher du soleil · quais réparés, marée du soir anormale',
+                   meca='La marée monte d\'un coup derrière Kaïren : courir jusqu\'au bout du quai.',
+                   interieur=False, sol=(98, 96, 104), motif='briques', acc=(99, 217, 234),
+                   dessus='dalle', dessus_c=((120, 82, 58), (74, 50, 36), (170, 124, 88)),
+                   pendant='algues', pendant_c=(46, 100, 96), plat='bois', plat_c=((120, 82, 58), (74, 50, 36), (170, 124, 88)),
+                   danger='liquide', danger_c=((40, 92, 122), (64, 128, 156), (150, 210, 226)), deco=['coquillage', 'lanterne', 'cailloux'],
+                   lueur_deco=(255, 190, 110), ciel=((92, 84, 134), (250, 150, 98)),
+                   couches=[('port_loin', (122, 112, 140)), ('port', (72, 70, 92))], particules='plumes', brume=(250, 190, 160),
+                   astre=(760, 230, 34, (255, 168, 108)), defenses=True,
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
 }
 
 

@@ -89,7 +89,7 @@ COA.R.BOSS = {
    Repère : un premier passage des 11 niveaux rapporte environ 3 500 éclats ;
    tout acheter coûte 3 430 éclats, les tenues servent à dépenser le reste. */
 /* Numéro de version affiché (écran titre, pause, formulaire d'avis) : à changer à chaque mise en ligne */
-COA.VERSION = 'chapitre 1 (essai) · 22/12/2026';
+COA.VERSION = 'chapitres 1 et 2 (essai) · 25/12/2026';
 /* Lien du formulaire de retours (Tally ou Google Forms, à créer par okba). Vide = le bouton copie les infos de version. */
 COA.AVIS_URL = '';
 
@@ -129,7 +129,13 @@ COA.NIVEAUX = [
     rencontres: [{ x: 30, scene: 'c1_quai:orla' }, { x: 125, scene: 'c1_quai:marin' }, { x: 180, scene: 'c1_quai:tilo' }] },
   { cle: 'c1_plage', n: 2, nom: 'La Plage des épaves', monde: 'breche_sec', pouvoirs: [], secretVisuel: 'barque' },
   { cle: 'c1_ancien_quai', n: 3, nom: "L'Ancien quai", monde: 'breche_sec', suite: 'c1_arene' },
-  { cle: 'c1_arene', nom: 'Le Fond du port', monde: 'breche_sec', arene: 'Le Collecteur' }
+  { cle: 'c1_arene', nom: 'Le Fond du port', monde: 'breche_sec', arene: 'Le Collecteur' },
+  // Chapitre 2 « Le Prix du Retour » (S1E02) : pas de boss (l'épisode n'a pas de combat). Découverte (quais au lendemain,
+  // rencontres de la séquence 1), nouvelle mécanique (coquillages-échos de la falaise), moment fort (la marée du soir).
+  { cle: 'c2_quais', n: 4, nom: 'Les Quais endommagés', monde: 'breche', secretVisuel: 'caisses',
+    rencontres: [{ x: 26, scene: 'c2_quais:marchande' }, { x: 100, scene: 'c2_quais:mere' }, { x: 170, scene: 'c2_quais:tilo' }, { x: 240, scene: 'c2_quais:orla' }] },
+  { cle: 'c2_falaise', n: 5, nom: 'Le Sentier de la falaise', monde: 'falaise', secretVisuel: 'caisses' },
+  { cle: 'c2_maree', n: 6, nom: 'La Marée du soir', monde: 'breche_soir', finPonton: true }
 ];
 /* Les 22 niveaux de la bêta 0.12 (Aetheria) restent dans niveaux/ et assets/ comme réserve de mécaniques. */
 // Kaïren sans la cloche (avant l'épave) : dans un niveau marqué sansCloche ; sur la carte, tant que ce niveau n'est pas fait
@@ -154,7 +160,9 @@ COA.R.MECA = {
   GLACE_ACCEL: 0.25,      // accélération / freinage sur la glace (× normal)
   SPECTRE_PERIODE: 3.2,   // plates-formes spectrales : visibles / cachées en alternance (s)
   GEYSER_PERIODE: 3.0, GEYSER_ACTIF: 1.1,
-  TOMBE_DELAI: 0.35, TOMBE_RETOUR: 4.0
+  TOMBE_DELAI: 0.35, TOMBE_RETOUR: 4.0,
+  // coquillages-échos (chapitre 2) : une Onde de choc proche les fait chanter, ils gardent le son en marche solide
+  ECHO_RAYON: 200, ECHO_DELAI: 0.25, ECHO_DUREE: 4.0
 };
 
 /* Couleurs utilisées pour les halos lumineux */

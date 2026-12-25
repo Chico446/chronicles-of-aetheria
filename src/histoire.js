@@ -147,6 +147,122 @@ COA.SCENES = {
     { qui: K, texte: 'Si ce port sait quelque chose sur ma sœur, j\'irai.' },
     { qui: 'Voix inconnue', texte: 'La cloche a choisi son héritier.', cote: 'droite' }
   ],
+  /* ---------- Chapitre 2 « Le Prix du Retour » (S1E02) : répliques du script dialogué (Claude Doc du 20/12), mot pour mot.
+     Les didascalies deviennent des lignes du narrateur. Aucune image de l'épisode n'existe encore. ---------- */
+  'c2_quais:avant': [
+    { qui: NA, texte: 'La cloche a sauvé Brèche-Lune. Elle a aussi pris quelque chose en échange.' },
+    { qui: NA, texte: 'Le port au lendemain. Des coques couchées sur le flanc, des planches arrachées, des habitants qui réparent. Le soleil est normal, la mer aussi. C\'est presque pire.' }
+  ],
+  // Séquence 1 jouée pendant le niveau (COA.NIVEAUX[].rencontres), dans l'ordre du script
+  'c2_quais:marchande': [
+    { qui: NA, texte: 'Kaïren traverse le quai, les mains bandées, la cloche dans sa sacoche. Un pêcheur lui tape sur l\'épaule, une marchande lui tend une pomme.' },
+    { qui: 'Marchande', texte: 'Pour le garçon qui a fait reculer la mer !', cote: 'droite' },
+    { qui: K, texte: 'Je l\'ai pas fait reculer. Je l\'ai juste… contrariée.' }
+  ],
+  'c2_quais:mere': [
+    { qui: NA, texte: 'Un peu plus loin, une mère tire son enfant par le bras pour l\'écarter de lui. Elle fixe la sacoche.' },
+    { qui: 'Mère', texte: 'Ne t\'approche pas. C\'est cette chose qui l\'a appelé.', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren s\'arrête. Il a entendu. Il sourit quand même, mais le sourire ne tient pas.' }
+  ],
+  'c2_quais:tilo': [
+    { qui: NA, texte: 'Tilo accourt, une jambe bandée, en boitant fièrement.' },
+    { qui: 'Tilo', texte: 'Kaïren ! J\'ai un trésor pour toi. Un vrai.', cote: 'droite' },
+    { qui: NA, texte: 'Il ouvre la main : une bille de verre bleue, un peu rayée.' },
+    { qui: 'Tilo', texte: 'Je l\'ai trouvée là où la mer est partie. Elle est à toi. Parce que tu m\'as ramené.', cote: 'droite' },
+    { qui: K, texte: 'C\'est le plus beau trésor qu\'on m\'ait jamais donné. Ne le dis pas à Orla.' }
+  ],
+  'c2_quais:orla': [
+    { qui: 'Mère Orla', texte: 'Je t\'entends, Kaïren Sol.', cote: 'droite' },
+    { qui: NA, texte: 'Orla est assise sur son tas de ferraille. Elle tend la main.' },
+    { qui: 'Mère Orla', texte: 'Trois pièces. Héros ou pas.', cote: 'droite' }
+  ],
+  // Séquences 2 (maison de Kaïren, le soir) et 3 (chantier naval, l'offre des Veilleurs)
+  'c2_quais:apres': [
+    { qui: NA, texte: 'Le soir, dans la maison de Kaïren. Une pièce étroite au-dessus d\'un atelier. Sur le mur, un dessin d\'enfant : deux silhouettes sur un bateau, signé « K. et E. ».' },
+    { qui: NA, texte: 'Nima flotte au plafond, la tête en bas, et regarde le dessin.' },
+    { qui: NI, texte: 'C\'est elle ? La grande ?', cote: 'droite' },
+    { qui: K, texte: 'Elya. Elle avait seize ans quand elle m\'a appris à plonger. Elle disait que l\'eau froide, c\'était une question de politesse : on entre doucement, on dit bonjour.' },
+    { qui: NI, texte: 'Et toi, tu disais bonjour ?', cote: 'droite' },
+    { qui: K, texte: 'Je sautais. Elle hurlait mon nom depuis le quai. Elle…' },
+    { qui: NA, texte: 'Il s\'arrête. Il connaît la scène : le quai, le soleil, sa sœur penchée au-dessus de l\'eau. Mais le cri est muet.' },
+    { qui: K, texte: 'Je sais qu\'elle criait. Je sais ce qu\'elle criait. Je ne sais plus comment.' },
+    { qui: NA, texte: 'Nima redescend. Elle ne plaisante plus.' },
+    { qui: NI, texte: 'Ce n\'est pas parti tout seul. La cloche l\'a pris. Quand tu as frappé trop fort.', cote: 'droite' },
+    { qui: K, texte: 'Alors elle va me le rendre.' },
+    { qui: NI, texte: 'Elle ne rend pas, Kaïren. Elle prend.', cote: 'droite' },
+    { qui: NA, texte: 'Le lendemain, au chantier naval. Kaïren aide à redresser une coque. Le commandant Dargan arrive, le bras en écharpe, suivi d\'un jeune Veilleur qui pousse un chariot. Sur le chariot : un coffre en plomb, couvert de symboles géométriques.' },
+    { qui: DA, texte: 'Je ne viens pas te l\'arracher. Je viens te proposer quelque chose.', cote: 'droite' },
+    { qui: K, texte: 'Vous avez fait des progrès en politesse.' },
+    { qui: DA, texte: 'Ce coffre étouffe les Reliques. Tu y mets la cloche, elle se tait, plus rien ne remonte. Personne ne te surveille, personne ne te reproche rien. Tu redeviens un récupérateur qui doit trois pièces à tout le monde.', cote: 'droite' },
+    { qui: K, texte: 'Et la cloche ?' },
+    { qui: DA, texte: 'Elle part dans un endroit sûr.', cote: 'droite' },
+    { qui: 'Veilleur', texte: 'Avec les autres.', cote: 'droite' },
+    { qui: NA, texte: 'Dargan lui lance un regard. Le jeune Veilleur baisse les yeux.' },
+    { qui: K, texte: 'Les autres ? Combien vous en avez, de coffres comme ça ?' },
+    { qui: DA, texte: 'Assez pour que Brèche-Lune dorme tranquille.', cote: 'droite' },
+    { qui: NA, texte: 'Nima tourne autour du coffre. Elle tend la main vers les symboles, puis la retire, comme brûlée.' },
+    { qui: NI, texte: 'C\'est froid, là-dedans. Comme une cave où on enferme des voix.', cote: 'droite' },
+    { qui: K, texte: 'Hier, cette chose m\'a parlé avec la voix de ma sœur. Et vous voulez la mettre dans une boîte.' },
+    { qui: DA, texte: 'Hier, cette chose t\'a pris la voix de ta sœur. Réfléchis à qui te rend service.', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren encaisse. Dargan fait signe au jeune Veilleur.' },
+    { qui: DA, texte: 'Le coffre reste à la caserne. Tu sais où me trouver.', cote: 'droite' }
+  ],
+  // Séquence 4 : le sentier de la falaise (niveau 2), puis l'abri des échos ; séquence 5, chez Orla
+  'c2_falaise:avant': [
+    { qui: NA, texte: 'Fin d\'après-midi. Nima guide Kaïren le long d\'un sentier oublié, au pied de la falaise.' }
+  ],
+  'c2_falaise:apres': [
+    { qui: NA, texte: 'Une porte rouillée dans la roche, à moitié cachée par des algues.' },
+    { qui: NI, texte: 'Ici, les sons restent. Je les entends depuis longtemps.', cote: 'droite' },
+    { qui: NA, texte: 'Une salle circulaire creusée dans la roche. Aux murs, des centaines de coquillages et de plaques métalliques fixés en spirale. Une vieille longue-vue tournée vers la mer. Poussière, silence.' },
+    { qui: NA, texte: 'Kaïren frappe dans ses mains. Les coquillages répètent le son, plusieurs secondes plus tard, en désordre.' },
+    { qui: K, texte: 'C\'est quoi, cet endroit ?' },
+    { qui: NI, texte: 'Un endroit où quelqu\'un écoutait la mer. Avant.', cote: 'droite' },
+    { qui: NA, texte: 'Sur une plaque, un symbole gravé : le même que celui de la carte apparue au pilote. Kaïren s\'approche.' },
+    { qui: K, texte: 'Juste un petit coup. Pour comprendre.' },
+    { qui: NI, texte: 'Kaïren…', cote: 'droite' },
+    { qui: NA, texte: 'Il effleure la cloche du doigt. Une onde minuscule part dans la salle. Les plaques vibrent, les coquillages chantent tous ensemble. C\'est beau.' },
+    { qui: NA, texte: 'Puis Kaïren vacille. Il se rattrape au mur.' },
+    { qui: K, texte: 'C\'est rien. J\'ai juste… Qu\'est-ce que j\'ai mangé ce matin ?' },
+    { qui: NI, texte: 'Une pomme. La marchande te l\'a donnée.', cote: 'droite' },
+    { qui: K, texte: 'Une marchande ?' },
+    { qui: NA, texte: 'Un temps. Il rit, nerveux. Ce n\'est qu\'un détail, mais il est parti.' },
+    { qui: NI, texte: 'Tu vois ? Même petit, ça coûte.', cote: 'droite' },
+    { qui: NA, texte: 'Au crépuscule, dans l\'atelier de Mère Orla. Orla trie des clous. Kaïren entre et s\'assoit sur une caisse, sans blague, sans sourire.' },
+    { qui: K, texte: 'Orla. Tu te souviens de la voix d\'Elya ?' },
+    { qui: 'Mère Orla', texte: 'Quelle question. Elle chantait faux. Fort, et faux. Elle riait comme une porte qui grince. Tout le port l\'entendait quand elle t\'appelait pour le dîner.', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren ferme les yeux. Il écoute la description comme on écoute une musique. Rien ne revient.' },
+    { qui: K, texte: 'Encore.' },
+    { qui: 'Mère Orla', texte: 'Mon garçon… Je peux te dire comment elle était. Je ne peux pas te la rendre.', cote: 'droite' },
+    { qui: NA, texte: 'Un long silence. Kaïren se lève.' }
+  ],
+  // Niveau 3 : de l'atelier d'Orla au bout du quai, à la tombée du jour ; puis fin de la séquence 5 et séquence 6
+  'c2_maree:apres': [
+    { qui: NA, texte: 'Kaïren assis au bord du quai, la cloche sur les genoux. Nima flotte à côté.' },
+    { qui: K, texte: 'Je ne la rends pas aux Veilleurs. Si elle sait quelque chose sur Elya, je la garde.' },
+    { qui: NI, texte: 'Et si elle te prend autre chose ?', cote: 'droite' },
+    { qui: K, texte: 'Alors je ne la fais sonner que quand quelqu\'un en a besoin. Pas pour frimer. Pas pour comprendre. Pas pour me prouver que je vaux quelque chose.' },
+    { qui: NI, texte: 'C\'est une promesse ?', cote: 'droite' },
+    { qui: K, texte: 'C\'est une règle. Les promesses, je les tiens mal.' },
+    { qui: NA, texte: 'Nima regarde la cloche. Elle fredonne trois notes, sans s\'en rendre compte.' },
+    { qui: K, texte: 'C\'est quoi, cet air ?' },
+    { qui: NI, texte: 'Je ne sais pas. Je le connais. Je ne sais pas d\'où il vient.', cote: 'droite' },
+    { qui: NA, texte: 'La marée du soir monte. Elle monte trop vite, puis s\'arrête net, comme si elle hésitait. Les bateaux tanguent sans vent.' },
+    { qui: NA, texte: 'Dans la sacoche, la cloche s\'éclaire seule. Kaïren la sort. Il ne l\'a pas frappée.' },
+    { qui: K, texte: 'Je n\'ai rien fait. Je te jure que je n\'ai rien fait.' },
+    { qui: NA, texte: 'Les lignes cyan de la carte réapparaissent au-dessus de la cloche, plus faibles qu\'au pilote. Un symbole clignote au rythme de la marée. Une ligne fine s\'en détache et file vers le nord, le long de la côte.' },
+    { qui: NI, texte: 'Elle ne te donne pas d\'ordre. Elle répond à la mer.', cote: 'droite' },
+    { qui: NA, texte: 'La ligne s\'arrête sur un cap. Un petit dessin s\'y forme : une tour.' },
+    { qui: K, texte: 'Le vieux phare du cap Hérisson. Il est éteint depuis avant ma naissance.' },
+    { qui: NA, texte: 'Au même moment, sur un rempart de la caserne, Dargan regarde le port. Il voit la lueur cyan au bout du quai.' },
+    { qui: DA, texte: 'Doublez la garde sur les quais. Et personne ne quitte le port sans que je le sache.', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren regarde vers le nord. À l\'horizon, le cap est vide : pas de phare, juste des rochers.' },
+    { qui: NA, texte: 'Il baisse les yeux vers l\'eau. Dans le reflet de la mer, au même endroit, se dresse un phare. Intact. Sa lanterne est allumée, et sa lumière est tournée vers le fond.' },
+    { qui: NA, texte: 'Kaïren relève les yeux : rien. Il les baisse : le phare est là.' },
+    { qui: K, texte: 'Nima… tu le vois aussi ?' },
+    { qui: NI, texte: 'Oui. Et lui aussi, il nous voit.', cote: 'droite' },
+    { qui: NA, texte: 'Le reflet se trouble. Le phare disparaît.' }
+  ],
   // Souvenirs d'Elya (fragments de mémoire du niveau 1) : textes du projet vidéo (LIAISON 22/12), à garder tels quels.
   'souvenir:c1_quai-rune1': [
     { qui: 'Souvenir d\'Elya', texte: 'Elya recoud l\'accroc de ma veste, assise sur le ponton. « Encore un trésor ? Rapporte-moi plutôt ta peau en entier, Kaïren. »' }

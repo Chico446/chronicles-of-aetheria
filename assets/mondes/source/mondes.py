@@ -133,6 +133,30 @@ MAREES = {
                    couches=[('port_loin', (132, 128, 138)), ('port', (84, 80, 88))], particules='poussiere', brume=(220, 196, 180),
                    astre=(860, 200, 28, (255, 190, 130)), defenses=True,
                    fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # Chapitre 6 (S1E06 « Le Poids des noms ») : côte rocheuse dans la tempête, fin d'après-midi (séq. 1) ;
+    # pluie horizontale, vagues énormes, la coque d'un navire de patrouille échouée près du dépôt.
+    'tempete': dict(id='tempete', nom='Côte dans la tempête', ton='Chemin de falaise sous la tempête · pluie, vagues énormes, ciel d\'ardoise',
+                   meca='Rafales qui repoussent Kaïren + pierres qui roulent de la falaise.',
+                   interieur=False, sol=(70, 72, 80), motif='pierre', acc=(99, 217, 234),
+                   dessus='herbe', dessus_c=((70, 86, 72), (96, 112, 92), (130, 146, 120)),
+                   pendant='algues', pendant_c=(40, 64, 60), plat='bois', plat_c=((100, 74, 54), (64, 46, 34), (140, 108, 80)),
+                   danger='liquide', danger_c=((30, 50, 66), (52, 80, 98), (170, 200, 214)), deco=['cailloux', 'coquillage', 'cailloux'],
+                   lueur_deco=(255, 200, 120), ciel=((44, 50, 62), (96, 104, 116)),
+                   couches=[('nuages', (70, 76, 88)), ('epaves', (50, 54, 64))], particules='bulles', brume=(110, 118, 128),
+                   astre=None,
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # Le dépôt maritime des Veilleurs, abandonné depuis sept ans (séq. 2-5) : grand hall de pierre, toit de tôle qui goutte,
+    # râteliers vides, caisses au losange des Veilleurs ; dessous, l'eau noire du Seuil refermé.
+    'depot': dict(id='depot', nom='Le Dépôt maritime', ton='Hall de pierre abandonné, la nuit · râteliers vides, caisses des Veilleurs, toit qui goutte',
+                   meca='Gouttes du toit + plancher pourri qui cède sur l\'eau noire.',
+                   interieur=True, sol=(76, 74, 78), motif='briques', acc=(150, 200, 255),
+                   dessus='dalle', dessus_c=((104, 100, 98), (66, 64, 64), (148, 142, 136)),
+                   pendant='racines', pendant_c=(60, 56, 52), plat='bois', plat_c=((110, 80, 58), (70, 50, 36), (156, 120, 88)),
+                   danger='liquide', danger_c=((10, 14, 20), (26, 32, 44), (120, 140, 170)), deco=['lanterne', 'cailloux', 'lanterne'],
+                   lueur_deco=(255, 190, 110), ciel=((16, 18, 26), (36, 38, 46)),
+                   couches=[('piliers', (40, 40, 48)), ('hangar', (58, 56, 62))], particules='poussiere', brume=None,
+                   astre=None,
+                   fragile='dalle', mobile='nacelle', rebond='bulle', tombe='goutte', zone='courant'),
 }
 
 

@@ -552,6 +552,87 @@ COA.SCENES = {
     { qui: 'Messager', texte: 'Olt a été repéré avec le porteur de la cloche.', cote: 'droite' },
     { qui: NA, texte: 'La main repose le papier, très calmement.' }
   ],
+  /* ---------- Chapitre 6 « Le Poids des noms » (S1E06) : répliques du script dialogué (Claude Doc du 20/12), mot pour mot.
+     Les six noms ne sont jamais lus (consigne de la saison). Propositions à valider côté vidéo : le Vigilant, Lysa voit les échos. ---------- */
+  // Ouverture et séquence 1 (la tempête refuge)
+  'c6_tempete:avant': [
+    { qui: NA, texte: 'Chacun porte une ancre. Certaines retiennent plus que des navires.' },
+    { qui: NA, texte: 'Pluie horizontale, vagues énormes. Le groupe avance plié en deux sur un chemin de falaise. Lysa protège son carnet sous sa veste. Nima flotte, intouchée par la pluie, ce qui agace visiblement Kaïren.' },
+    { qui: K, texte: 'Il faut s\'abriter ! N\'importe où !' }
+  ],
+  'c6_tempete:apres': [
+    { qui: NA, texte: 'Brann pointe un bâtiment en contrebas : un long dépôt maritime de pierre, toit de tôle, un ponton effondré, la coque d\'un navire de patrouille échouée à côté.' },
+    { qui: 'Brann', texte: 'Là.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Il y a une ferme à vingt minutes, de l\'autre côté.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Le dépôt est le bâtiment le plus solide de la côte. C\'est tout.', cote: 'droite' },
+    { qui: NA, texte: 'Il a répondu trop vite. Nima le regarde, la tête penchée.' }
+  ],
+  // Fin de la séquence 1, séquences 2 (les noms gravés) et 3 (le protocole de fermeture)
+  'c6_depot:avant': [
+    { qui: NA, texte: 'Ils entrent, trempés. Un grand hall sombre, des râteliers vides, des cordages pourris, des caisses marquées du symbole géométrique des Veilleurs. L\'eau goutte du toit.' },
+    { qui: NA, texte: 'Brann reste sur le seuil une seconde de trop avant d\'entrer.' },
+    { qui: K, texte: 'Vous connaissez cet endroit.' },
+    { qui: 'Brann', texte: 'Tout le monde le connaît. Allume un feu.', cote: 'droite' }
+  ],
+  'c6_depot:apres': [
+    { qui: NA, texte: 'Lysa explore avec une lanterne. Sur un mur, une plaque de bronze : « Patrouille du Vigilant », et six lignes en dessous. Les six noms ont été rayés au burin.' },
+    { qui: 'Lysa', texte: 'Quelqu\'un a effacé les noms. Proprement. Comme dans mon atlas.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Je peux en lire un. Le premier, c\'est…', cote: 'droite' },
+    { qui: 'Brann', texte: 'Laisse.', cote: 'droite' },
+    { qui: NA, texte: 'Lysa se retourne. Brann est juste derrière elle. Il regarde la plaque comme on regarde une blessure.' },
+    { qui: 'Lysa', texte: 'Vous les connaissiez.', cote: 'droite' },
+    { qui: 'Brann', texte: 'La tempête se calmera vers minuit. On repart à l\'aube.', cote: 'droite' },
+    { qui: NI, texte: 'Il y a six souvenirs accrochés à ce mur. Et un septième qui les regarde.', cote: 'droite' },
+    { qui: NA, texte: 'La nuit. La tempête frappe le toit. Brann finit par s\'asseoir près du feu, l\'ancre posée à côté de lui. Kaïren s\'assoit en face.' },
+    { qui: K, texte: 'Vous m\'avez dit que je n\'avais aucune formation. Alors formez-moi. Commencez par ici.' },
+    { qui: 'Brann', texte: 'Il y a sept ans, un Seuil s\'est ouvert sous ce dépôt. Petit, d\'abord. Puis il s\'est mis à grandir. Chaque marée, il avalait un peu plus de la côte.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Et vous étiez là.', cote: 'droite' },
+    { qui: 'Brann', texte: 'J\'étais le lieutenant de la patrouille. L\'ordre est arrivé : fermer immédiatement. Avant qu\'il atteigne le village.', cote: 'droite' },
+    { qui: K, texte: 'Vous l\'avez fermé.' },
+    { qui: 'Brann', texte: 'Je l\'ai fermé. J\'ai tenu la porte avec mon ancre jusqu\'à ce qu\'elle se scelle.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Ils étaient six de l\'autre côté. Partis en reconnaissance. Je les entendais encore. Ils m\'appelaient.', cote: 'droite' },
+    { qui: K, texte: 'Vous auriez pu attendre.' },
+    { qui: 'Brann', texte: 'Une minute de plus et le Seuil prenait le village. Trois cents personnes. Le protocole était clair. Je l\'ai suivi.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Et vous croyez avoir eu raison ?', cote: 'droite' },
+    { qui: 'Brann', texte: 'Je crois que j\'ai suivi le protocole.', cote: 'droite' }
+  ],
+  // Séquences 4 (l'écho des absents) et début de la 5 (le poids du choix)
+  'c6_echos:avant': [
+    { qui: NA, texte: 'Un bruit de bottes à l\'étage. Des pas réguliers, en rythme, comme une ronde. Dans le hall, six Veilleurs translucides, bleu pâle, rejouent des gestes. Ils ne voient pas les vivants.' },
+    { qui: 'Lysa', texte: 'Cette fois, je les vois. Je les vois vraiment.', cote: 'droite' },
+    { qui: NI, texte: 'Ils ne sont pas méchants. Ils font leur travail. Ils ne savent pas que c\'est fini.', cote: 'droite' },
+    { qui: NA, texte: 'L\'un des échos se tourne vers la porte du fond. Il regarde Brann. Les autres aussi, un à un. Kaïren, par réflexe, porte la main à sa cloche.' },
+    { qui: 'Brann', texte: 'Ne fais pas ça.', cote: 'droite' },
+    { qui: NA, texte: 'Trop tard : le simple geste a fait vibrer la cloche. Un tintement minuscule. Les échos paniquent. Le bâtiment entier tremble.' },
+    { qui: NI, texte: 'Ils revivent la fermeture ! Ils croient que la porte se referme encore !', cote: 'droite' },
+    { qui: NA, texte: 'Le plancher, au centre, s\'affaisse. Dessous : de l\'eau noire. La grande poutre du toit tombe. Brann lance son ancre au sol : la poutre s\'immobilise à un mètre de leurs têtes.' },
+    { qui: 'Brann', texte: 'Lysa. Le plancher. Il va céder sous eux.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Si vous l\'allégez, il tiendra le temps qu\'on les fasse sortir par la porte du fond !', cote: 'droite' },
+    { qui: 'Brann', texte: 'Kaïren. Pas de cloche. Parle-leur.', cote: 'droite' },
+    { qui: K, texte: 'Leur parler ? Pour dire quoi ?' },
+    { qui: NI, texte: 'Que la porte est ouverte. Qu\'ils peuvent sortir.', cote: 'droite' }
+  ],
+  // Fin de la séquence 5 et séquence 6 (une vérité partielle)
+  'c6_echos:apres': [
+    { qui: NA, texte: 'Kaïren ouvre grand la porte du fond. Dehors, la tempête est tombée. La lune sur la mer.' },
+    { qui: K, texte: 'C\'est fini. Vous pouvez rentrer. La porte est ouverte.' },
+    { qui: NA, texte: 'Les échos ralentissent. Un par un, ils passent la porte et se dissolvent dans la lumière de la lune. Il en reste un. Il se retourne vers Brann. Puis il part, lui aussi. Brann relâche tout et s\'effondre à genoux, vidé.' },
+    { qui: NA, texte: 'À l\'aube, Brann est assis au bord du ponton effondré. Kaïren lui apporte de l\'eau.' },
+    { qui: K, texte: 'Ils sont partis. C\'est bien, non ?' },
+    { qui: 'Brann', texte: 'Ce n\'étaient pas eux. C\'étaient leurs gestes, restés accrochés aux murs.', cote: 'droite' },
+    { qui: K, texte: 'Alors où sont-ils, eux ?' },
+    { qui: 'Brann', texte: 'Je ne sais pas. Détruits. Retenus. Déplacés de l\'autre côté. Personne ne me l\'a jamais dit, et je n\'ai jamais osé demander.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Ta cloche a ouvert un phare qui n\'existe pas. Elle pourrait peut-être ouvrir une réponse.', cote: 'droite' },
+    { qui: K, texte: 'C\'est pour ça que vous nous suivez.' },
+    { qui: 'Brann', texte: 'En partie.', cote: 'droite' },
+    { qui: K, texte: 'Moi, j\'entends encore la phrase d\'Elya. « Ne fais confiance à personne. » Je me dis que c\'est un signe. Qu\'elle est vivante quelque part.' },
+    { qui: 'Brann', texte: 'Ne confonds pas regret et preuve. Le regret te dit ce que tu veux entendre.', cote: 'droite' },
+    { qui: 'Brann', texte: 'C\'est un bon conseil. Je devrais le suivre.', cote: 'droite' },
+    { qui: NA, texte: 'Lysa sort du dépôt avec son carnet. Elle a recopié les six lignes rayées. Elle ne dit rien, elle range le carnet.' },
+    { qui: NA, texte: 'Le hall est vide. Une goutte d\'eau tombe sur la plaque de bronze. Une voix de femme, venue de partout et de nulle part, faible :' },
+    { qui: 'Voix', texte: 'Lieutenant Olt… Pourquoi nous as-tu laissés ?', cote: 'droite' },
+    { qui: NA, texte: 'Sur le ponton, Brann se fige. Il a entendu. Il ne se retourne pas.' }
+  ],
   // Souvenirs d'Elya (fragments de mémoire du niveau 1) : textes du projet vidéo (LIAISON 22/12), à garder tels quels.
   'souvenir:c1_quai-rune1': [
     { qui: 'Souvenir d\'Elya', texte: 'Elya recoud l\'accroc de ma veste, assise sur le ponton. « Encore un trésor ? Rapporte-moi plutôt ta peau en entier, Kaïren. »' }

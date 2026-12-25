@@ -364,6 +364,101 @@ COA.SCENES = {
     { qui: NA, texte: 'Lysa range les pages. Elle s\'arrête sur la quatrième, la dernière. Le phare du cap Hérisson y est dessiné à l\'envers : la tour pointe vers le bas, sous une mer dessinée au-dessus du ciel.' },
     { qui: 'Lysa', texte: 'Kaïren… viens voir.', cote: 'droite' }
   ],
+  /* ---------- Chapitre 4 « Le Phare inversé » (S1E04) : répliques du script dialogué (Claude Doc du 20/12), mot pour mot.
+     Propositions du script encore à valider côté vidéo : le nom de la barque, Lysa qui entrevoit Nima. ---------- */
+  // Ouverture et séquence 1 (le cap sans oiseaux)
+  'c4_cap:avant': [
+    { qui: NA, texte: 'Certains lieux n\'existent que d\'un côté de la mer.' },
+    { qui: NA, texte: 'Une barque rapiécée longe la côte. Kaïren rame. Lysa, à l\'avant, a déplié trois instruments sur ses genoux. Nima est assise sur le mât, les pieds dans le vide.' },
+    { qui: 'Lysa', texte: 'Ta barque prend l\'eau.', cote: 'droite' },
+    { qui: K, texte: 'Elle respire.' },
+    { qui: 'Lysa', texte: 'Par le fond.', cote: 'droite' },
+    { qui: NA, texte: 'Ils approchent du cap Hérisson : des rochers noirs, une tour effondrée au sommet. Le vent tombe. Les vagues continuent, mais sans bruit.' },
+    { qui: K, texte: 'Où sont les oiseaux ?' },
+    { qui: NI, texte: 'Ils ne viennent pas ici. Ils ont plus de bon sens que vous.', cote: 'droite' },
+    { qui: NA, texte: 'Lysa tapote son compas bathymétrique. L\'aiguille hésite, puis se fige en pointant deux directions à la fois.' },
+    { qui: 'Lysa', texte: 'C\'est impossible. Une aiguille ne peut pas avoir deux nords.', cote: 'droite' },
+    { qui: K, texte: 'Tu disais la même chose de mes fantômes.' },
+    { qui: 'Lysa', texte: 'Je note. Je ne conclus pas.', cote: 'droite' }
+  ],
+  // Séquences 2 (la lanterne tournée vers le bas) et 3 (un mécanisme à deux marées)
+  'c4_cap:apres': [
+    { qui: NA, texte: 'En haut, la tour est ouverte au ciel. Rien d\'extraordinaire : des pierres, des algues sèches, un vieux mécanisme rouillé.' },
+    { qui: 'Lysa', texte: 'Voilà ton phare. Une ruine. Je peux rentrer ?', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren s\'approche du bord et regarde la mer en bas. Dans le reflet, la tour est entière. Et sa lanterne brille.' },
+    { qui: K, texte: 'Regarde en bas. Pas en face.' },
+    { qui: NA, texte: 'Lysa se penche. Elle voit le phare intact dans l\'eau, sa lumière tournant lentement. Et cette lumière ne balaie pas la surface : elle descend, vers le fond.' },
+    { qui: 'Lysa', texte: 'Il éclaire… vers le dessous.', cote: 'droite' },
+    { qui: NA, texte: 'Une onde lumineuse traverse les vagues depuis les profondeurs. Pendant une seconde, un motif s\'imprime sur l\'eau : des cercles concentriques.' },
+    { qui: NI, texte: 'C\'est le dessin de la cloche.', cote: 'droite' },
+    { qui: K, texte: 'Tu sais ce qu\'il veut dire ?' },
+    { qui: NI, texte: 'Je sais que je l\'ai déjà vu. C\'est tout.', cote: 'droite' },
+    { qui: NA, texte: 'Lysa dégage le mécanisme : des lentilles fendues, des miroirs sur rails, des engrenages.' },
+    { qui: 'Lysa', texte: 'Les deux phares ne sont pas identiques. Dans le reflet, il y a une fenêtre ici. En vrai, c\'est un mur. Et dans le reflet, cette porte n\'existe pas.', cote: 'droite' },
+    { qui: K, texte: 'Donc il faut passer par une porte qui n\'existe que d\'un côté.' },
+    { qui: 'Lysa', texte: 'Il faut aligner les miroirs comme dans le reflet. Mais pas en même temps. Le premier à marée haute, le second à marée basse. Le phare a été construit pour s\'ouvrir sur deux marées.', cote: 'droite' },
+    { qui: K, texte: 'On a une journée à attendre ?' },
+    { qui: 'Lysa', texte: 'La marée basse est dans six heures. Tu sais faire autre chose que t\'impatienter ?', cote: 'droite' },
+    { qui: K, texte: 'Je sais ramer. Et préparer du poisson.' },
+    { qui: NA, texte: 'Le soleil tourne. Ils mangent du poisson grillé sur les pierres. Lysa dessine le mécanisme. Kaïren dort, le foulard sur les yeux.' },
+    { qui: NA, texte: 'Marée basse, au crépuscule. Lysa aligne le second miroir. Rien ne se passe.' },
+    { qui: 'Lysa', texte: 'Il manque quelque chose. Les miroirs sont là, la lumière est là…', cote: 'droite' },
+    { qui: NI, texte: 'Le phare d\'en bas parle avec le son. Pas avec la lumière.', cote: 'droite' },
+    { qui: K, texte: 'Un petit coup. Juste un.' },
+    { qui: 'Lysa', texte: 'Tu m\'as dit qu\'elle te prend des souvenirs.', cote: 'droite' },
+    { qui: K, texte: 'Un petit souvenir, alors. Celui de ce poisson. Il était trop cuit.' },
+    { qui: NA, texte: 'Il effleure la cloche du doigt. Une vibration minuscule. Les miroirs vibrent à l\'unisson. La lumière du phare réel s\'allume une seconde et se plie vers la mer.' }
+  ],
+  // Séquence 4 (la salle sous le reflet), jusqu'à l'apparition du Gardien
+  'c4_phare:avant': [
+    { qui: NA, texte: 'Une porte se dessine dans le mur, là où il n\'y en avait pas. Ils la franchissent et se retrouvent dans le même phare, mais à l\'envers. Le plafond est de l\'eau. Le sol est un ciel d\'encre étoilé. Les escaliers descendent vers le haut.' },
+    { qui: 'Lysa', texte: 'C\'est… c\'est réel. C\'est de la pierre.', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren lève la main. Son ombre bouge avant lui. Lysa se retourne : son ombre est déjà tournée.' },
+    { qui: K, texte: 'Nos ombres sont en avance.' },
+    { qui: NI, texte: 'Ici, ce qu\'on va faire laisse une trace avant qu\'on le fasse.', cote: 'droite' },
+    { qui: NA, texte: 'Lysa sursaute. Elle regarde vers Nima.' },
+    { qui: 'Lysa', texte: 'Il y a quelqu\'un à côté de toi. Une lumière.', cote: 'droite' },
+    { qui: K, texte: 'Tu la vois ?' },
+    { qui: 'Lysa', texte: 'Je vois… une forme. Une fillette ?', cote: 'droite' },
+    { qui: NI, texte: 'Bonjour, la cartographe désagréable.', cote: 'droite' },
+    { qui: NA, texte: 'Lysa ne l\'entend pas. Elle voit juste le contour bouger.' }
+  ],
+  // Fin de la séquence 4 (le Gardien) et séquence 5 (la plaque du gardien)
+  'c4_phare:apres': [
+    { qui: NA, texte: 'Au centre de la salle, une silhouette se forme : le Gardien, un vieil homme en ciré trempé, le visage flou, une lampe éteinte à la main. Sa voix arrive avant que sa bouche bouge.' },
+    { qui: 'Le Gardien', texte: 'Vous avez allumé mon phare. Personne ne l\'allume plus. Pourquoi êtes-vous là ?', cote: 'droite' },
+    { qui: K, texte: 'Pour trouver une route.' },
+    { qui: 'Le Gardien', texte: 'Tous disent ça. Ensuite ils veulent ramener quelqu\'un. Ils fouillent les morts comme des épaves.', cote: 'droite' },
+    { qui: NA, texte: 'Son ombre grandit sur les murs. Elle se penche vers Kaïren avant lui.' },
+    { qui: 'Le Gardien', texte: 'Toi. Tu cherches quelqu\'un.', cote: 'droite' },
+    { qui: K, texte: 'Ma sœur. Je ne veux pas la posséder. Je veux savoir où elle est.' },
+    { qui: NA, texte: 'Un long silence. L\'ombre du Gardien recule. Il lève sa lampe. Elle s\'allume. Sur le mur, une route lumineuse apparaît, qui s\'éloigne dans le noir.' },
+    { qui: 'Le Gardien', texte: 'Les routes ne s\'ouvrent pas à ceux qui veulent posséder les morts. Souviens-toi de ça quand tu la trouveras.', cote: 'droite' },
+    { qui: NA, texte: 'Il décroche de son ciré une plaque de métal gravée et la tend. Le symbole est le même que sur la carte de la cloche. Lysa la prend. Elle est froide et lourde, bien réelle.' },
+    { qui: 'Lysa', texte: 'Qu\'est-ce que c\'est ?', cote: 'droite' },
+    { qui: 'Le Gardien', texte: 'Ce que portaient ceux qui gardaient les passages. Avant qu\'on les oublie.', cote: 'droite' },
+    { qui: NA, texte: 'Nima s\'approche de la plaque. Son visage change. Pendant une seconde, elle a l\'air triste et beaucoup plus âgée.' },
+    { qui: K, texte: 'Nima ? Tu reconnais ça ?' },
+    { qui: NI, texte: 'Non. Tu as vu ? Son plafond est mouillé. C\'est drôle, un phare qui prend l\'eau par le haut.', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren n\'insiste pas. Mais il a vu. Le sol tremble. L\'eau du plafond se met à couler.' },
+    { qui: 'Le Gardien', texte: 'La marée remonte. Partez, ou restez pour toujours.', cote: 'droite' }
+  ],
+  // Séquence 6 (le retour incomplet)
+  'c4_maree:apres': [
+    { qui: NA, texte: 'Kaïren pousse Lysa devant lui. Ils franchissent le seuil et tombent sur les pierres du vrai phare. Derrière eux, la porte n\'existe plus. Le mur est plein.' },
+    { qui: NA, texte: 'La nuit est tombée. La tour est de nouveau une ruine. Pas de lumière.' },
+    { qui: K, texte: 'Dis-moi que tu l\'as toujours.' },
+    { qui: NA, texte: 'Lysa ouvre la main : la plaque est là. Elle la regarde longtemps.' },
+    { qui: 'Lysa', texte: 'J\'ai passé ma vie à dessiner ce qui est là. Et là, ce n\'est plus toute la mer.', cote: 'droite' },
+    { qui: K, texte: 'Bienvenue chez les fous.' },
+    { qui: 'Lysa', texte: 'Je n\'ai pas dit que j\'y crois. J\'ai dit que j\'ai une preuve.', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren sort la cloche. Les lignes cyan de la carte apparaissent : un deuxième point s\'est allumé, plus loin sur la côte.' },
+    { qui: K, texte: 'Il nous a donné la suite.' },
+    { qui: NA, texte: 'Soudain, Lysa lâche presque la plaque.' },
+    { qui: 'Lysa', texte: 'Elle chauffe !', cote: 'droite' },
+    { qui: NA, texte: 'La plaque rougeoie. Sur la carte cyan, une petite forme se dessine, près du deuxième point : une ancre. Elle bouge lentement, dans leur direction.' },
+    { qui: NI, texte: 'Quelqu\'un arrive. Quelqu\'un de vivant.', cote: 'droite' }
+  ],
   // Souvenirs d'Elya (fragments de mémoire du niveau 1) : textes du projet vidéo (LIAISON 22/12), à garder tels quels.
   'souvenir:c1_quai-rune1': [
     { qui: 'Souvenir d\'Elya', texte: 'Elya recoud l\'accroc de ma veste, assise sur le ponton. « Encore un trésor ? Rapporte-moi plutôt ta peau en entier, Kaïren. »' }

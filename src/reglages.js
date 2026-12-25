@@ -89,7 +89,7 @@ COA.R.BOSS = {
    Repère : un premier passage des 11 niveaux rapporte environ 3 500 éclats ;
    tout acheter coûte 3 430 éclats, les tenues servent à dépenser le reste. */
 /* Numéro de version affiché (écran titre, pause, formulaire d'avis) : à changer à chaque mise en ligne */
-COA.VERSION = 'chapitres 1 à 3 (essai) · 25/12/2026';
+COA.VERSION = 'chapitres 1 à 4 (essai) · 25/12/2026';
 /* Lien du formulaire de retours (Tally ou Google Forms, à créer par okba). Vide = le bouton copie les infos de version. */
 COA.AVIS_URL = '';
 
@@ -140,7 +140,12 @@ COA.NIVEAUX = [
   // diversion « à mains nues, sans cloche ») : aucun pouvoir, saut simple. Pas de boss.
   { cle: 'c3_toits', n: 7, nom: 'Les Toits sous la pluie', monde: 'pluie', pouvoirs: [], secretVisuel: 'caisses' },
   { cle: 'c3_entrepots', n: 8, nom: 'Les Entrepôts du vieux port', monde: 'entrepot', pouvoirs: [], secretVisuel: 'caisses' },
-  { cle: 'c3_incendie', n: 9, nom: "L'Entrepôt en flammes", monde: 'entrepot', pouvoirs: [] }
+  { cle: 'c3_incendie', n: 9, nom: "L'Entrepôt en flammes", monde: 'entrepot', pouvoirs: [] },
+  // Chapitre 4 « Le Phare inversé » (S1E04) : « Kaïren n'utilise qu'un filet de Résonance ». Seule l'Onde, et seulement
+  // dans le phare inversé (« le phare d'en bas parle avec le son ») pour les coquillages-échos. Ni ennemi ni boss.
+  { cle: 'c4_cap', n: 10, nom: 'Le Cap sans oiseaux', monde: 'cap', pouvoirs: [], secretVisuel: 'caisses' },
+  { cle: 'c4_phare', n: 11, nom: 'Le Phare inversé', monde: 'phare_inverse', pouvoirs: ['onde'], secretVisuel: 'caisses' },
+  { cle: 'c4_maree', n: 12, nom: 'La Marée qui remonte', monde: 'phare_inverse', pouvoirs: [] }
 ];
 /* Les 22 niveaux de la bêta 0.12 (Aetheria) restent dans niveaux/ et assets/ comme réserve de mécaniques. */
 // Kaïren sans la cloche (avant l'épave) : dans un niveau marqué sansCloche ; sur la carte, tant que ce niveau n'est pas fait

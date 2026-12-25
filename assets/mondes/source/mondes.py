@@ -97,6 +97,30 @@ MAREES = {
                    couches=[('hangar', (40, 32, 30)), ('hangar', (62, 48, 40))], particules='poussiere', brume=None,
                    astre=None,
                    fragile='dalle', mobile='nacelle', rebond='bulle', tombe='goutte', zone='courant'),
+    # Chapitre 4 (S1E04 « Le Phare inversé ») : cap Hérisson au matin, rochers noirs, tour effondrée au sommet ;
+    # le vent tombe, la mer s'assourdit, plus d'oiseaux (script séq. 1) : aucune particule.
+    'cap': dict(id='cap', nom='Cap Hérisson', ton='Cap de rochers noirs au matin · tour du phare effondrée, mer sans bruit, pas d\'oiseaux',
+                   meca='Marches cassées du phare + rochers qui se détachent.',
+                   interieur=False, sol=(46, 46, 52), motif='pierre', acc=(99, 217, 234),
+                   dessus='herbe', dessus_c=((86, 98, 78), (120, 132, 100), (160, 168, 130)),
+                   pendant='algues', pendant_c=(54, 80, 70), plat='bois', plat_c=((110, 80, 58), (70, 50, 36), (156, 120, 88)),
+                   danger='liquide', danger_c=((40, 70, 92), (62, 100, 120), (150, 196, 210)), deco=['cailloux', 'coquillage', 'cailloux'],
+                   lueur_deco=(255, 200, 120), ciel=((150, 166, 178), (214, 210, 200)),
+                   couches=[('cap_ruine', (110, 116, 126)), ('cap_ruine', (60, 62, 70))], particules='poussiere', brume=(210, 212, 210),
+                   astre=(520, 120, 24, (250, 240, 214)),
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # Le phare inversé (séq. 4-5, Seuil hors du temps) : le même phare à l'envers ; le plafond est de l'eau,
+    # le sol un ciel d'encre étoilé, la tour du reflet pend du haut. Tout résonne comme sous l'eau.
+    'phare_inverse': dict(id='phare_inverse', nom='Le Phare inversé', ton='Seuil : phare à l\'envers · plafond d\'eau, ciel d\'encre étoilé en bas',
+                   meca='Coquillages-échos (le phare d\'en bas parle avec le son) + eau du plafond qui coule.',
+                   interieur=True, sol=(58, 62, 84), motif='pierre', acc=(99, 217, 234),
+                   dessus='dalle', dessus_c=((92, 98, 124), (60, 64, 86), (140, 150, 180)),
+                   pendant='algues', pendant_c=(40, 90, 110), plat='bois', plat_c=((90, 84, 110), (60, 56, 76), (130, 124, 160)),
+                   danger='liquide', danger_c=((10, 12, 34), (24, 28, 62), (180, 190, 255)), deco=['coquillage', 'lanterne', 'coquillage'],
+                   lueur_deco=(99, 217, 234), ciel=((40, 90, 120), (8, 10, 30)),
+                   couches=[('reflet_tour', (52, 70, 100)), ('etoiles_bas', (190, 200, 255))], particules='bulles', brume=None,
+                   astre=None,
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
 }
 
 
@@ -393,6 +417,40 @@ def couche(th, kind, col, li):
                     mx = x + ew * (0.35 + 0.3 * k); d.line([(mx, sol - 40), (mx + inc * 3, sol - 170 + k * 30)], fill=col, width=5)
                     d.line([(mx - 30 + inc, sol - 120 + k * 30), (mx + 34 + inc * 2, sol - 128 + k * 30)], fill=col, width=3)
             W(ep)
+    elif kind == 'cap_ruine':
+        # rochers noirs en dents de scie, tour du phare effondrée sur le plus haut (couche du fond seulement)
+        pts = []
+        for x in range(0, BW + 1, 16):
+            t = x / BW * 2 * math.pi
+            pts.append((x, base - 40 - abs(math.sin(t * 2 + li)) * 90 - r.randrange(0, 22)))
+        pts[-1] = (BW, pts[0][1])
+        d.polygon([(0, h)] + pts + [(BW, h)], fill=col)
+        if li == 0:
+            def tour(o):
+                x = 560 + o; y = base - 120
+                d.polygon([(x, y + 10), (x + 6, y - 120), (x + 40, y - 120), (x + 46, y + 10)], fill=col)
+                d.polygon([(x + 6, y - 120), (x + 14, y - 140), (x + 22, y - 128), (x + 30, y - 146), (x + 40, y - 120)], fill=col)
+                for k in range(3): d.rectangle([x + 18, y - 100 + k * 34, x + 27, y - 88 + k * 34], fill=(40, 40, 48, 255))
+            W(tour)
+    elif kind == 'reflet_tour':
+        # la tour du reflet pend du plafond d'eau : tour entière, à l'envers, lanterne vers le bas
+        d.rectangle([0, 0, BW, 46], fill=(40, 90, 120, 200))
+        for k in range(0, BW, 40): d.line([(k, 46), (k + 20, 50), (k + 40, 46)], fill=(150, 210, 230, 160), width=2)
+        def tour(o):
+            x = 700 + o
+            d.polygon([(x, 46), (x + 60, 46), (x + 48, 330), (x + 12, 330)], fill=col)
+            d.rectangle([x + 10, 330, x + 50, 368], fill=(255, 236, 190, 220)); d.polygon([(x + 8, 368), (x + 30, 392), (x + 52, 368)], fill=col)
+            for k in range(4): d.rectangle([x + 25, 90 + k * 56, x + 35, 106 + k * 56], fill=(20, 30, 50, 255))
+        W(tour)
+        for i in range(5):
+            x0 = r.randrange(BW); hh = r.randrange(60, 160)
+            W(lambda o, x0=x0, hh=hh: d.rectangle([x0 + o, 46, x0 + o + 22, 46 + hh], fill=col))
+    elif kind == 'etoiles_bas':
+        # le sol du Seuil est un ciel d'encre étoilé : étoiles dans la moitié basse
+        for i in range(160):
+            x0 = r.randrange(BW); y0 = r.randrange(int(h * 0.5), h); rr = r.choice((1, 1, 1, 2))
+            a = r.randrange(120, 255)
+            W(lambda o, x0=x0, y0=y0, rr=rr, a=a: d.ellipse([x0 + o - rr, y0 - rr, x0 + o + rr, y0 + rr], fill=(*col[:3], a)))
     elif kind == 'lave_lointaine':
         g = Image.new('RGBA', im.size); ImageDraw.Draw(g).rectangle([0, h - 70, BW, h], fill=(255, 90, 20, 150))
         im = g.filter(ImageFilter.GaussianBlur(25))

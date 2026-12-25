@@ -74,6 +74,29 @@ MAREES = {
                    couches=[('port_loin', (122, 112, 140)), ('port', (72, 70, 92))], particules='plumes', brume=(250, 190, 160),
                    astre=(760, 230, 34, (255, 168, 108)), defenses=True,
                    fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # Chapitre 3 (S1E03 « Les Cartes qui saignent ») : toits de Brèche-Lune sous la pluie, le matin (Kaïren arrive
+    # trempé à l'atelier de cartographie, séq. 1) ; ciel gris, tuiles mouillées.
+    'pluie': dict(id='pluie', nom='Brèche-Lune sous la pluie', ton='Toits du port sous la pluie, le matin · ardoises mouillées, cheminées, ciel gris',
+                   meca='Gouttières qui lâchent de l\'eau + planches de toit qui cèdent.',
+                   interieur=False, sol=(92, 88, 96), motif='briques', acc=(99, 217, 234),
+                   dessus='dalle', dessus_c=((88, 70, 72), (56, 44, 48), (140, 118, 116)),
+                   pendant='algues', pendant_c=(60, 84, 80), plat='bois', plat_c=((110, 80, 58), (70, 50, 36), (156, 120, 88)),
+                   danger='liquide', danger_c=((52, 84, 104), (78, 116, 136), (160, 200, 214)), deco=['lanterne', 'cailloux', 'coquillage'],
+                   lueur_deco=(255, 200, 120), ciel=((96, 110, 124), (170, 180, 184)),
+                   couches=[('port_loin', (120, 128, 136)), ('port', (78, 84, 94))], particules='bulles', brume=(170, 180, 188),
+                   astre=None,
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # Entrepôts du vieux port, la nuit (séq. 3-4) : hangar de bois au-dessus de l'eau, caisses, treuils, lanterne de Fennick.
+    'entrepot': dict(id='entrepot', nom='Entrepôts du vieux port', ton='Hangar de bois au-dessus de l\'eau, la nuit · caisses, cordages, treuils rouillés',
+                   meca='Palettes de treuil qui montent et descendent + planches qui craquent + tonneaux.',
+                   interieur=True, sol=(84, 60, 44), motif='briques', acc=(255, 190, 110),
+                   dessus='dalle', dessus_c=((128, 92, 60), (80, 56, 38), (176, 134, 90)),
+                   pendant='racines', pendant_c=(70, 56, 40), plat='bois', plat_c=((128, 88, 59), (80, 54, 36), (176, 132, 90)),
+                   danger='liquide', danger_c=((14, 30, 44), (30, 56, 80), (120, 170, 200)), deco=['lanterne', 'cailloux', 'lanterne'],
+                   lueur_deco=(255, 190, 110), ciel=((12, 14, 22), (34, 30, 36)),
+                   couches=[('hangar', (40, 32, 30)), ('hangar', (62, 48, 40))], particules='poussiere', brume=None,
+                   astre=None,
+                   fragile='dalle', mobile='nacelle', rebond='bulle', tombe='goutte', zone='courant'),
 }
 
 
@@ -264,6 +287,20 @@ def couche(th, kind, col, li):
     elif kind == 'piliers':
         for i in range(7):
             x0 = r.randrange(BW); ww = r.randrange(30, 70); W(lambda o, x0=x0, ww=ww: d.rectangle([x0 + o, 0, x0 + o + ww, h], fill=col))
+    elif kind == 'hangar':                   # entrepôt du vieux port (chapitre 3) : poteaux, poutres, treuils et caisses empilées
+        for x0 in range(0, BW, 180):
+            W(lambda o, x0=x0: d.rectangle([x0 + o, 0, x0 + o + 14, h], fill=col))
+        for y in (40, 150):
+            W(lambda o, y=y: d.rectangle([o, y, o + BW, y + 10], fill=col))
+        for i in range(8):
+            cx = r.randrange(BW); ln = r.randrange(40, 160)
+            def tr(o, cx=cx, ln=ln):
+                x = cx + o; d.line([(x, 50), (x, 50 + ln)], fill=col, width=2); d.ellipse([x - 8, 44, x + 8, 58], outline=col, width=3)
+                d.rectangle([x - 10, 50 + ln, x + 10, 50 + ln + 16], fill=col)
+            W(tr)
+        for i in range(10):
+            cx = r.randrange(BW); n = r.randrange(1, 4)
+            W(lambda o, cx=cx, n=n: [d.rectangle([cx + o + k * 6, h - 30 * (k + 1), cx + o + 34 + k * 6, h - 30 * k - 2], fill=col) for k in range(n)])
     elif kind == 'stalactites':
         for x in range(0, BW, 26):
             l = r.randrange(30, 120); d.polygon([(x, 0), (x + 26, 0), (x + 13, l)], fill=col)

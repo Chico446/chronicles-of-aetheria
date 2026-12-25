@@ -41,7 +41,7 @@ async function lancer(p, cle, avant) {
 // ---------- les tests (chapitre 1 : Brèche-Lune) ----------
 test('chargement : écran titre, nom et version', async p => {
   const v = await p.evaluate(() => [COA.VERSION, COA.jeu.etat, COA.NIVEAUX.length, document.title, !!COA.KAIRO_SPRITES && COA.KAIRO_SPRITES.taille]);
-  verifier(/chapitres 1 et 2/.test(v[0]), 'version absente : ' + v[0]);
+  verifier(/chapitres 1 à 3/.test(v[0]), 'version absente : ' + v[0]);
   const pt = await p.evaluate(() => ['Mère Orla', 'Tilo', 'Dargan', 'Elya', 'Kaïren', 'Nima'].filter(q => !Object.values(COA.SCENES).flat().some(L => L.qui === q && /^data:image\/png/.test(L.image || ''))));
   verifier(!pt.length, 'portraits pixel art manquants : ' + pt.join(', '));
   const sv = await p.evaluate(() => ['souvenir:c1_quai-rune1', 'souvenir:c1_quai-rune2', 'souvenir:c1_plage-rune1', 'souvenir:c1_plage-rune2'].filter(c => !(COA.SCENES[c] || []).length));
@@ -53,7 +53,7 @@ test('chargement : écran titre, nom et version', async p => {
   verifier(bo[0] >= 0 && bo[0] < bo[1] && bo[2], 'boussole « E. Sol » absente avant « Six ans, Elya » : ' + bo);
   verifier(await p.evaluate(() => !(COA.SCENES.intro || []).some(l => l.qui === 'Mère Orla')), 'Orla doit parler sur le quai, pas dans l\'intro');
   verifier(v[1] === 'title', 'le jeu ne démarre pas sur le titre : ' + v[1]);
-  verifier(v[2] === 7, 'chapitre 1 (3 niveaux + 1 arène) et chapitre 2 (3 niveaux) attendus : ' + v[2]);
+  verifier(v[2] === 10, 'chapitre 1 (3 niveaux + 1 arène), chapitres 2 et 3 (3 niveaux chacun) attendus : ' + v[2]);
   verifier(v[3] === 'La Cloche des Oubliés', 'titre de page : ' + v[3]);
   verifier(v[4] === 64, 'Kaïren doit être en cellule 64 px : ' + v[4]);
 });
@@ -93,6 +93,17 @@ test('chapitre 2 : coquillages-échos, rencontres et scènes du script E02', asy
   verifier(sc[0] === 4, 'rencontres de la séquence 1 de l\'E02 : ' + sc[0]);
   verifier(!sc[1].length, 'scènes manquantes : ' + sc[1].join(', '));
   verifier(sc[2], 'dernière réplique de l\'E02 absente');
+});
+
+test('chapitre 3 : sans Résonance, hommes de main et scènes du script E03', async p => {
+  const r = await p.evaluate(() => [['c3_toits', 'c3_entrepots', 'c3_incendie'].filter(c => ['coup', 'onde', 'marche'].some(x => COA.pouvoir(c, x))),
+    ['c3_toits:apres', 'c3_entrepots:avant', 'c3_entrepots:apres', 'c3_incendie:apres'].filter(c => !(COA.SCENES[c] || []).length),
+    /Kaïren… viens voir/.test((COA.SCENES['c3_incendie:apres'] || []).map(l => l.texte).join(' '))]);
+  verifier(!r[0].length, 'la cloche ne doit pas servir au chapitre 3 : ' + r[0].join(', '));
+  verifier(!r[1].length, 'scènes manquantes : ' + r[1].join(', '));
+  verifier(r[2], 'dernière réplique de l\'E03 absente');
+  await lancer(p, 'c3_incendie'); await attendre(300);
+  verifier(await p.evaluate(() => (COA.jeu.sigs || []).some(s => s.genre === 'poursuite')), 'l\'incendie doit avoir son passage « Le feu »');
 });
 
 test('pouvoirs : rien aux niveaux 1 et 2 (cloche muette), Onde de choc et Marche d\'onde au niveau 3', async p => {
@@ -136,12 +147,13 @@ test('pouvoirs : rien aux niveaux 1 et 2 (cloche muette), Onde de choc et Marche
   verifier(await marche(), 'pas de Marche d\'onde à l\'ancien quai');
 });
 
-test('esquive : au niveau 2, chaque Noyé se passe d\'un simple saut, sans pouvoir', async p => {
-  await lancer(p, 'c1_plage'); await attendre(300);
+for (const [cle, nom, mini] of [['c1_plage', 'au niveau 2, chaque Noyé', 5], ['c3_entrepots', 'aux entrepôts, chaque homme de main', 4]])
+test('esquive : ' + nom + ' se passe d\'un simple saut, sans pouvoir', async p => {
+  await lancer(p, cle); await attendre(300);
   // position de départ de chaque Noyé : il patrouille sur un sol plat d'au moins 9 cases de chaque côté
   const x0 = await p.evaluate(() => COA.jeu.enemies.map(e => [e.x, e.y + e.h]));
   const n = x0.length;
-  verifier(n >= 5 && n <= 6, 'nombre de Noyés au niveau 2 : ' + n);
+  verifier(n >= mini && n <= 6, 'nombre d\'ennemis à esquiver (' + cle + ') : ' + n);
   for (let i = 0; i < n; i++) {
     const r = await p.evaluate(async ([i, x0, pied]) => {
       const j = COA.jeu, k = j.pl, e = j.enemies[i], inp = COA.inp, att = ms => new Promise(res => setTimeout(res, ms));
@@ -181,6 +193,8 @@ test('parcours : du portail de l\'ancien quai au Collecteur, puis victoire et fo
   await p.waitForFunction(() => COA.sceneEnCours() && /Orla le met à l'abri/.test(document.querySelector('#scene .texte').textContent), null, { timeout: 8000 }).catch(() => {});
   const tx = await p.evaluate(() => document.querySelector('#scene .texte').textContent);
   verifier(/Orla le met à l'abri/.test(tx), 'scène de fin du niveau 3 absente : ' + tx);
+  const fo = await p.evaluate(() => { const f = COA.jeu.cameras.main.fadeEffect; return !!(f.isRunning || f.isComplete); });
+  verifier(!fo, 'la scène de fin du niveau 3 s\'affiche sur l\'écran du fondu (blanc)');
   await p.click('#scene .passer');
   await p.waitForFunction(() => COA.jeu.niv.cle === 'c1_arene', null, { timeout: 12000 });
   await attendre(800);
@@ -245,7 +259,7 @@ test('carte du monde : Kaïren marche d\'un niveau à l\'autre, puis on joue', a
   await p.evaluate(() => { for (const c of ['c1_quai', 'c1_plage']) COA.PG.niv[c] = { fait: true, best: 100 }; });
   await p.click('#goSelect'); await attendre(400);
   let e = await p.evaluate(() => COA.carteMondeEtat());
-  verifier(e.sel === 2 && e.nds.length === 7, 'étape de départ fausse : ' + e.sel + ' / ' + e.nds.length);
+  verifier(e.sel === 2 && e.nds.length === 10, 'étape de départ fausse : ' + e.sel + ' / ' + e.nds.length);
   await p.keyboard.press('ArrowLeft'); await attendre(100);
   e = await p.evaluate(() => COA.carteMondeEtat());
   verifier(e.sel === 1 && e.marche, 'Kaïren ne marche pas vers l\'étape d\'avant');

@@ -263,6 +263,107 @@ COA.SCENES = {
     { qui: NI, texte: 'Oui. Et lui aussi, il nous voit.', cote: 'droite' },
     { qui: NA, texte: 'Le reflet se trouble. Le phare disparaît.' }
   ],
+  /* ---------- Chapitre 3 « Les Cartes qui saignent » (S1E03) : répliques du script dialogué (Claude Doc du 20/12), mot pour mot.
+     Tout l'épisode se joue sans Résonance. Aucune image de l'épisode n'existe encore. ---------- */
+  'c3_toits:avant': [
+    { qui: NA, texte: 'La cloche montre un chemin. Encore faut-il savoir le lire.' }
+  ],
+  // Séquences 1 (l'atelier de cartographie) et 2 (l'atlas amputé)
+  'c3_toits:apres': [
+    { qui: NA, texte: 'L\'atelier de cartographie de Brèche-Lune, le matin. Une grande salle sous les toits. Des tables couvertes de cartes, des compas, des règles en laiton, des fenêtres rondes sur le port. Un marin bougon pose un doigt sur une carte.' },
+    { qui: 'Marin', texte: 'Ta carte est fausse, gamine. Il y a un récif ici. J\'y ai laissé une hélice.', cote: 'droite' },
+    { qui: NA, texte: 'Lysa Venn ne lève même pas les yeux.' },
+    { qui: 'Lysa', texte: 'Il y a un récif là où vous avez navigué ivre, à trois encablures au sud. Le relevé de marée est en marge. Lisez la marge.', cote: 'droite' },
+    { qui: NA, texte: 'Les apprentis étouffent un rire. Le marin repart en grognant. Kaïren entre, trempé de pluie, un rouleau de papier sous le bras. Nima flotte derrière lui et observe tout avec curiosité.' },
+    { qui: K, texte: 'On m\'a dit que tu étais la meilleure.' },
+    { qui: 'Lysa', texte: 'On t\'a dit vrai. On t\'a aussi dit que je suis chère ?', cote: 'droite' },
+    { qui: K, texte: 'On m\'a dit que tu étais désagréable.' },
+    { qui: 'Lysa', texte: 'C\'est inclus dans le prix.', cote: 'droite' },
+    { qui: NA, texte: 'Il déroule son papier : un dessin maladroit de la carte cyan, recopié de mémoire. Lysa jette un œil, prête à le renvoyer. Puis elle s\'arrête. Elle baisse ses lunettes.' },
+    { qui: 'Lysa', texte: 'Une projection en spirale. Plus personne ne dessine comme ça depuis deux siècles.', cote: 'droite' },
+    { qui: K, texte: 'Donc tu sais où ça mène ?' },
+    { qui: 'Lysa', texte: 'Je sais que ces coordonnées sont impossibles. Ce point-là est en pleine mer, à un endroit où il n\'y a rien. D\'où tu sors ça ?', cote: 'droite' },
+    { qui: K, texte: 'D\'une cloche.' },
+    { qui: 'Lysa', texte: 'Reviens avec une preuve matérielle. Pas avec une légende.', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren n\'est pas parti. Il attend, assis sur une caisse. Lysa finit par soupirer et l\'emmène dans la réserve. Sur un pupitre, un atlas énorme relié de cuir : l\'atlas de Corvel.' },
+    { qui: 'Lysa', texte: 'Tu veux savoir pourquoi ton dessin m\'intéresse ? Regarde.', cote: 'droite' },
+    { qui: NA, texte: 'Elle ouvre l\'atlas. Entre deux pages, les talons de plusieurs feuilles manquantes. La coupe est nette, droite.' },
+    { qui: 'Lysa', texte: 'Quatre pages. Coupées à la lame, pas rongées par le temps. Toutes sur la même zone : la mer au nord du cap Hérisson.', cote: 'droite' },
+    { qui: K, texte: 'Le phare.' },
+    { qui: 'Lysa', texte: 'Quel phare ? Il n\'y a plus de phare là-bas depuis cinquante ans.', cote: 'droite' },
+    { qui: K, texte: 'Il y en a un. Mais seulement dans l\'eau.' },
+    { qui: NA, texte: 'Lysa ne répond pas. Elle passe la main sur la tranche des pages coupées.' },
+    { qui: 'Lysa', texte: 'Maître Corvel m\'a appris le métier sur cet atlas. Il disait : « Les cartes ne mentent pas, Lysa. Ce sont les marins qui mentent. »', cote: 'droite' },
+    { qui: NI, texte: 'Elle a peur. Pas de toi. De ce qu\'elle va trouver.', cote: 'droite' },
+    { qui: K, texte: 'Qui a coupé les pages ?' },
+    { qui: 'Lysa', texte: 'Un revendeur. Fennick. Il achète tout ce qui touche aux vieilles routes et il revend aux Veilleurs. Il a racheté le fonds de l\'atelier quand Corvel est mort.', cote: 'droite' },
+    { qui: NA, texte: 'Elle referme l\'atlas d\'un coup sec.' },
+    { qui: 'Lysa', texte: 'Je veux ces pages. Tu veux ton phare. On ne s\'aime pas, mais on peut marcher dans la même direction pendant une nuit.', cote: 'droite' }
+  ],
+  // Séquence 3 : le marché des documents (le niveau 8 est la diversion de Kaïren, à mains nues)
+  'c3_entrepots:avant': [
+    { qui: NA, texte: 'Les entrepôts du vieux port, la nuit. Un hangar de bois au-dessus de l\'eau. Au fond, une lanterne. Fennick fait l\'inventaire de rouleaux de papier. Deux hommes de main montent la garde. Kaïren et Lysa observent depuis une passerelle.' },
+    { qui: 'Lysa', texte: 'Le coffre est sous la lanterne. Si on tire sur cette corde-là, le treuil fait basculer la palette de tonneaux vers l\'entrée. Ça fait du bruit, ça bloque la porte, les deux gardes y vont. Il me faut trente secondes pour fixer la poulie.', cote: 'droite' },
+    { qui: K, texte: 'Ou je descends, je fais sonner la cloche, et tout le monde a très peur.' },
+    { qui: 'Lysa', texte: 'Ou tu descends, tu fais sonner ta cloche, et le port entier sait où on est. Trente secondes. Tu sais compter jusqu\'à trente ?', cote: 'droite' },
+    { qui: K, texte: 'Jusqu\'à vingt, sûr.' },
+    { qui: NA, texte: 'Lysa fixe la poulie. Kaïren s\'impatiente, se penche trop, et une planche craque sous son pied.' },
+    { qui: 'Homme de main', texte: 'Qui est là ?', cote: 'droite' },
+    { qui: NA, texte: 'Lysa lance un regard furieux à Kaïren. Elle tire la corde avant d\'avoir fini. Le treuil grince, la palette bascule à moitié. Les tonneaux roulent, mais un seul garde y va.' },
+    { qui: 'Lysa', texte: 'Tu vois ce que je disais ?', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren saute de la passerelle sur une pile de caisses et fait diversion à mains nues, sans cloche.' }
+  ],
+  // Séquence 4 : la carte contre la cloche, jusqu'à la lanterne dans l'huile (le niveau 9 est la fuite)
+  'c3_entrepots:apres': [
+    { qui: NA, texte: 'Fennick ne bouge pas. Il sourit.' },
+    { qui: 'Fennick', texte: 'Je me demandais combien de temps tu mettrais, Lysa.', cote: 'droite' },
+    { qui: NA, texte: 'Les gardes tiennent Kaïren. Fennick sort du coffre quatre feuilles jaunies et les tient près de la lanterne.' },
+    { qui: 'Fennick', texte: 'Les voilà, tes pages. Je te les vends à un prix honnête.', cote: 'droite' },
+    { qui: NA, texte: 'Il regarde la sacoche de Kaïren.' },
+    { qui: 'Fennick', texte: 'Cette cloche. Contre ces quatre feuilles. Tout le monde y gagne.', cote: 'droite' },
+    { qui: K, texte: 'Pourquoi tout le monde veut ma cloche, ces temps-ci ?' },
+    { qui: 'Fennick', texte: 'Parce que certains clients cherchent les mêmes endroits que toi, et qu\'ils paient très bien ceux qui y arrivent les premiers.', cote: 'droite' },
+    { qui: NA, texte: 'Lysa comprend. Son regard passe des pages à la cloche.' },
+    { qui: 'Lysa', texte: 'Vous ne vendez pas des cartes. Vous vendez des emplacements de Seuils.', cote: 'droite' },
+    { qui: 'Fennick', texte: 'Je vends ce qu\'on m\'achète.', cote: 'droite' },
+    { qui: NA, texte: 'Nima flotte au-dessus de la lanterne. Kaïren la voit. Elle lui montre du doigt le crochet de la lanterne, juste au-dessus de la flaque d\'huile qui fuit d\'un tonneau renversé.' },
+    { qui: NA, texte: 'Kaïren regarde Lysa. Il fait un petit signe vers la lanterne. Lysa suit son regard et comprend tout de suite.' },
+    { qui: 'Lysa', texte: 'D\'accord. Mais je vérifie d\'abord que ce sont les bonnes.', cote: 'droite' },
+    { qui: NA, texte: 'Elle s\'approche, prend les feuilles, les lève vers la lumière. De l\'autre main, elle décroche discrètement le crochet de la lanterne avec la pointe de son compas.' },
+    { qui: NA, texte: 'La lanterne tombe dans la flaque d\'huile. Une flamme jaillit entre eux et les gardes.' },
+    { qui: 'Fennick', texte: 'Tu es folle ! Mes archives !', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Vous en avez des copies. Moi, non.', cote: 'droite' }
+  ],
+  'c3_incendie:avant': [
+    { qui: NA, texte: 'Kaïren se dégage.' }
+  ],
+  // Fin de la séquence 4, puis séquences 5 (les lignes qui bougent) et 6 (un accord sans confiance)
+  'c3_incendie:apres': [
+    { qui: NA, texte: 'Lysa et lui sautent par une trappe dans l\'eau du port, les pages serrées dans une pochette étanche.' },
+    { qui: NA, texte: 'L\'atelier de cartographie, la nuit. Dégoulinants, ils étalent les quatre pages sur la grande table. Lysa les sèche avec précaution. Elle sort son compas bathymétrique, un instrument de laiton à aiguille fine.' },
+    { qui: 'Lysa', texte: 'Mets ta cloche à côté. Sans la frapper.', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren la pose sur la table. L\'aiguille du compas tremble. Puis l\'encre des pages se met à bouger. Lentement. Les côtes glissent, des routes effacées réapparaissent comme des veines sous la peau.' },
+    { qui: K, texte: 'Tes cartes saignent.' },
+    { qui: 'Lysa', texte: 'Non. Elles se souviennent.', cote: 'droite' },
+    { qui: NA, texte: 'Les routes effacées forment une spirale autour d\'un seul point : le cap Hérisson.' },
+    { qui: 'Lysa', texte: 'Ces routes ont existé. Quelqu\'un les a grattées de l\'atlas officiel. Pas une fois : à chaque nouvelle édition.', cote: 'droite' },
+    { qui: K, texte: 'Pourquoi ?' },
+    { qui: 'Lysa', texte: 'Pour qu\'on ne navigue plus là. Pour qu\'on oublie que ces endroits existent.', cote: 'droite' },
+    { qui: NA, texte: 'Elle s\'assoit, soudain fatiguée. Elle regarde l\'atlas de Corvel posé plus loin.' },
+    { qui: 'Lysa', texte: 'Il le savait. Il savait et il m\'a appris à faire confiance à ses cartes.', cote: 'droite' },
+    { qui: NA, texte: 'À l\'aube, sur le balcon de l\'atelier. Lysa et Kaïren, une couverture sur les épaules. Le port se réveille.' },
+    { qui: K, texte: 'Donc tu me crois, maintenant.' },
+    { qui: 'Lysa', texte: 'Je ne crois pas à ta cloche. Je ne crois pas aux fantômes. Je crois qu\'on a effacé des routes, et que personne n\'a le droit de les examiner. Ça, ça m\'intéresse.', cote: 'droite' },
+    { qui: K, texte: 'C\'est une façon compliquée de dire oui.' },
+    { qui: 'Lysa', texte: 'C\'est une façon précise de dire « provisoirement ». Je viens jusqu\'au phare. Je prends des relevés. Si c\'est une impasse, je rentre.', cote: 'droite' },
+    { qui: K, texte: 'Marché conclu.' },
+    { qui: NA, texte: 'Lysa regarde sa main sans la serrer.' },
+    { qui: 'Lysa', texte: 'On n\'est pas amis.', cote: 'droite' },
+    { qui: K, texte: 'Pas encore.' },
+    { qui: NA, texte: 'Nima, assise sur la rambarde, sourit. Lysa regarde dans sa direction une seconde, sans la voir, comme si elle avait senti un courant d\'air.' },
+    { qui: NA, texte: 'Lysa range les pages. Elle s\'arrête sur la quatrième, la dernière. Le phare du cap Hérisson y est dessiné à l\'envers : la tour pointe vers le bas, sous une mer dessinée au-dessus du ciel.' },
+    { qui: 'Lysa', texte: 'Kaïren… viens voir.', cote: 'droite' }
+  ],
   // Souvenirs d'Elya (fragments de mémoire du niveau 1) : textes du projet vidéo (LIAISON 22/12), à garder tels quels.
   'souvenir:c1_quai-rune1': [
     { qui: 'Souvenir d\'Elya', texte: 'Elya recoud l\'accroc de ma veste, assise sur le ponton. « Encore un trésor ? Rapporte-moi plutôt ta peau en entier, Kaïren. »' }

@@ -30,6 +30,7 @@
     volcan: { c: [230, 80, 20], c2: [255, 200, 80] },
     marais: { nuit: [8, 22, 14] }, lueurs: { nuit: [4, 6, 18] },
     breche_soir: { c: [40, 92, 122], c2: [190, 232, 240] }, breche: { c: [46, 113, 134], c2: [190, 232, 240] }   // la marée (chapitre 2)
+    , entrepot: { c: [230, 80, 20], c2: [255, 200, 80] }   // l'incendie de l'entrepôt (chapitre 3)
   };
   const look = sc => LOOK[sc.monde] || LOOK.foret;
 

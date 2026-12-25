@@ -18,6 +18,8 @@
   COA.TYPES_ENNEMIS = {
     // Brèche-Lune (chapitre 1) : REF_VALIDEES/noye_base
     noye: { k: 's', w: 20, h: 34, pv: 3, nom: 'Noyé' },
+    // Chapitre 3 : les gardes de Fennick (script S1E03), des humains : on les esquive, sans cloche
+    homme_de_main: { k: 's', w: 20, h: 34, pv: 3, nom: 'Homme de main' },
     // Îles Célestes
     nuageon: { k: 'n', w: 26, h: 22, pv: 2, nom: 'Nuageon' },
     piaf: { k: 'p', w: 24, h: 18, pv: 1, nom: 'Piaf-tempête' },

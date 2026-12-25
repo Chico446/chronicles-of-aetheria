@@ -33,6 +33,8 @@
     });
     addEventListener('keyup', e => keyAct(e.key.toLowerCase(), 0, false));
     addEventListener('pointerdown', COA.audioOn, { capture: true });
+    // Au doigt, seul le relâchement compte comme un geste qui autorise le son (dans l'appli, le jeu s'ouvre sans clic dans sa page)
+    for (const n of ['pointerup', 'touchend']) addEventListener(n, COA.audioOn, { capture: true, passive: true });
     document.addEventListener('contextmenu', e => e.preventDefault());
 
     // --- Joystick virtuel (déplacement) ---

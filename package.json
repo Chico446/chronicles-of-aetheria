@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node tests/suite.js",
     "www": "node outils/preparer-www.js",
+    "appli": "node outils/preparer-appli.js",
     "ios": "node outils/preparer-www.js && npx cap sync ios && npx cap open ios"
   },
   "devDependencies": {

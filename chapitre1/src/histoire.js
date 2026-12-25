@@ -459,6 +459,99 @@ COA.SCENES = {
     { qui: NA, texte: 'La plaque rougeoie. Sur la carte cyan, une petite forme se dessine, près du deuxième point : une ancre. Elle bouge lentement, dans leur direction.' },
     { qui: NI, texte: 'Quelqu\'un arrive. Quelqu\'un de vivant.', cote: 'droite' }
   ],
+  /* ---------- Chapitre 5 « Le Serment brisé » (S1E05) : répliques du script dialogué (Claude Doc du 20/12), mot pour mot.
+     Propositions du script encore à valider côté vidéo : le nom de Pierre-Basse, Joas, la couleur du Poids. ---------- */
+  // Ouverture et séquence 1 (le village fermé)
+  'c5_route:avant': [
+    { qui: NA, texte: 'Quelqu\'un vient. Et il porte une ancre.' },
+    { qui: NA, texte: 'Kaïren, Lysa et Nima marchent sur une route de falaise. La carte indique le deuxième point juste devant.' }
+  ],
+  'c5_route:apres': [
+    { qui: NA, texte: 'Au détour du chemin : une barrière de bois couverte de symboles géométriques, deux Veilleurs en faction. Derrière, un poste de contrôle en pierre.' },
+    { qui: NA, texte: 'Plus bas, sur la plage, des familles sous des tentes de toile. Elles regardent toutes dans la même direction : leur village, Pierre-Basse, cinq cents mètres plus loin, désert.' },
+    { qui: 'Veilleur', texte: 'Route fermée. Zone de quarantaine.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Quarantaine pour quoi ? Une épidémie ?', cote: 'droite' },
+    { qui: 'Veilleur', texte: 'Pour votre sécurité. Faites demi-tour.', cote: 'droite' },
+    { qui: NA, texte: 'Nima flotte au-dessus de la barrière, sans obstacle. Elle regarde le village.' },
+    { qui: NI, texte: 'Là-bas, il y a des voix. Beaucoup. Elles appellent leur maison.', cote: 'droite' },
+    { qui: 'Pêcheur', texte: 'Ça fait dix jours. Nos maisons sont là, nos bateaux, les tombes de nos parents. Et on n\'a même pas le droit d\'aller chercher une couverture.', cote: 'droite' },
+    { qui: K, texte: 'Qu\'est-ce qui s\'est passé ?' },
+    { qui: 'Pêcheur', texte: 'L\'eau est devenue noire sous le ponton. Et les morts ont commencé à frapper aux fenêtres.', cote: 'droite' },
+    // Séquence 2 : l'ordre de confiscation
+    { qui: NA, texte: 'Le sergent Kessel arrive avec trois Veilleurs et une caisse vide.' },
+    { qui: 'Kessel', texte: 'Par ordre du Premier Seuil, tout objet appartenant à un défunt ou à un disparu est confisqué. Bijoux, vêtements, lettres. Ces objets retiennent les âmes. Ils seront détruits.', cote: 'droite' },
+    { qui: NA, texte: 'Murmures. Une femme pleure. Les gens déposent des objets un à un : une pipe, une écharpe, un jouet. Mère Hanne serre un médaillon contre sa poitrine.' },
+    { qui: 'Mère Hanne', texte: 'Non. Celui-là, non.', cote: 'droite' },
+    { qui: 'Kessel', texte: 'Madame, je suis désolé. C\'est ce genre d\'objet qui garde la porte ouverte.', cote: 'droite' },
+    { qui: 'Mère Hanne', texte: 'C\'est mon fils. Joas. La mer ne m\'a rien rendu. Pas un corps, pas une planche. J\'ai ça.', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren fait un pas en avant. Lysa le retient par la manche.' },
+    { qui: 'Lysa', texte: 'Attends. Ils ne sont pas méchants. Ils ont peur.', cote: 'droite' },
+    { qui: K, texte: 'Moi aussi j\'ai peur, et je ne vole pas les grands-mères.' },
+    // Séquence 3 : la solution de Lysa
+    { qui: NA, texte: 'Depuis la falaise, Lysa observe le village à la longue-vue.' },
+    { qui: 'Lysa', texte: 'Regarde le ponton. L\'eau noire part de là. Et cette tour.', cote: 'droite' },
+    { qui: NA, texte: 'Au bout du ponton : une vieille tour de treuil en bois, avec trois cloches de brume suspendues.' },
+    { qui: 'Lysa', texte: 'Les cloches sont mal réglées. Elles sonnent avec le vent, en continu, toujours sur la même note. C\'est exactement ce qui ouvre un Seuil, d\'après tes histoires.', cote: 'droite' },
+    { qui: K, texte: 'Tu crois à mes histoires, maintenant ?' },
+    { qui: 'Lysa', texte: 'Je crois à la résonance. C\'est de la physique. Si on décroche ces cloches, l\'eau noire recule. Pas besoin de brûler les souvenirs de tout un village.', cote: 'droite' },
+    { qui: NI, texte: 'Elle a raison. Les voix tournent autour de la tour. Comme des papillons autour d\'une lampe.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Ensuite, on fait rentrer les gens par étapes. Les maisons les plus éloignées d\'abord. Une rue à la fois.', cote: 'droite' },
+    { qui: K, texte: 'Il faut le dire au sergent.' },
+    { qui: 'Lysa', texte: 'Il ne nous écoutera pas. On n\'a pas d\'insigne.', cote: 'droite' },
+    { qui: 'Voix', texte: 'Moi, j\'en avais un.', cote: 'droite' }
+  ],
+  // Séquence 4 (l'homme à l'ancre) et début de la séquence 5
+  'c5_village:avant': [
+    { qui: NA, texte: 'Un homme descend vers la plage. Brann Olt : immense, cheveux longs sombres, manteau bleu nuit, une ancre métallique pendue dans le dos au bout d\'une chaîne. Sur son manteau, l\'ancien insigne des Veilleurs est rayé.' },
+    { qui: NA, texte: 'Kessel tient le poignet de Mère Hanne et tire sur le médaillon. Brann pose simplement la main sur le bras du sergent.' },
+    { qui: 'Brann', texte: 'Lâche-la, Kessel.', cote: 'droite' },
+    { qui: 'Kessel', texte: 'Olt ?', cote: 'droite' },
+    { qui: NA, texte: 'Les trois Veilleurs reculent d\'un pas. Ils le connaissent.' },
+    { qui: 'Kessel', texte: 'Tu n\'as plus aucune autorité ici.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Je n\'en ai pas besoin. Tu sais que l\'ordre est stupide. Ce n\'est pas le médaillon qui ouvre le Seuil.', cote: 'droite' },
+    { qui: 'Kessel', texte: 'C\'est le protocole. Toi plus que personne, tu sais ce qui arrive quand on ne le suit pas.', cote: 'droite' },
+    { qui: NA, texte: 'Un temps. Brann ne répond pas. Lysa arrive, essoufflée, avec Kaïren.' },
+    { qui: 'Lysa', texte: 'C\'est la tour de treuil. Les cloches de brume sont désaccordées, elles amplifient le Seuil. Décrochez-les et l\'eau recule.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Elle a raison.', cote: 'droite' },
+    { qui: K, texte: 'Vous êtes qui, vous ?' },
+    { qui: 'Brann', texte: 'Quelqu\'un qui n\'aurait pas dû venir.', cote: 'droite' },
+    { qui: NA, texte: 'Kessel finit par céder : il laisse passer Brann, Kaïren et Lysa. Nima les suit. Le village est vide, les volets claquent. Les trois cloches de brume sonnent la même note, sans arrêt.' },
+    { qui: NA, texte: 'Des formes pâles collent aux fenêtres : des âmes qui frappent doucement aux vitres de leurs propres maisons.' }
+  ],
+  // Séquence 5 : la tour bascule, Le Poids
+  'c5_tour:avant': [
+    { qui: NA, texte: 'Lysa grimpe dans la tour et commence à décrocher la première cloche. Le bois craque. La tour penche.' },
+    { qui: 'Lysa', texte: 'La structure est pourrie ! Si elle tombe dans l\'eau avec les cloches, elles vont sonner au fond, encore plus fort !', cote: 'droite' },
+    { qui: NA, texte: 'La tour bascule. Kaïren porte la main à sa cloche.' },
+    { qui: 'Brann', texte: 'Non. Garde ta cloche. Ajouter du son à du son, c\'est la pire idée.', cote: 'droite' },
+    { qui: NA, texte: 'Brann plante son ancre dans les planches du ponton. Des lignes de force grises parcourent la chaîne. La tour s\'immobilise en plein basculement, figée à un angle impossible.' },
+    { qui: 'Brann', texte: 'Décroche-les. Je ne la tiendrai pas longtemps.', cote: 'droite' }
+  ],
+  // Fin de la séquence 5 et séquence 6 (une route commune)
+  'c5_tour:apres': [
+    { qui: NA, texte: 'Lysa détache les deux autres cloches et les pose sur le ponton. Le silence tombe. L\'eau noire recule, lentement, et redevient grise. Les formes aux fenêtres s\'effacent une à une.' },
+    { qui: NA, texte: 'Brann relâche. La tour s\'effondre doucement, vide de cloches. Il pose un genou à terre, essoufflé. Kessel arrive avec ses hommes.' },
+    { qui: 'Kessel', texte: 'Olt. J\'ai l\'ordre de ramener tout le village au poste pour inventaire. Et toi avec.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Le Seuil est refermé. Ces gens rentrent chez eux. Ce soir.', cote: 'droite' },
+    { qui: 'Kessel', texte: 'Tu refuses un ordre du Premier Seuil ?', cote: 'droite' },
+    { qui: 'Brann', texte: 'J\'en ai déjà refusé un. Je suis toujours vivant.', cote: 'droite' },
+    { qui: NA, texte: 'Kessel hésite. Il regarde ses hommes, le village, l\'eau grise. Il fait signe de lever la barrière.' },
+    { qui: NA, texte: 'Au crépuscule, les familles rentrent par petits groupes, comme Lysa l\'a proposé. Des lampes s\'allument aux fenêtres.' },
+    { qui: NA, texte: 'Brann sort de la caisse le médaillon de Mère Hanne. Il le lui rend sans un mot. Elle le serre et lui prend la main une seconde. Il retire la sienne, gêné, et s\'éloigne. Kaïren l\'a vu.' },
+    { qui: NA, texte: 'La nuit. Le groupe reprend la route. Brann marche à côté d\'eux comme si c\'était naturel.' },
+    { qui: 'Lysa', texte: 'Vous nous suivez ?', cote: 'droite' },
+    { qui: 'Brann', texte: 'Je vais dans la même direction.', cote: 'droite' },
+    { qui: K, texte: 'C\'est ce qu\'elle a dit aussi, la première fois.' },
+    { qui: 'Brann', texte: 'Tu as une Relique, aucune formation, et tu as failli faire sonner une cloche sur trois autres cloches. Quelqu\'un doit t\'empêcher de faire d\'autres erreurs.', cote: 'droite' },
+    { qui: K, texte: 'Et pourquoi vous avez quitté les Veilleurs ?' },
+    { qui: NA, texte: 'Brann ne répond pas. Il regarde la sacoche de Kaïren, où la cloche luit faiblement.' },
+    { qui: NI, texte: 'Il ment un peu. Ce n\'est pas toi qu\'il regarde. C\'est elle.', cote: 'droite' },
+    { qui: NA, texte: 'Au poste de contrôle, Kessel tend un pli scellé à un messager à cheval.' },
+    { qui: 'Kessel', texte: 'Pour le Premier Seuil. En main propre.', cote: 'droite' },
+    { qui: NA, texte: 'Une salle sombre. Une main gantée de noir, avec des lignes d\'or vieilli sur le gant, déplie le message.' },
+    { qui: 'Messager', texte: 'Olt a été repéré avec le porteur de la cloche.', cote: 'droite' },
+    { qui: NA, texte: 'La main repose le papier, très calmement.' }
+  ],
   // Souvenirs d'Elya (fragments de mémoire du niveau 1) : textes du projet vidéo (LIAISON 22/12), à garder tels quels.
   'souvenir:c1_quai-rune1': [
     { qui: 'Souvenir d\'Elya', texte: 'Elya recoud l\'accroc de ma veste, assise sur le ponton. « Encore un trésor ? Rapporte-moi plutôt ta peau en entier, Kaïren. »' }

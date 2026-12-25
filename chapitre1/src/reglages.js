@@ -89,7 +89,7 @@ COA.R.BOSS = {
    Repère : un premier passage des 11 niveaux rapporte environ 3 500 éclats ;
    tout acheter coûte 3 430 éclats, les tenues servent à dépenser le reste. */
 /* Numéro de version affiché (écran titre, pause, formulaire d'avis) : à changer à chaque mise en ligne */
-COA.VERSION = 'chapitres 1 à 4 (essai) · 25/12/2026';
+COA.VERSION = 'chapitres 1 à 5 (essai) · 25/12/2026';
 /* Lien du formulaire de retours (Tally ou Google Forms, à créer par okba). Vide = le bouton copie les infos de version. */
 COA.AVIS_URL = '';
 
@@ -145,7 +145,12 @@ COA.NIVEAUX = [
   // dans le phare inversé (« le phare d'en bas parle avec le son ») pour les coquillages-échos. Ni ennemi ni boss.
   { cle: 'c4_cap', n: 10, nom: 'Le Cap sans oiseaux', monde: 'cap', pouvoirs: [], secretVisuel: 'caisses' },
   { cle: 'c4_phare', n: 11, nom: 'Le Phare inversé', monde: 'phare_inverse', pouvoirs: ['onde'], secretVisuel: 'caisses' },
-  { cle: 'c4_maree', n: 12, nom: 'La Marée qui remonte', monde: 'phare_inverse', pouvoirs: [] }
+  { cle: 'c4_maree', n: 12, nom: 'La Marée qui remonte', monde: 'phare_inverse', pouvoirs: [] },
+  // Chapitre 5 « Le Serment brisé » (S1E05) : ni ennemi ni boss. À la tour, « Garde ta cloche » : ni Onde ni Coup,
+  // seule la Marche d'onde pour grimper pendant que l'eau noire monte.
+  { cle: 'c5_route', n: 13, nom: 'La Route côtière', monde: 'falaise', secretVisuel: 'caisses' },
+  { cle: 'c5_village', n: 14, nom: 'Pierre-Basse', monde: 'pierre_basse', secretVisuel: 'barque' },
+  { cle: 'c5_tour', n: 15, nom: 'La Tour de treuil', monde: 'pierre_basse', pouvoirs: ['marche'], finPonton: true }
 ];
 /* Les 22 niveaux de la bêta 0.12 (Aetheria) restent dans niveaux/ et assets/ comme réserve de mécaniques. */
 // Kaïren sans la cloche (avant l'épave) : dans un niveau marqué sansCloche ; sur la carte, tant que ce niveau n'est pas fait

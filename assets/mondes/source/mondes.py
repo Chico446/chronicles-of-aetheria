@@ -121,6 +121,18 @@ MAREES = {
                    couches=[('reflet_tour', (52, 70, 100)), ('etoiles_bas', (190, 200, 255))], particules='bulles', brume=None,
                    astre=None,
                    fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # Chapitre 5 (S1E05 « Le Serment brisé ») : Pierre-Basse, hameau de pêcheurs vidé par la quarantaine, fin d'après-midi ;
+    # volets qui claquent, eau noire et immobile sous le ponton (script séq. 5), tour de treuil au bout du ponton.
+    'pierre_basse': dict(id='pierre_basse', nom='Pierre-Basse', ton='Hameau de pêcheurs désert, fin d\'après-midi · maisons basses, filets, eau noire sous le ponton',
+                   meca='Planches du ponton qui cèdent + eau noire qui monte autour de la tour de treuil.',
+                   interieur=False, sol=(100, 96, 92), motif='pierre', acc=(99, 217, 234),
+                   dessus='dalle', dessus_c=((120, 96, 72), (78, 60, 46), (166, 136, 104)),
+                   pendant='algues', pendant_c=(40, 70, 64), plat='bois', plat_c=((116, 84, 60), (72, 52, 38), (160, 124, 90)),
+                   danger='liquide', danger_c=((12, 16, 22), (30, 36, 46), (120, 130, 150)), deco=['cailloux', 'lanterne', 'coquillage'],
+                   lueur_deco=(255, 196, 120), ciel=((120, 128, 150), (232, 182, 140)),
+                   couches=[('port_loin', (132, 128, 138)), ('port', (84, 80, 88))], particules='poussiere', brume=(220, 196, 180),
+                   astre=(860, 200, 28, (255, 190, 130)), defenses=True,
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
 }
 
 

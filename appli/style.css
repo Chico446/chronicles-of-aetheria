@@ -74,7 +74,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
 #vBarre{flex:1;height:44px;accent-color:var(--rouge);margin:0}
 #vTemps{font-variant-numeric:tabular-nums;width:3em}
 #vMsg{position:absolute;left:0;right:0;top:62%;text-align:center;padding:0 24px;pointer-events:none}
-#zoneJeu{background:#040c12;padding:env(safe-area-inset-top) 0 0}
+#zoneJeu{background:#040c12;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 #zoneJeu iframe{position:relative;width:100%;height:100%;border:0;display:block}
 #jMsg{position:absolute;inset:0;display:grid;place-items:center}
 #fin{display:grid;place-items:center;padding:20px;overflow:auto;background:linear-gradient(#071d27d9,#071d27),url(images/accueil.jpg) 50% 60%/cover}

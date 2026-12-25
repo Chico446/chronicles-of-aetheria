@@ -2,10 +2,11 @@
 
 Copie de travail du code de l'appli (accueil, lecteur, liste des chapitres). La version en ligne fait foi : elle est partagée avec le projet vidéo.
 
-- **Pas ici** : les vidéos (`episode/`, `lancement/`) et les images des épisodes. Elles restent dans l'appli publiée.
+- **Deux versions, un seul code** : la version web (GitHub Pages, `/appli/`, installable sur l'écran d'accueil) lit le jeu à la racine du dépôt ; `npm run appli` fabrique la version Claude, avec sa copie du jeu dans `jeu/`.
+- **Pas dans le dépôt** (public) : les vidéos (`episode/`, `lancement/`) et les images de l'épisode, tant qu'okba n'a pas vérifié les droits des musiques et la mention des contenus IA. Elles restent dans l'appli Claude ; `.gitignore` les bloque.
 - `contenu.js` : chapitres, étapes, secrets, foulards. Un test vérifie que la liste correspond à `COA.NIVEAUX`.
 - `pont.js` : lien entre l'appli et le jeu. Il enveloppe `COA.sauver`, `COA.ui.show` et `COA.ui.ecranVictoire` : ne pas renommer ces fonctions.
-- `images/` : seulement les vignettes des niveaux, prises dans le jeu (360 × 270).
+- `images/` : vignettes des niveaux et foulards, pris dans le jeu (360 × 270).
 
 ## Mettre l'appli à jour
 1. Relire les fichiers en ligne : s'ils ont changé, reporter ces changements ici.

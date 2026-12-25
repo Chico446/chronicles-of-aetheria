@@ -1,6 +1,7 @@
 /* APPLI : accueil, lecteur d'épisode, ouverture du jeu, déblocages. Contenu : contenu.js. Lien avec le jeu : pont.js. */
 {
   const $ = id => document.getElementById(id);
+  const JEU = '../index.html';   // version web : le jeu du dépôt ; npm run appli le remplace par la copie jeu/
   // ETAPES : toutes les étapes de tous les chapitres, dans l'ordre du jeu (s.ep = chapitre de l'étape)
   const ETAPES = EPISODES.flatMap(ep => ep.etapes.filter(s => !s.avenir).map(s => Object.assign(s, { ep }))), CLE = 'cloche-appli-v1';
 
@@ -111,7 +112,7 @@
   function jouer(s) {
     enCours = s; avant = FOULARDS.filter(f => possede(f.id)).map(f => f.id);
     montrer('zoneJeu'); $('jMsg').textContent = 'Chargement du niveau…';
-    cadre = document.createElement('iframe'); cadre.title = 'Jeu : ' + s.titre; cadre.allow = 'autoplay; fullscreen'; cadre.src = 'jeu/index.html';
+    cadre = document.createElement('iframe'); cadre.title = 'Jeu : ' + s.titre; cadre.allow = 'autoplay; fullscreen'; cadre.src = JEU;
     cadre.style.visibility = 'hidden'; $('zoneJeu').append(cadre);
     clearTimeout(minuteur); minuteur = setTimeout(() => { if (cadre && cadre.style.visibility) { fermerJeu(); ecranFin('Le jeu ne démarre pas', 'Vérifie la connexion, puis réessaie.', s, 'Réessayer'); } }, 30000);
   }

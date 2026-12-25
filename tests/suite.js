@@ -413,6 +413,19 @@ test('appli : de la colline à la citerne, puis Mangeur de noms vaincu', async (
   verifier(!a.erreurs.length, 'erreurs : ' + a.erreurs.join(' | ')); await a.context().close();
 });
 
+test('appli web : à côté du jeu, sans copie (GitHub Pages)', async (p, nav) => {
+  const ctx = await nav.newContext({ viewport: { width: 760, height: 393 }, hasTouch: true, isMobile: true }), a = await ctx.newPage(), err = [];
+  a.on('pageerror', e => err.push(e.message));
+  await a.goto('file://' + path.resolve(__dirname, '..', 'appli', 'index.html'));
+  await a.evaluate(() => { const o = document.getElementById('oPasser'); o.click(); document.getElementById('toutOuvrir').click(); [...document.querySelectorAll('#episodes button')].find(b => /Phare inversé/.test(b.textContent)).click(); });
+  await a.waitForFunction(() => { const f = document.querySelector('#zoneJeu iframe'); return f && !f.style.visibility; }, null, { timeout: 25000 });
+  await a.frames()[1].waitForFunction(() => COA.jeu.niv.cle === 'c4_phare', null, { timeout: 10000 });
+  // les images de l'épisode ne sont pas dans le dépôt (voir .gitignore) : on vérifie les vignettes des niveaux
+  const absentes = await a.evaluate(() => Promise.all(EPISODES.flatMap(e => e.etapes).filter(s => !/(acte\d|boss)\.jpg$/.test(s.image)).map(s => new Promise(r => { const i = new Image(); i.onload = () => r(''); i.onerror = () => r(s.image); i.src = s.image; }))).then(L => L.filter(Boolean)));
+  verifier(!absentes.length, 'images absentes : ' + absentes.join(', '));
+  verifier(!err.length, 'erreurs : ' + err.join(' | ')); await ctx.close();
+});
+
 // ---------- exécution ----------
 (async () => {
   const nav = await chromium.launch();

@@ -41,7 +41,7 @@ async function lancer(p, cle, avant) {
 // ---------- les tests (chapitre 1 : Brèche-Lune) ----------
 test('chargement : écran titre, nom et version', async p => {
   const v = await p.evaluate(() => [COA.VERSION, COA.jeu.etat, COA.NIVEAUX.length, document.title, !!COA.KAIRO_SPRITES && COA.KAIRO_SPRITES.taille]);
-  verifier(/chapitres 1 à 6/.test(v[0]), 'version absente : ' + v[0]);
+  verifier(/chapitres 1 à 7/.test(v[0]), 'version absente : ' + v[0]);
   const pt = await p.evaluate(() => ['Mère Orla', 'Tilo', 'Dargan', 'Elya', 'Kaïren', 'Nima'].filter(q => !Object.values(COA.SCENES).flat().some(L => L.qui === q && /^data:image\/png/.test(L.image || ''))));
   verifier(!pt.length, 'portraits pixel art manquants : ' + pt.join(', '));
   const sv = await p.evaluate(() => ['souvenir:c1_quai-rune1', 'souvenir:c1_quai-rune2', 'souvenir:c1_plage-rune1', 'souvenir:c1_plage-rune2'].filter(c => !(COA.SCENES[c] || []).length));
@@ -53,7 +53,7 @@ test('chargement : écran titre, nom et version', async p => {
   verifier(bo[0] >= 0 && bo[0] < bo[1] && bo[2], 'boussole « E. Sol » absente avant « Six ans, Elya » : ' + bo);
   verifier(await p.evaluate(() => !(COA.SCENES.intro || []).some(l => l.qui === 'Mère Orla')), 'Orla doit parler sur le quai, pas dans l\'intro');
   verifier(v[1] === 'title', 'le jeu ne démarre pas sur le titre : ' + v[1]);
-  verifier(v[2] === 19, 'chapitre 1 (3 niveaux + 1 arène), chapitres 2 à 6 (3 niveaux chacun) attendus : ' + v[2]);
+  verifier(v[2] === 23, 'chapitres 1 et 7 (3 niveaux + 1 arène), chapitres 2 à 6 (3 niveaux chacun) attendus : ' + v[2]);
   verifier(v[3] === 'La Cloche des Oubliés', 'titre de page : ' + v[3]);
   verifier(v[4] === 64, 'Kaïren doit être en cellule 64 px : ' + v[4]);
 });
@@ -146,6 +146,30 @@ test('chapitre 6 : tempête, hall obscur, plancher chronométré et scènes du s
     await lancer(p, cle); await attendre(300);
     verifier(await p.evaluate(g => (COA.jeu.sigs || []).some(s => s.genre === g), genre), cle + ' : passage « ' + genre + ' » absent');
   }
+});
+
+test('chapitre 7 : le Mangeur de noms, rendre les souvenirs puis frapper', async p => {
+  const sc = await p.evaluate(() => ['c7_port:avant', 'c7_port:apres', 'c7_ruelles:avant', 'c7_colline:apres', 'c7_citerne:apres'].filter(c => !(COA.SCENES[c] || []).length));
+  verifier(!sc.length, 'scènes manquantes : ' + sc.join(', '));
+  await lancer(p, 'c7_citerne'); await attendre(300);
+  const r0 = await p.evaluate(() => { const b = COA.jeu.boss; return b && [b.kind, b.pv]; });
+  verifier(r0 && r0[0] === 'mangeur_noms', 'boss de la citerne absent : ' + JSON.stringify(r0));
+  // la vague de souvenirs : on attend qu'il les lance (état d'attente raccourci)
+  await p.evaluate(() => { const b = COA.jeu.boss; b.st = 'pause'; b.stT = 0; });
+  await p.waitForFunction(() => COA.jeu.boss.st === 'souvenirs' && (COA.jeu.bulles || []).filter(u => u.etat === 'ici').length >= 3, null, { timeout: 8000 });
+  // invulnérable tant que les souvenirs ne sont pas rendus
+  const avant = await p.evaluate(() => { const j = COA.jeu, b = j.boss, k = j.pl; k.inv = 9; j.frapperBossMonde(k, { x: b.x, y: b.y, w: b.w, h: b.h }, true); return b.pv; });
+  verifier(avant === r0[1], 'le Mangeur ne doit pas prendre de dégâts tant qu\'il a des souvenirs');
+  // Kaïren touche chaque bulle (on gèle le boss pour qu'il n'en mange pas)
+  for (let n = 0; n < 12; n++) {
+    const reste = await p.evaluate(() => { const j = COA.jeu, b = j.boss; b.x = b.minX; const u = (j.bulles || []).find(v => v.etat === 'ici' || v.etat === 'mangee');
+      if (!u) return 0; if (u.etat === 'mangee') u.attente = 0; else j.kZone.body.reset(u.x - j.pl.w / 2, u.y - j.pl.h / 2); return (j.bulles || []).filter(v => v.etat === 'ici' || v.etat === 'mangee').length; });
+    if (!reste) break; await attendre(250);
+  }
+  await p.waitForFunction(() => COA.jeu.boss.st === 'epuise', null, { timeout: 6000 }).catch(() => {});
+  const r = await p.evaluate(() => { const j = COA.jeu, b = j.boss, k = j.pl; const st = b.st; k.hit = new Set(); j.frapperBossMonde(k, { x: b.x, y: b.y, w: b.w, h: b.h }, true); return [st, b.pv]; });
+  verifier(r[0] === 'epuise', 'souvenirs rendus : il devait être perdu (état ' + r[0] + ')');
+  verifier(r[1] < r0[1], 'perdu, il doit prendre des dégâts : ' + r[1] + ' / ' + r0[1]);
 });
 
 test('pouvoirs : rien aux niveaux 1 et 2 (cloche muette), Onde de choc et Marche d\'onde au niveau 3', async p => {
@@ -301,7 +325,7 @@ test('carte du monde : Kaïren marche d\'un niveau à l\'autre, puis on joue', a
   await p.evaluate(() => { for (const c of ['c1_quai', 'c1_plage']) COA.PG.niv[c] = { fait: true, best: 100 }; });
   await p.click('#goSelect'); await attendre(400);
   let e = await p.evaluate(() => COA.carteMondeEtat());
-  verifier(e.sel === 2 && e.nds.length === 19, 'étape de départ fausse : ' + e.sel + ' / ' + e.nds.length);
+  verifier(e.sel === 2 && e.nds.length === 23, 'étape de départ fausse : ' + e.sel + ' / ' + e.nds.length);
   await p.keyboard.press('ArrowLeft'); await attendre(100);
   e = await p.evaluate(() => COA.carteMondeEtat());
   verifier(e.sel === 1 && e.marche, 'Kaïren ne marche pas vers l\'étape d\'avant');

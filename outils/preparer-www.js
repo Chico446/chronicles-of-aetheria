@@ -3,7 +3,7 @@
    Lancer : npm run www */
 const fs = require('fs'), path = require('path');
 const RACINE = path.join(__dirname, '..'), DEST = path.join(RACINE, 'www');
-const A_COPIER = ['index.html', 'manifest.webmanifest', 'sw.js', 'src', 'lib', 'niveaux', 'icones', 'musique'];
+const A_COPIER = ['index.html', 'manifest.webmanifest', 'sw.js', 'src', 'lib', 'niveaux', 'icones', 'musique', 'appli/pont.js'];
 const EXCLURE = /(^|[\\/])(source|__pycache__)([\\/]|$)|\.(py|md|tmj|tsx|psd|aseprite)$/i;
 fs.rmSync(DEST, { recursive: true, force: true });
 let n = 0, octets = 0;

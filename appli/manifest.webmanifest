@@ -1,0 +1,16 @@
+{
+  "name": "La Cloche des Oubliés",
+  "short_name": "Cloche des Oubliés",
+  "description": "Regarde l'épisode, puis joue la suite.",
+  "lang": "fr",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#04121a",
+  "theme_color": "#0c2a36",
+  "icons": [
+    { "src": "../icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "../icones/icone-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

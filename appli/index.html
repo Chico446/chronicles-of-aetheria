@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La Cloche des Oubliés</title>
+<meta name="claude:search" content="Appli qui réunit une série animée et un jeu de plateforme : on regarde un acte de l'épisode 1, puis on joue le niveau qui le suit, et l'histoire continue dans le jeu jusqu'au chapitre 7. Les secrets cachés dans les niveaux débloquent des foulards pour le héros. Accueil illustré d'un port, liste des chapitres, lecteur vidéo vertical, jeu en pixel art.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- version web (GitHub Pages) : Safari > Partager > « Sur l'écran d'accueil » -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icones/icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cloche des Oubliés">
+<meta name="theme-color" content="#0c2a36">
+<!-- pas de vidéo ni d'image de l'épisode dans la version web tant que les droits ne sont pas vérifiés (voir appli.js) -->
+<script>window.SANS_VIDEO = true; document.documentElement.classList.add('web');</script>
+<!-- fin version web -->
+<link rel="icon" href="../icones/icone-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Crimson+Pro:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="ouverture">
+  <video id="oVideo" playsinline preload="auto" aria-label="Vidéo de lancement"></video>
+  <button id="oDebut"><b>La Cloche des Oubliés</b><span>Toucher l'écran pour commencer<small>Version 2, chapitres 1 à 7</small></span></button>
+  <button id="oPasser">Passer</button>
+</div>
+
+<main id="accueil">
+  <header>
+    <div>
+      <h1>La Cloche des Oubliés</h1>
+      <p>Les Marées de l'Ombre, saison 1</p>
+    </div>
+    <button id="continuer" class="fort">Commencer</button>
+  </header>
+  <div id="corps">
+    <section>
+      <h2>Les chapitres</h2>
+      <div id="episodes"></div>
+      <div id="avenir"></div>
+    </section>
+    <section>
+      <h2>Foulards de Kaïren</h2>
+      <p>Trouve les secrets des niveaux pour les gagner.<span id="indices"> L'épisode cache des indices.</span></p>
+      <div id="foulards"></div>
+      <details>
+        <summary>Outils d'essai</summary>
+        <div class="rang"><button id="toutOuvrir">Ouvrir toutes les étapes</button><button id="raz">Repartir de zéro</button></div>
+        <p class="note" id="essaiMsg" role="status"></p>
+      </details>
+    </section>
+  </div>
+</main>
+
+<div id="lecteur" hidden>
+  <video id="video" playsinline preload="metadata"></video>
+  <div id="commandes">
+    <div class="haut"><button id="vFermer">Accueil</button><button id="vPasser">Passer</button></div>
+    <button id="vLire" aria-label="Lire ou mettre en pause"><svg viewBox="0 0 48 48"><path id="vIcone" d="M14 8 40 24 14 40Z"/></svg></button>
+    <div class="bas"><span id="vTemps">0:00</span><input id="vBarre" type="range" min="0" max="1000" value="0" aria-label="Position dans l'acte"></div>
+  </div>
+  <p id="vMsg" role="status"></p>
+</div>
+
+<div id="zoneJeu" hidden><p id="jMsg" role="status">Chargement du niveau…</p></div>
+
+<div id="fin" hidden><div role="dialog" aria-labelledby="finTitre">
+  <h2 id="finTitre"></h2>
+  <p id="finTexte"></p>
+  <div id="finCadeau" hidden><img alt=""><p></p><button id="porter">Porter</button></div>
+  <button id="finSuite" class="fort"></button>
+  <button id="finAccueil">Accueil</button>
+</div></div>
+
+<script src="contenu.js"></script>
+<script src="appli.js"></script>
+</body>
+</html>

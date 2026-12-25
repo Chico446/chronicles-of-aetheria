@@ -7,6 +7,7 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  if (/\.mp4$/.test(new URL(req.url).pathname)) return;   // vidéos de l'appli : trop lourdes pour le cache, lues par morceaux
   e.respondWith(
     fetch(req).then(rep => {
       if (rep.ok && rep.type === 'basic') { const copie = rep.clone(); caches.open(CACHE).then(c => c.put(req, copie)); }

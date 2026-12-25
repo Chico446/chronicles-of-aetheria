@@ -3,3 +3,11 @@ node_modules/
 www/
 ios/
 android/
+appli-dist/
+# Appli : vidéos et images de l'épisode, pas encore autorisées en public (droits à vérifier par okba)
+appli/episode/
+appli/lancement/
+appli/images/accueil.jpg
+appli/images/acte1.jpg
+appli/images/acte2.jpg
+appli/images/boss.jpg

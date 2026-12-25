@@ -357,6 +357,86 @@ test('sauvegarde : export puis import sur un autre appareil', async (p, nav) => 
   verifier(!p2.erreurs.length, 'erreurs sur le 2e appareil : ' + p2.erreurs.join(' | '));
 });
 
+// ---------- appli unique (épisodes + jeu) : npm run appli ----------
+async function ouvrirAppli(nav, vue) {
+  require('child_process').execFileSync(process.execPath, [path.resolve(__dirname, '..', 'outils', 'preparer-appli.js')]);
+  const ctx = await nav.newContext(Object.assign({ hasTouch: true, isMobile: true }, vue || { viewport: { width: 393, height: 760 } })), p = await ctx.newPage(); p.erreurs = [];
+  p.on('pageerror', e => p.erreurs.push(e.message));
+  if (process.env.RALENTI) await (await ctx.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: +process.env.RALENTI });
+  await p.goto('file://' + path.resolve(__dirname, '..', 'appli-dist', 'index.html'));
+  await p.evaluate(() => document.getElementById('ouverture').hidden || document.getElementById('oPasser').click());
+  return p;
+}
+const jeuPret = async p => {
+  await p.waitForFunction(() => { const f = document.querySelector('#zoneJeu iframe'); return f && !f.style.visibility; }, null, { timeout: 25000 });
+  return p.frames()[1];   // le cadre du jeu
+};
+
+// L'horloge du jeu ralentit avec les images par seconde : un passage de 2 s ici en prend plus de 10 sur les serveurs GitHub
+const LENT = 60000;
+
+test('appli : la liste des chapitres correspond aux niveaux du jeu', async (p, nav) => {
+  const jeu = await p.evaluate(() => COA.NIVEAUX.map(n => [n.cle, !!n.arene, COA.runesDuNiveau(n.cle).sort().join()]));
+  const a = await ouvrirAppli(nav);
+  const appli = await a.evaluate(() => EPISODES.flatMap(e => e.etapes).filter(s => s.type === 'niveau').map(s => [s.cle, !!s.boss, s.secrets.slice().sort().join()]));
+  verifier(JSON.stringify(jeu) === JSON.stringify(appli), 'appli/contenu.js ne correspond pas à COA.NIVEAUX : ' + jeu.filter((x, i) => JSON.stringify(x) !== JSON.stringify(appli[i])).map(x => x[0]).join(', '));
+  verifier(!a.erreurs.length, 'erreurs : ' + a.erreurs.join(' | ')); await a.context().close();
+});
+
+test('appli : ancienne progression gardée, niveau joué, fin et chapitre suivant', async (p, nav) => {
+  const a = await ouvrirAppli(nav);
+  // sauvegarde de la 1re version de l'appli (chapitre 1 terminé)
+  await a.evaluate(() => { const N = {}; for (const c of ['c1_quai', 'c1_plage', 'c1_ancien_quai', 'c1_arene', 'c2_quais', 'c2_falaise']) N[c] = { fait: true, best: 100 };
+    localStorage.setItem('cloche-appli-v1', JSON.stringify({ faites: ['acte1', 'n1', 'acte2', 'n2', 'n3', 'boss', 'c2_quais', 'c2_falaise'], vus: ['acte1'], pos: {}, ouvert: false, PG: { bank: 50, niv: N, runes: ['c1_quai-rune1'], tenue: 'collecteur', tenues: ['rouge'] } })); });
+  await a.reload(); await a.evaluate(() => document.getElementById('oPasser').click());
+  verifier(/niveau 6/.test(await a.textContent('#continuer')), 'reprise : ' + await a.textContent('#continuer'));
+  await a.click('#continuer'); let f = await jeuPret(a);
+  await f.waitForFunction(() => COA.jeu.niv.cle === 'c2_maree', null, { timeout: LENT });
+  verifier(await f.evaluate(() => COA.PG.tenue === 'collecteur' && COA.PG.bank === 50), 'sauvegarde non transmise au jeu');
+  await f.evaluate(() => { COA.PG.scenesVues = Object.keys(COA.SCENES); const j = COA.jeu; j.etat = 'play'; COA.finPartie('c2_maree', { cr: 10, time: 90 }); COA.sauver(); COA.ui.ecranVictoire({ time: 90, cr: 10, gain: 10 }, 0, 0, 'c2_maree'); });
+  await a.waitForSelector('#fin:not([hidden])', { timeout: LENT });
+  verifier(/Chapitre 2 terminé.*Les Cartes qui saignent/.test(await a.textContent('#finTexte')), 'fin de chapitre : ' + await a.textContent('#finTexte'));
+  await a.click('#finSuite'); f = await jeuPret(a);
+  await f.waitForFunction(() => COA.jeu.niv.cle === 'c3_toits', null, { timeout: LENT });
+  verifier(!a.erreurs.length, 'erreurs : ' + a.erreurs.join(' | ')); await a.context().close();
+});
+
+test('appli : de la colline à la citerne, puis Mangeur de noms vaincu', async (p, nav) => {
+  const a = await ouvrirAppli(nav, { viewport: { width: 760, height: 393 } });
+  await a.evaluate(() => { document.getElementById('toutOuvrir').click(); [...document.querySelectorAll('#episodes button')].find(b => /Colline/.test(b.textContent)).click(); });
+  const f = await jeuPret(a);
+  await f.waitForFunction(() => COA.jeu.niv.cle === 'c7_colline', null, { timeout: LENT });   // l'ordre « jouer » de l'appli est arrivé
+  await f.evaluate(() => { COA.PG.scenesVues = Object.keys(COA.SCENES).filter(c => c !== 'c7_citerne:apres'); const b = document.querySelector('#scene:not(.hide) .passer'); if (b) b.click(); const j = COA.jeu; j.etat = 'play'; COA.ui.show(null); j.clearLevel(); });
+  await f.waitForFunction(() => COA.jeu.niv.cle === 'c7_citerne' && COA.jeu.boss, null, { timeout: LENT });
+  await f.evaluate(() => { const j = COA.jeu; j.etat = 'play'; j.physics.world.resume(); COA.ui.show(null); j.pl.hp = 999; j.vaincreBossMonde(); });
+  // la scène de fin du script se joue avant l'écran de fin de l'appli
+  await f.waitForFunction(() => { const b = document.querySelector('#scene:not(.hide) .passer'); return b && (setTimeout(() => b.click(), 100), true); }, null, { timeout: LENT });
+  await a.waitForSelector('#fin:not([hidden])', { timeout: LENT });
+  const r = await a.evaluate(() => [document.getElementById('finTitre').textContent, document.getElementById('finTexte').textContent, JSON.parse(localStorage.getItem('cloche-appli-v1')).faites.join()]);
+  verifier(r[0] === 'Boss vaincu' && /Chapitre 7 terminé/.test(r[1]) && /c7_colline,c7_citerne/.test(r[2]), 'fin de la citerne : ' + JSON.stringify(r));
+  verifier(!a.erreurs.length, 'erreurs : ' + a.erreurs.join(' | ')); await a.context().close();
+});
+
+test('appli web : sans vidéo, le jeu raconte l\'épisode 1, aucun fichier manquant', async (p, nav) => {
+  const ctx = await nav.newContext({ viewport: { width: 760, height: 393 }, hasTouch: true, isMobile: true }), a = await ctx.newPage(), err = [];
+  a.on('pageerror', e => err.push(e.message));
+  a.on('requestfailed', r => { if (/^file:/.test(r.url())) err.push('fichier absent : ' + r.url().split('/').slice(-2).join('/')); });
+  await a.goto('file://' + path.resolve(__dirname, '..', 'appli', 'index.html'));
+  await a.tap('#oDebut');
+  verifier(await a.evaluate(() => document.getElementById('ouverture').hidden && !document.querySelector('#episodes .note') && !EPISODES.flatMap(e => e.etapes).some(s => s.type !== 'niveau')), 'il reste une vidéo ou une note de vidéo');
+  const images = await a.evaluate(() => Promise.all(EPISODES.flatMap(e => e.etapes).map(s => new Promise(r => { const i = new Image(); i.onload = () => r(''); i.onerror = () => r(s.image); i.src = s.image; }))).then(L => L.filter(Boolean)));
+  verifier(!images.length, 'images absentes : ' + images.join(', '));
+  // niveau 1 : l'intro et la suite de l'épisode sont jouées par le jeu
+  await a.click('#continuer'); let f = await jeuPret(a);
+  await f.waitForFunction(() => COA.jeu.niv.cle === 'c1_quai' && document.querySelector('#scene:not(.hide) .texte'), null, { timeout: LENT });
+  verifier(await f.evaluate(() => ['c1_quai:orla', 'c1_quai:marin', 'c1_quai:tilo', 'c1_quai:apres'].every(COA.sceneAJouer)), 'des scènes de l\'épisode 1 seraient sautées');
+  await f.evaluate(() => { document.querySelector('#scene .passer').click(); COA.finPartie('c1_quai', { cr: 5, time: 90 }); COA.sauver(); COA.ui.ecranVictoire({ time: 90, cr: 5, gain: 5 }, 0, 0, 'c1_quai'); });
+  await f.waitForFunction(() => { const b = document.querySelector('#scene:not(.hide) .passer'); return b && (setTimeout(() => b.click(), 100), true); }, null, { timeout: LENT });
+  await a.waitForSelector('#fin:not([hidden])', { timeout: LENT });
+  verifier(/niveau 2/.test(await a.textContent('#finSuite')) && !/acte/i.test(await a.textContent('#finTexte')), 'suite du niveau 1 : ' + await a.textContent('#fin'));
+  verifier(!err.length, 'erreurs : ' + err.join(' | ')); await ctx.close();
+});
+
 // ---------- exécution ----------
 (async () => {
   const nav = await chromium.launch();

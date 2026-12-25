@@ -19,6 +19,8 @@
     horloge:   { r: 60, g: 'majeur',   bpm: 120, acc: [0, 4, 5, 3], mel: 'square',   arp: 'square',   bas: 'triangle', bat: 2, s: 113 },
     breche:    { r: 57, g: 'dorien',   bpm: 92,  acc: [0, 3, 4, 0], mel: 'triangle', arp: 'sine',     bas: 'triangle', bat: 1, s: 151 },
     breche_sec:{ r: 50, g: 'mineur',   bpm: 100, acc: [0, 5, 3, 6], mel: 'triangle', arp: 'square',   bas: 'sine',     bat: 1, s: 163 },
+    falaise:   { r: 55, g: 'dorien',   bpm: 80,  acc: [0, 5, 3, 4], mel: 'sine',     arp: 'triangle', bas: 'triangle', bat: 0, s: 171 },
+    breche_soir:{ r: 53, g: 'mineur',  bpm: 104, acc: [0, 3, 5, 4], mel: 'triangle', arp: 'sine',     bas: 'triangle', bat: 1, s: 179 },
     boss:      { r: 45, g: 'mineur',   bpm: 146, acc: [0, 5, 6, 4], mel: 'square',   arp: 'sawtooth', bas: 'sawtooth', bat: 2, s: 131 }
   };
   COA.R_MUSIQUE = { VOLUME: 0.16 };

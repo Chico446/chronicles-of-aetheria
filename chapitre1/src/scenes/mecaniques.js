@@ -7,6 +7,8 @@
        rebond  (champignon, ressort, bulle : propulse Kaïren)     largeur
        spectre (apparaît / disparaît en rythme : phase 0 ou 1)  largeur
        coule   (s'enfonce quand Kaïren est dessus : dy = profondeur max) largeur
+       echo    (coquillages-échos, chapitre 2 : invisibles ; une Onde de choc proche les fait chanter,
+                ils deviennent solides ECHO_DUREE s, comme le son qu'ils gardent)   largeur
    - courant : rectangle ; force_x, force_y (-1..1). Courant d'air ou marin.
    - sable / glace : rectangle posé sur le sol (sable mouvant, sol glissant).
    - geyser : point au sol ; hauteur (px), phase (0..1). Jaillit à intervalle.
@@ -35,6 +37,7 @@
         p.zone = this.add.zone(x + p.w / 2, y + p.h / 2, p.w, p.h);
         this.physics.add.existing(p.zone);
         const b = p.zone.body; b.setAllowGravity(false).setImmovable(true);
+        if (mode === 'echo') { p.etat = 'cachee'; p.echoT = 0; p.echoAttente = 0; b.enable = false; }
         b.checkCollision.down = false; b.checkCollision.left = false; b.checkCollision.right = false;
         this.plats.push(p);
       } else if (o.type === 'courant' || o.type === 'sable' || o.type === 'glace') {
@@ -79,6 +82,14 @@
         else if (!vis && p.etat !== 'cachee') { p.etat = 'cachee'; b.enable = false; }
       } else if (p.mode === 'rebond') {
         if (sur && k.vyAvant >= 0) { p.ecrase = 0.15; this.rebondir(k, p); }
+      } else if (p.mode === 'echo') {
+        if (p.echoAttente > 0) {   // le son revient un peu plus tard, comme dans l'abri des échos
+          p.echoAttente -= dt;
+          if (p.echoAttente <= 0) { p.echoT = R.ECHO_DUREE; if (p.etat === 'cachee') { p.etat = 'ok'; b.enable = true; } this.burst(p.x + p.w / 2, p.y + 4, 14, [210, 250, 255], 120, { g: 0 }); if (COA.SFX.echo) COA.SFX.echo(); }
+        } else if (p.echoT > 0) {
+          p.echoT -= dt; p.alerte = p.echoT < 0.9;
+          if (p.echoT <= 0) { p.etat = 'cachee'; b.enable = false; this.burst(p.x + p.w / 2, p.y + 4, 8, [150, 220, 235], 80, { g: 200 }); }
+        }
       }
       // vitesse du corps = déplacement voulu (pour des collisions propres)
       if (b.enable) b.setVelocity((nx - p.x) / dt, (ny - p.y) / dt);
@@ -106,6 +117,13 @@
       } else { o.etatT -= dt; if (o.etatT <= 0) { o.etat = 'accroche'; o.y = o.y0; } }
     }
   };
+  // Onde de choc près des coquillages-échos : ils chantent, puis gardent le son en marche solide (COA.R.MECA.ECHO_*)
+  const onde0 = P.ondeDeChoc;
+  P.ondeDeChoc = function (k) {
+    onde0.call(this, k);
+    const R = M(), cx = k.x + k.w / 2, cy = k.y + k.h / 2;
+    for (const p of this.plats || []) if (p.mode === 'echo' && Math.hypot(p.x + p.w / 2 - cx, p.y - cy) < R.ECHO_RAYON) { if (p.echoT > 0) p.echoT = R.ECHO_DUREE; else p.echoAttente = R.ECHO_DELAI; }
+  };
   P.couleurDanger = function () { const c = this.mondeCfg && this.mondeCfg.lueur_danger; return c || [255, 140, 60]; };
 
   P.rebondir = function (k, p) {
@@ -131,6 +149,8 @@
   P.dessinerMecaniques = function (Hl, ox, oy) {
     const D = COA.PROF, key = this.cleTuiles, tex = key && this.textures.exists(key), W = this.W, H = this.H, tm = this.tm;
     const inView = (x, w) => x + w > ox - 40 && x < ox + W + 40;
+    if (!this.gEcho) this.gEcho = this.add.graphics().setDepth(D.TERRAIN + 0.3);
+    this.gEcho.clear();
     for (const p of this.plats) {
       const vis = p.etat !== 'tombee' && (p.etat !== 'cachee');
       while (p.sprs.length < p.n) p.sprs.push(tex ? this.add.sprite(0, 0, key, IM.MOB).setOrigin(0, 0).setDepth(D.TERRAIN + 0.2) : this.add.rectangle(0, 0, 32, 12, 0xcccccc).setOrigin(0, 0).setDepth(D.TERRAIN + 0.2));
@@ -142,12 +162,17 @@
         else if (p.mode === 'fragile') { f = p.etat === 'craque' ? IM.FRAG_CASSE : IM.FRAG; }
         else if (p.mode === 'spectre') { f = IM.FRAG; a = p.etat === 'cachee' ? 0.12 : p.alerte ? (Math.sin(tm * 30) > 0 ? 0.9 : 0.3) : 0.9; }
         else if (p.mode === 'rebond') { f = p.ecrase > 0 ? IM.REB_ECRASE : IM.REB; dy = p.h - 32; }
+        else if (p.mode === 'echo') { f = IM.FRAG; a = p.etat === 'cachee' ? 0.16 + 0.06 * Math.sin(tm * 3 + p.x) : p.alerte ? (Math.sin(tm * 30) > 0 ? 1 : 0.35) : 1; }
         const tr = p.mode === 'fragile' && p.etat === 'craque' ? Math.round((Math.random() - .5) * 2) : 0;
         if (s.setFrame && tex) s.setFrame(f);
-        s.setVisible(vis || p.mode === 'spectre').setPosition(Math.round(p.x + i * 32 + tr), Math.round(p.y + dy)).setAlpha(a);
+        s.setVisible(vis || p.mode === 'spectre' || p.mode === 'echo').setPosition(Math.round(p.x + i * 32 + tr), Math.round(p.y + dy)).setAlpha(a);
       });
       if (montre && (p.mode === 'mobile' || p.mode === 'coule')) Hl.ajoute(p.x + p.w / 2, p.y + 10, 16, C.CY, 0.15 + 0.1 * Math.sin(tm * 4), D.DECOR_HALO);
       if (montre && p.mode === 'spectre' && p.etat !== 'cachee') Hl.ajoute(p.x + p.w / 2, p.y + 4, p.w * 0.7, [140, 255, 210], 0.18, D.DECOR_HALO);
+      if (montre && p.mode === 'echo') {   // coquillages : petite lueur quand ils gardent le son, à peine visible sinon
+        Hl.ajoute(p.x + p.w / 2, p.y + 4, p.w * 0.7, [99, 217, 234], p.etat === 'cachee' ? 0.06 : 0.28, D.DECOR_HALO);
+        if (this.gEcho) for (let i = 0; i < p.n * 2; i++) { const sx = p.x + 8 + i * 16, sy = p.y - 3, al = p.etat === 'cachee' ? 0.35 : 0.95; this.gEcho.fillStyle(0xf0e2cf, al).fillEllipse(sx, sy, 7, 4).fillStyle(0xd9a89a, al).fillRect(sx - 1, sy - 3, 2, 2); }
+      }
     }
     // Zones : courants (traînées), sable et glace (surface)
     const pp = this.pDecor;

@@ -89,7 +89,7 @@ COA.R.BOSS = {
    Repère : un premier passage des 11 niveaux rapporte environ 3 500 éclats ;
    tout acheter coûte 3 430 éclats, les tenues servent à dépenser le reste. */
 /* Numéro de version affiché (écran titre, pause, formulaire d'avis) : à changer à chaque mise en ligne */
-COA.VERSION = 'chapitres 1 à 6 (essai) · 25/12/2026';
+COA.VERSION = 'chapitres 1 à 7 (essai) · 25/12/2026';
 /* Lien du formulaire de retours (Tally ou Google Forms, à créer par okba). Vide = le bouton copie les infos de version. */
 COA.AVIS_URL = '';
 
@@ -155,7 +155,13 @@ COA.NIVEAUX = [
   // le moindre tintement fait paniquer les échos (« Pas de cloche. Parle-leur. »).
   { cle: 'c6_tempete', n: 16, nom: 'La Côte dans la tempête', monde: 'tempete', secretVisuel: 'caisses' },
   { cle: 'c6_depot', n: 17, nom: 'Le Dépôt maritime', monde: 'depot', pouvoirs: [], secretVisuel: 'caisses' },
-  { cle: 'c6_echos', n: 18, nom: "L'Écho des absents", monde: 'depot', pouvoirs: [] }
+  { cle: 'c6_echos', n: 18, nom: "L'Écho des absents", monde: 'depot', pouvoirs: [] },
+  // Chapitre 7 « L'Île sans ombre » (S1E07) : la cloche revient (impulsion courte, onde de choc) ; boss : le Mangeur de noms,
+  // combat « Rendre les souvenirs » (src/scenes/boss-mangeur.js), choisi par okba le 25/12.
+  { cle: 'c7_port', n: 19, nom: 'Le Port de Grise-Anse', monde: 'grise_anse', secretVisuel: 'barque' },
+  { cle: 'c7_ruelles', n: 20, nom: 'Les Ruelles sans ombre', monde: 'grise_anse_nuit', secretVisuel: 'caisses' },
+  { cle: 'c7_colline', n: 21, nom: 'La Colline de la citerne', monde: 'grise_anse_nuit', suite: 'c7_citerne' },
+  { cle: 'c7_citerne', nom: 'La Citerne', monde: 'grise_anse_nuit', arene: 'Le Mangeur de noms' }
 ];
 /* Les 22 niveaux de la bêta 0.12 (Aetheria) restent dans niveaux/ et assets/ comme réserve de mécaniques. */
 // Kaïren sans la cloche (avant l'épave) : dans un niveau marqué sansCloche ; sur la carte, tant que ce niveau n'est pas fait

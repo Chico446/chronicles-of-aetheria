@@ -157,6 +157,30 @@ MAREES = {
                    couches=[('piliers', (40, 40, 48)), ('hangar', (58, 56, 62))], particules='poussiere', brume=None,
                    astre=None,
                    fragile='dalle', mobile='nacelle', rebond='bulle', tombe='goutte', zone='courant'),
+    # Chapitre 7 (S1E07 « L'Île sans ombre ») : île de Grise-Anse, petit port tranquille aux maisons blanches, phare de port
+    # en activité, fin d'après-midi ensoleillée (séq. 1) ; les habitants n'ont plus d'ombre.
+    'grise_anse': dict(id='grise_anse', nom='Grise-Anse', ton='Petit port d\'île au soleil couchant · maisons blanches, volets clos, phare de port',
+                   meca='Barques qui glissent + planches de quai qui cèdent.',
+                   interieur=False, sol=(176, 170, 160), motif='pierre', acc=(99, 217, 234),
+                   dessus='dalle', dessus_c=((216, 210, 196), (160, 152, 138), (240, 236, 226)),
+                   pendant='algues', pendant_c=(54, 100, 90), plat='bois', plat_c=((128, 92, 62), (82, 58, 40), (176, 134, 92)),
+                   danger='liquide', danger_c=((50, 110, 140), (76, 146, 170), (170, 226, 236)), deco=['coquillage', 'lanterne', 'cailloux'],
+                   lueur_deco=(255, 206, 130), ciel=((120, 160, 200), (252, 196, 140)),
+                   couches=[('port_loin', (200, 196, 200)), ('port', (150, 146, 150))], particules='plumes', brume=(250, 220, 190),
+                   astre=(700, 230, 32, (255, 196, 120)), defenses=True,
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # Grise-Anse la nuit (séq. 3-5) : ruelles blanches sous la lune, miroirs de Lysa aux carrefours, ombres détachées qui
+    # glissent sur les murs vers la colline et la vieille citerne de pierre.
+    'grise_anse_nuit': dict(id='grise_anse_nuit', nom='Grise-Anse la nuit', ton='Ruelles blanches sous la lune · ombres détachées qui glissent, citerne sur la colline',
+                   meca='Ombres détachées (plates-formes qui vont et viennent) + pierres de la citerne qui se fissurent.',
+                   interieur=False, sol=(96, 100, 116), motif='pierre', acc=(99, 217, 234),
+                   dessus='dalle', dessus_c=((150, 154, 170), (100, 104, 120), (190, 196, 210)),
+                   pendant='algues', pendant_c=(40, 70, 80), plat='bois', plat_c=((96, 80, 70), (62, 52, 46), (136, 116, 100)),
+                   danger='liquide', danger_c=((12, 14, 26), (28, 32, 54), (140, 150, 200)), deco=['lanterne', 'cailloux', 'coquillage'],
+                   lueur_deco=(255, 206, 130), ciel=((14, 20, 44), (54, 64, 100)),
+                   couches=[('port_loin', (70, 76, 100)), ('port', (44, 48, 66))], particules='lucioles', brume=None,
+                   astre=(300, 90, 22, (236, 240, 255)),
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
 }
 
 

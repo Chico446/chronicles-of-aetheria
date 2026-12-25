@@ -633,6 +633,85 @@ COA.SCENES = {
     { qui: 'Voix', texte: 'Lieutenant Olt… Pourquoi nous as-tu laissés ?', cote: 'droite' },
     { qui: NA, texte: 'Sur le ponton, Brann se fige. Il a entendu. Il ne se retourne pas.' }
   ],
+  /* ---------- Chapitre 7 « L'Île sans ombre » (S1E07) : répliques du script dialogué (Claude Doc du 20/12), mot pour mot.
+     Propositions à valider côté vidéo : Grise-Anse, Mila, Doran, Maren, Ysa. Le Mangeur de noms : silhouette B choisie par okba. ---------- */
+  // Ouverture et séquence 1 (les habitants sans ombre)
+  'c7_port:avant': [
+    { qui: NA, texte: 'Les morts ne sont pas tous en colère. Certains ont juste oublié de partir.' },
+    { qui: NA, texte: 'Le groupe débarque d\'un bateau de passage. Un petit port tranquille, des maisons blanches, un phare de port qui s\'allume. Il fait beau. Pourtant, les rues se vident à vue d\'œil : les habitants ferment leurs volets face au soleil couchant.' },
+    { qui: K, texte: 'Ils ont peur de la nuit ?' },
+    { qui: 'Lysa', texte: 'Non. Regarde leurs pieds.', cote: 'droite' }
+  ],
+  'c7_port:apres': [
+    { qui: NA, texte: 'Un homme passe en courant. Le soleil est rasant, mais il n\'a pas d\'ombre. Puis une femme. Pas d\'ombre non plus. Sur une place, une petite fille, Mila, tourne sur elle-même en pleurant.' },
+    { qui: 'Mila', texte: 'Je ne sais plus où j\'habite. C\'était par là. Ou par là.', cote: 'droite' },
+    { qui: 'Doran', texte: 'Mila ! Je t\'ai cherchée partout. Viens, ta mère t\'attend.', cote: 'droite' },
+    { qui: NA, texte: 'Il prend l\'enfant dans ses bras, puis s\'arrête, perdu.' },
+    { qui: 'Doran', texte: 'Ta mère… ma femme… Elle s\'appelle…', cote: 'droite' },
+    { qui: NA, texte: 'Il n\'y arrive pas. Il serre Mila plus fort et s\'en va sans finir sa phrase.' },
+    { qui: 'Brann', texte: 'Un Noé qui mange les souvenirs. Il faut le trouver avant la nuit.', cote: 'droite' },
+    // Séquence 2 : la comptine de Nima
+    { qui: NA, texte: 'À l\'auberge, le soir. Nima flotte près de la fenêtre et fredonne sans y penser les trois notes, puis la suite. À la table d\'à côté, une vieille femme, Ysa, se met à chantonner exactement le même air.' },
+    { qui: K, texte: 'Cet air-là. Vous le connaissez ?' },
+    { qui: 'Ysa', texte: 'Tout le monde le connaît, ici. On le chante aux bébés.', cote: 'droite' },
+    { qui: NA, texte: 'Un autre client reprend l\'air. Puis l\'aubergiste. Toute la salle le fredonne doucement.' },
+    { qui: K, texte: 'Qui l\'a inventé ?' },
+    { qui: 'Ysa', texte: 'C\'est drôle. Je l\'ai toujours su. Mais je ne sais plus qui me l\'a appris.', cote: 'droite' },
+    { qui: NI, texte: 'Je ne savais pas qu\'ils la connaissaient. Je ne sais pas pourquoi je la connais.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Ton fantôme connaît une berceuse locale d\'une île où elle n\'a jamais mis les pieds ?', cote: 'droite' },
+    { qui: K, texte: 'Tu as dit « fantôme ». Tu commences à y croire.' },
+    { qui: 'Lysa', texte: 'J\'ai dit « ton » fantôme. Nuance.', cote: 'droite' }
+  ],
+  // Séquence 3 : l'enquête de Lysa
+  'c7_ruelles:avant': [
+    { qui: NA, texte: 'La nuit. Lysa a installé des miroirs de poche et des éclats de verre aux carrefours, chacun orienté vers la lanterne du phare.' },
+    { qui: 'Lysa', texte: 'Les ombres ne disparaissent pas. Elles partent. Regarde.', cote: 'droite' },
+    { qui: NA, texte: 'Dans les miroirs, des ombres détachées glissent sur les murs comme de l\'eau, toutes dans la même direction.' },
+    { qui: 'Brann', texte: 'Vers la colline.', cote: 'droite' }
+  ],
+  'c7_colline:avant': [
+    { qui: NA, texte: 'Au sommet de la colline, une vieille citerne de pierre, couverte d\'une grille. Les ombres s\'y engouffrent une par une, sans bruit.' }
+  ],
+  // Fin de la séquence 3 et séquence 4 (l'âme protectrice), jusqu'à l'arrivée du Mangeur
+  'c7_colline:apres': [
+    { qui: NA, texte: 'Lysa se penche. L\'eau de la citerne est parfaitement immobile. Elle reflète la grille, les pierres, leurs visages… mais pas le ciel étoilé.' },
+    { qui: 'Lysa', texte: 'Elle ne reflète pas le ciel. Elle reflète autre chose.', cote: 'droite' },
+    { qui: NI, texte: 'La Mer Inversée. La citerne est un Seuil.', cote: 'droite' },
+    { qui: K, texte: 'Donc le Noé est là-dedans.' },
+    { qui: NI, texte: 'Non. Là-dedans, il y a quelqu\'un qui chante.', cote: 'droite' },
+    { qui: NA, texte: 'Une forme monte de l\'eau : la Berceuse, une vieille femme translucide en tablier, les bras chargés de bulles de lumière. Dans chaque bulle, une image : un visage, une rue, un bateau, un mariage.' },
+    { qui: 'La Berceuse', texte: 'N\'approchez pas. Vous ne les aurez pas.', cote: 'droite' },
+    { qui: K, texte: 'On ne veut rien prendre. Ces souvenirs sont aux gens de l\'île.' },
+    { qui: 'La Berceuse', texte: 'Justement. Il vient les manger. Toutes les nuits, il remonte. Alors je les prends avant lui. Je les cache ici, au chaud.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'C\'est vous qui prenez les ombres. Pour les cacher.', cote: 'droite' },
+    { qui: 'La Berceuse', texte: 'Je les protège. Je les ai tous vus naître. Je leur ai tous chanté…', cote: 'droite' },
+    { qui: NI, texte: 'Tu leur as chanté la chanson. Mais maintenant, ils ne savent plus rentrer chez eux. Ils ne savent plus le nom de leurs femmes.', cote: 'droite' },
+    { qui: 'La Berceuse', texte: 'Je… je les protège.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Vous les videz. Protéger et voler, ça se ressemble, quand on a peur.', cote: 'droite' },
+    { qui: NA, texte: 'Le sol tremble. Au pied de la colline, la mer se met à bouillonner.' },
+    { qui: 'La Berceuse', texte: 'Il arrive.', cote: 'droite' },
+    // Séquence 5 : le choix du retour (début)
+    { qui: NA, texte: 'Depuis le port, quelque chose remonte la pente : le Mangeur de noms, une masse de filets déchirés et de flotteurs, couverte de visages flous qui ouvrent la bouche sans bruit.' },
+    { qui: K, texte: 'Il sent les souvenirs. Tant qu\'ils sont tous au même endroit, il les trouvera.' },
+    { qui: 'Lysa', texte: 'Alors il faut les rendre. Maintenant. S\'ils retournent chez leurs propriétaires, il n\'y a plus de garde-manger.', cote: 'droite' },
+    { qui: K, texte: 'Laissez-les partir. C\'est le seul moyen de les protéger.' }
+  ],
+  // Fin de la séquence 5 et séquence 6 (une ombre pour Nima)
+  'c7_citerne:apres': [
+    { qui: NA, texte: 'Les bulles s\'envolent comme des lucioles, au-dessus du village, et redescendent chacune vers une maison. Dans les rues, des ombres reviennent sous les pieds des habitants. Doran, sur son seuil, se fige.' },
+    { qui: 'Doran', texte: 'Maren. Elle s\'appelle Maren.', cote: 'droite' },
+    { qui: NA, texte: 'Le Mangeur de noms tourne sur lui-même, perdu. Une onde de choc le repousse vers la mer, où il se défait comme un filet qui coule. Kaïren porte la main à sa tempe. Une seconde de vide. Petit coût, il le sait.' },
+    { qui: NA, texte: 'À l\'aube, le village se réveille avec ses ombres. Mila retrouve sa maison en courant. Mais tout n\'est pas revenu. La vieille Ysa est assise sur un banc, les yeux mouillés.' },
+    { qui: 'Ysa', texte: 'Je revois le visage de mon fils. Ses taches de rousseur, son épi sur le front. Mais sa voix… Je n\'ai pas récupéré sa voix.', cote: 'droite' },
+    { qui: K, texte: 'Le visage, c\'est déjà beaucoup.' },
+    { qui: 'Ysa', texte: 'Tu crois ?', cote: 'droite' },
+    { qui: K, texte: 'Je ne sais pas. Je me le dis tous les jours.' },
+    { qui: NA, texte: 'À la citerne, la Berceuse, plus légère, chante la comptine une dernière fois et se dissout dans la lumière.' },
+    { qui: NA, texte: 'Le groupe embarque. Le phare de port balaie le quai une dernière fois. Son faisceau passe sur Nima. Pendant une seconde, sous ses pieds flottants, apparaît une ombre. Petite. Nette. Puis plus rien.' },
+    { qui: K, texte: 'Nima… tu as vu ?' },
+    { qui: NI, texte: 'Vu quoi ? Il n\'y avait rien.', cote: 'droite' },
+    { qui: NA, texte: 'En mer, Lysa travaille dans son carnet. Derrière le dessin de Nima, une ombre miniature est apparue à l\'encre. Personne ne l\'a dessinée.' }
+  ],
   // Souvenirs d'Elya (fragments de mémoire du niveau 1) : textes du projet vidéo (LIAISON 22/12), à garder tels quels.
   'souvenir:c1_quai-rune1': [
     { qui: 'Souvenir d\'Elya', texte: 'Elya recoud l\'accroc de ma veste, assise sur le ponton. « Encore un trésor ? Rapporte-moi plutôt ta peau en entier, Kaïren. »' }

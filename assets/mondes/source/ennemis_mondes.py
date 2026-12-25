@@ -22,8 +22,10 @@ def ennemis(monde):
             'plume': (__import__('griffon').feuilles()[1], 16, {'vol': [0, 1, 2, 3]}, 8),
             'belier': (ligne([C.belier('marche', i) for i in range(4)] + [C.belier('prepare'), C.belier('charge')], 64), 64, {'marche': [0, 1, 2, 3], 'prepare': [4], 'charge': [5]}, 62),
         }
-    if monde in ('breche', 'breche_sec', 'falaise', 'breche_soir', 'pluie', 'entrepot', 'cap', 'phare_inverse', 'pierre_basse', 'tempete', 'depot'):
-        return __import__('marees').ennemis()
+    if monde in ('breche', 'breche_sec', 'falaise', 'breche_soir', 'pluie', 'entrepot', 'cap', 'phare_inverse', 'pierre_basse', 'tempete', 'depot', 'grise_anse', 'grise_anse_nuit'):
+        E = __import__('marees').ennemis()
+        if monde == 'grise_anse_nuit': E.update(__import__('mangeur').ennemis())   # boss du chapitre 7 + ses filets
+        return E
     return bestiaire(monde)
 
 

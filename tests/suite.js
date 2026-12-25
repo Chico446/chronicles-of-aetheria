@@ -126,10 +126,11 @@ test('esquive : au niveau 2, chaque Noyé se passe d\'un simple saut, sans pouvo
       inp.kr = 1; let saute = false, fini = false;
       const robot = () => {
         const d = e.x - (k.x + k.w);
-        // comme un joueur : en contrebas d'un Noyé qui vient vers lui au bord de son plat, il attend qu'il reparte
+        // comme un joueur : en contrebas du plat d'un Noyé, il attend qu'il s'éloigne, monte sur son plat, puis saute par-dessus
+        // (sauter depuis le bas sur un Noyé qui s'éloigne fait retomber sur lui : échec vu en CI le 25/12)
         const memeSol = Math.abs((k.y + k.h) - (e.y + e.h)) < 8;
-        inp.kr = (!saute && !memeSol && d < 150 && e.dir < 0) ? 0 : 1;
-        if (!saute && d < 56 && d > -10 && k.onGround && (memeSol || e.dir > 0)) { inp.jp = 1; inp.kjh = 1; saute = true; }
+        inp.kr = (!saute && !memeSol && (d < 90 || e.dir < 0 && d < 150)) ? 0 : 1;
+        if (!saute && d < 56 && d > -10 && k.onGround && memeSol) { inp.jp = 1; inp.kjh = 1; saute = true; }
         else if (!saute && d >= 56 && k.onGround && j.kZone.body.blocked.right) { inp.jp = 1; inp.kjh = 1; }   // marche bloquée loin du Noyé : on la monte
         if (k.onGround && k.vy >= 0 && !inp.jp) inp.kjh = 0;
         if ((k.x > e.x + e.w + 24 && k.onGround) || k.hp < 3) fini = true;

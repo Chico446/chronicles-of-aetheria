@@ -77,12 +77,14 @@
       // autel de bois couvert de coquillages
       R(14, 40, 36, 12, '#3a2a1c'); R(14, 40, 36, 2, '#5a4430'); R(18, 52, 4, 6, '#2a1d14'); R(42, 52, 4, 6, '#2a1d14');
       for (const [x, y, c] of [[16, 38, '#e8c8b8'], [24, 39, '#d9a89a'], [40, 38, '#efe2cf'], [46, 39, '#d9a89a'], [20, 44, '#cbb49c'], [36, 45, '#e8c8b8']]) { R(x, y, 3, 2, c); R(x + 1, y - 1, 1, 1, c); }
-      // cloche noir-bronze (anse, robe évasée, bord)
-      const M = '#2c2628', m = '#785834';
-      R(29, 12, 6, 3, m); R(28, 14, 8, 2, M);
-      for (let y = 16; y < 36; y++) { const w = 6 + Math.round((y - 16) * .45); R(32 - w, y, 2 * w, 1, M); }
-      R(21, 35, 22, 3, m); R(23, 34, 18, 1, '#4a3a2a');
-      R(26, 18, 2, 14, 'rgba(255,230,190,.12)');
+      // cloche noir-bronze comme dans la vidéo (I19-I20) : anneau ouvert, cerveau arrondi, robe droite, pince évasée
+      const M = '#2c2628', m = '#5e4630', c2 = '#3a3032';
+      R(29, 5, 6, 2, m); R(27, 7, 2, 5, m); R(35, 7, 2, 5, m); R(29, 11, 6, 2, M);   // anneau
+      const demi = y => y < 17 ? [5, 7, 8, 9, 9][y - 12] : y < 29 ? 9 + Math.round((y - 17) * .2) : 11 + Math.round((y - 29) * (y - 29) * .12);
+      for (let y = 12; y < 38; y++) { const w = demi(y); R(32 - w, y, 2 * w, 1, y > 30 && y < 34 ? c2 : M); }
+      R(19, 37, 26, 2, m); R(20, 31, 24, 1, '#4a3a2a'); R(20, 34, 24, 1, '#4a3a2a');   // bord et bandeau gravé
+      for (let x = 22; x < 42; x += 4) R(x, 32, 2, 1, '#6a5238');                         // gravures en ondes
+      R(25, 15, 2, 14, 'rgba(255,230,190,.10)');
       // fissures cyan : à peine visibles, puis embrasées
       const fis = [[30, 18], [31, 19], [31, 20], [32, 21], [33, 22], [33, 23], [34, 24], [33, 25], [32, 26], [32, 27], [33, 28], [34, 29], [35, 30], [27, 26], [28, 27], [29, 28], [29, 29], [30, 30], [30, 31], [38, 22], [37, 23], [38, 24]];
       for (const [x, y] of fis) R(x, y, 1, 1, allumee ? '#c8f6ff' : 'rgba(99,217,234,.28)');

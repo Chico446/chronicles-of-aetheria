@@ -542,7 +542,9 @@
         const cam = this.cameras.main;
         const v = COA.calme() ? 0 : 255; // fondu noir si « réduire les flashs »
         this.time.delayedCall(450, () => cam.fadeOut(450, v, v, v));
-        this.time.delayedCall(950, () => { if (this.etat !== 'clear') return; this.startLevel(suite); cam.fadeIn(500, v, v, v); });
+        // la scène '<niveau>:apres' se joue avant la suite (sinon elle était sautée : pas d'écran de victoire ici)
+        const go = () => { if (this.etat !== 'clear') return; this.startLevel(suite); cam.fadeIn(500, v, v, v); };
+        this.time.delayedCall(950, () => { if (this.etat !== 'clear') return; COA.jouerScenes ? COA.jouerScenes([this.niv.cle + ':apres'], go) : go(); });
         return;
       }
       this.time.delayedCall(700, () => { if (this.etat === 'clear') COA.ui.ecranVictoire(run, this.runes.filter(r => r.got).length, this.runes.length, this.niv.cle); });

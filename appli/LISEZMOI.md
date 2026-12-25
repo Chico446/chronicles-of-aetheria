@@ -12,3 +12,4 @@ Copie de travail du code de l'appli (accueil, lecteur, liste des chapitres). La 
 1. Relire les fichiers en ligne : s'ils ont changé, reporter ces changements ici.
 2. `npm run appli` crée `appli-dist/` ; `npm test -- appli` vérifie l'ensemble.
 3. Publier le contenu de `appli-dist/` par-dessus la version en ligne, sans retirer les autres fichiers (vidéos).
+4. Changer le numéro de version affiché (écran d'ouverture, dans `index.html`) à chaque mise à jour, et publier `index.html` en dernier avec un délai « now » : les téléphones qui ont encore l'ancienne page ouverte se rechargent.

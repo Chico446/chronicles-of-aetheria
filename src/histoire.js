@@ -848,6 +848,88 @@ COA.SCENES = {
     { qui: 'Lysa', texte: 'Vous étiez déjà venu ici.', cote: 'droite' },
     { qui: 'Brann', texte: 'Une fois. Avant le Vigilant. On m’a fait descendre les yeux bandés. On m’avait dit que c’était un exercice.', cote: 'droite' }
   ],
+  /* ---------- Chapitre 10 « Les Veilleurs de sel » (S1E10) : répliques du script dialogué mot pour mot ; didascalies condensées.
+     Propositions à valider côté vidéo : poste de Salvaire, Ilse, serment gravé. ---------- */
+  'c10_saline:avant': [
+    { qui: NA, texte: 'Les Veilleurs gardent la frontière. Mais qui garde leurs secrets ?' },
+    { qui: NA, texte: 'Des bassins de sel blanc à perte de vue, des monticules brillants, des sauniers au travail. Au bout, un fort de pierre blanche aux murs épais, des tours carrées, l’insigne géométrique des Veilleurs peint sur la porte.' },
+    { qui: 'Lysa', texte: 'D’après le registre du bassin, toutes les archives de la côte sont centralisées ici.', cote: 'droite' },
+    { qui: K, texte: 'On entre comment ?' },
+    { qui: 'Brann', texte: 'Pas par la grande porte.', cote: 'droite' },
+    { qui: K, texte: 'Vous connaissez les codes, non ? Vous étiez des leurs.' },
+    { qui: 'Brann', texte: 'Justement. La grande porte, on y consigne tous les passages. Mon nom y est connu. Et je ne veux pas le lire sur un registre de plus.', cote: 'droite' },
+    { qui: NA, texte: 'Il montre un canal d’évacuation d’eau salée, au pied du mur.' },
+    { qui: 'Brann', texte: 'Le canal des sauniers. On s’en servait pour sortir boire en ville, quand j’avais vingt ans.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Vous ?', cote: 'droite' },
+    { qui: 'Brann', texte: 'J’ai eu vingt ans.', cote: 'droite' }
+  ],
+  'c10_saline:apres': [
+    { qui: NA, texte: 'Ils avancent dans l’eau salée jusqu’à la taille. Nima flotte au-dessus, la tête penchée.' },
+    { qui: NI, texte: 'Les murs, ici, ils écoutent. Il y a beaucoup de noms dedans.', cote: 'droite' },
+    { qui: NA, texte: 'Ils sortent du canal dans une cour intérieure, puis se glissent dans un grand hall. Sur le mur du fond, gravé en lettres d’or : « NOUS VEILLONS POUR QUE NUL NE SOIT PERDU. »' },
+    { qui: K, texte: 'Vous l’avez prêté, ce serment ?' },
+    { qui: 'Brann', texte: 'Mot pour mot.', cote: 'droite' },
+    { qui: NA, texte: 'Il regarde les noms de ses six compagnons, qui ne sont nulle part ici.' },
+    { qui: 'Brann', texte: 'Ils ont gardé les mots. Ils ont effacé les gens.', cote: 'droite' }
+  ],
+  'c10_archives:avant': [
+    { qui: NA, texte: 'Une salle immense, des étagères jusqu’au plafond, des échelles sur rails, l’odeur du papier et du sel. Lysa est dans son élément.' },
+    { qui: 'Lysa', texte: 'Registres des passages, rapports d’anomalies… Ces pages ont été remplacées. Le papier est plus récent que la reliure.', cote: 'droite' }
+  ],
+  'c10_archives:apres': [
+    { qui: 'Lysa', texte: '« Rapport sur les Reliques sonores ». Il date de quatre-vingts ans. Ils savaient pour ta cloche bien avant qu’elle te choisisse.', cote: 'droite' },
+    { qui: 'Lysa', texte: '« Enfants présentant une perception de la Mer Inversée. Recensement et transfert. »', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren cherche fiévreusement dans les registres de transfert. L’année. Le mois. Les noms défilent. Il s’arrête. Sa main tremble. Une ligne manuscrite : « SOL, Elya. 22 ans. Brèche-Lune. »' },
+    { qui: K, texte: 'Elle est là.' },
+    { qui: NA, texte: 'La ligne renvoie à une chemise de cuir, scellée d’un cachet de cire noire. Lysa l’ouvre délicatement avec son couteau, sans briser le sceau. Une seule feuille lisible.' },
+    { qui: 'Lysa', texte: '« Transfert vers zone de Seuil classée. Motif : non communiqué. Dossier scellé sur ordre supérieur. » Il y a six ans.', cote: 'droite' },
+    { qui: K, texte: 'Transfert. Pas disparue. Pas noyée. Transférée.' },
+    { qui: 'Brann', texte: 'Il n’y a pas de certificat de décès.', cote: 'droite' },
+    { qui: K, texte: 'Ils m’ont laissé croire que la mer l’avait prise. Pendant six ans. Ils savaient où elle allait.' },
+    { qui: 'Brann', texte: 'Ils savaient où elle était envoyée. Ce n’est pas pareil. Ne conclus pas plus que ce qui est écrit.', cote: 'droite' },
+    { qui: NA, texte: 'Les autres pages sont noircies à l’encre, ligne par ligne. Nima pose la main dessus.' },
+    { qui: NI, texte: 'Il y avait beaucoup de choses écrites. Elles ont eu peur.', cote: 'droite' },
+    { qui: 'Ilse', texte: 'Il en manque la moitié. Je peux vous dire laquelle.', cote: 'droite' },
+    { qui: NA, texte: 'Ilse, lunettes de lecture, manches tachées d’encre, se tient au bout du rayon, une lampe à la main. Brann se place devant les autres, l’ancre à portée.' },
+    { qui: 'Ilse', texte: 'Pas besoin de ça. Si j’avais voulu vous dénoncer, j’aurais crié il y a dix minutes.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Pourquoi vous ne l’avez pas fait ?', cote: 'droite' },
+    { qui: 'Ilse', texte: 'Parce que tous les mois, on me demande de noircir des pages. Et tous les mois, je les recopie avant. Je ne veux pas renverser l’ordre. Je veux juste qu’on arrête d’effacer des gens.', cote: 'droite' },
+    { qui: 'Ilse', texte: 'Le dossier Sol était l’un des premiers. Je n’en ai sauvé qu’une partie : les coordonnées de la zone. Pas la raison du transfert.', cote: 'droite' },
+    { qui: K, texte: 'Donnez-les-moi.' },
+    { qui: 'Ilse', texte: 'Je vous en donne une copie. L’original reste ici. Si quelqu’un détruit tout, il faut qu’il reste une trace.', cote: 'droite' },
+    { qui: 'Ilse', texte: 'Vous êtes le lieutenant Olt. Votre dossier est trois rayons plus loin. Vous voulez le voir ?', cote: 'droite' },
+    { qui: 'Brann', texte: 'Pas aujourd’hui.', cote: 'droite' }
+  ],
+  'c10_alarme:avant': [
+    { qui: NA, texte: 'Une porte s’ouvre. La commandante Héral entre avec deux gardes. Elle voit le groupe, le carnet, le sceau ouvert.' },
+    { qui: 'Héral', texte: 'Intrusion dans les archives scellées. Sonnez l’alarme.', cote: 'droite' },
+    { qui: 'Ilse', texte: 'Ils m’ont surprise, commandante !', cote: 'droite' },
+    { qui: 'Brann', texte: 'Partez. Par le canal.', cote: 'droite' },
+    { qui: NA, texte: 'Il lance son ancre dans l’encadrement de la porte. Le Poids : l’ancre devient si lourde que la porte se bloque. Les gardes poussent en vain.' },
+    { qui: 'Héral', texte: 'Olt ! Tu viens de signer ta condamnation.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Je l’ai signée il y a sept ans.', cote: 'droite' },
+    { qui: NA, texte: 'Lysa court, le carnet serré contre elle. D’autres Veilleurs arrivent par une galerie. Kaïren porte la main à sa sacoche, puis la retire.' },
+    { qui: NI, texte: 'Tu ne la fais pas sonner ?', cote: 'droite' },
+    { qui: K, texte: 'Ce sont des gardes, pas des monstres. Et je ne veux pas oublier ce que je viens de lire.' }
+  ],
+  'c10_alarme:apres': [
+    { qui: NA, texte: 'Il renverse un chariot de registres dans la galerie, sans en déchirer un seul, et bloque le passage. Ils plongent dans le canal. Brann relâche son ancre et les rejoint.' },
+    { qui: NA, texte: 'Ils sortent dans une petite cour de sel, à l’extérieur des murs. Un homme est assis sur un muret, comme s’il les attendait. Cheveux longs blancs, yeux dorés, armure cérémonielle noire et bleu nuit aux lignes d’or vieilli. Il ne porte pas d’arme.' },
+    { qui: 'Avarn', texte: 'Le canal des sauniers. Olt, tu as toujours eu le goût des sorties discrètes.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Premier Veilleur.', cote: 'droite' },
+    { qui: 'Avarn', texte: 'Kaïren Sol. J’ai lu tous les rapports sur toi. Le Collecteur, le phare, Pierre-Basse, le marché. Tu as sauvé beaucoup de gens. Et tu as fait sonner une Relique que personne ne comprend.', cote: 'droite' },
+    { qui: K, texte: 'Vous êtes venu la reprendre ?' },
+    { qui: 'Avarn', texte: 'Si je voulais la prendre, nous n’aurions pas cette conversation.', cote: 'droite' },
+    { qui: NA, texte: 'Il s’approche, lentement. Nima recule derrière Kaïren. Avarn ne semble pas la voir. Ou fait semblant.' },
+    { qui: 'Avarn', texte: 'Cette cloche peut réveiller quelque chose que mon ordre contient depuis des générations. Je te propose de la comprendre. Avec moi. Sous ma supervision.', cote: 'droite' },
+    { qui: K, texte: 'Votre ordre a scellé le dossier de ma sœur.' },
+    { qui: 'Avarn', texte: 'Oui.', cote: 'droite' },
+    { qui: K, texte: 'Pourquoi ?' },
+    { qui: 'Avarn', texte: 'Parce qu’elle cherchait la même chose que toi. Et qu’elle l’a trouvée.', cote: 'droite' },
+    { qui: 'Avarn', texte: 'Pars. Je ne retiens pas ceux qui ne comprennent pas encore. Tu reviendras quand tu auras vu ce que j’ai vu.', cote: 'droite' },
+    { qui: K, texte: 'Vous ne savez rien de ce que je cherche.' },
+    { qui: 'Avarn', texte: 'Tu cherches une personne. Moi, j’essaie d’empêcher un monde de disparaître.', cote: 'droite' }
+  ],
   // Souvenirs d'Elya (fragments de mémoire du niveau 1) : textes du projet vidéo (LIAISON 22/12), à garder tels quels.
   'souvenir:c1_quai-rune1': [
     { qui: 'Souvenir d\'Elya', texte: 'Elya recoud l\'accroc de ma veste, assise sur le ponton. « Encore un trésor ? Rapporte-moi plutôt ta peau en entier, Kaïren. »' }

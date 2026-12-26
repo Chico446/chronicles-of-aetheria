@@ -20,6 +20,8 @@
     noye: { k: 's', w: 20, h: 34, pv: 3, nom: 'Noyé' },
     // Chapitre 3 : les gardes de Fennick (script S1E03), des humains : on les esquive, sans cloche
     homme_de_main: { k: 's', w: 20, h: 34, pv: 3, nom: 'Homme de main', ronde: 3 },
+    // Chapitre 10 : les Veilleurs de garde du poste de Salvaire (script S1E10) : « des gardes, pas des monstres », on les esquive
+    veilleur_garde: { k: 's', w: 20, h: 34, pv: 3, nom: 'Veilleur de garde', ronde: 3 },
     // Îles Célestes
     nuageon: { k: 'n', w: 26, h: 22, pv: 2, nom: 'Nuageon' },
     piaf: { k: 'p', w: 24, h: 18, pv: 1, nom: 'Piaf-tempête' },

@@ -103,7 +103,17 @@ window.EPISODES = [{
   etapes: [
     { id: 'c9_gradins', type: 'niveau', cle: 'c9_gradins', titre: 'Les Gradins d\'Hal', image: 'images/c9_gradins.jpg', secrets: ['c9_gradins-rune1', 'c9_gradins-rune2'] },
     { id: 'c9_bassin', type: 'niveau', cle: 'c9_bassin', titre: 'Le Bassin des regrets', image: 'images/c9_bassin.jpg', secrets: ['c9_bassin-rune1', 'c9_bassin-rune2'] },
-    { id: 'c9_passage', type: 'niveau', cle: 'c9_passage', titre: 'Le Passage latéral', image: 'images/c9_passage.jpg', secrets: [] },
+    { id: 'c9_passage', type: 'niveau', cle: 'c9_passage', titre: 'Le Passage latéral', image: 'images/c9_passage.jpg', secrets: [] }
+  ],
+  note: 'L\'épisode n\'existe pas encore en vidéo : le jeu raconte l\'histoire.'
+}, {
+  // Chapitre 10 : pas encore de vidéo, le jeu raconte tout
+  id: 's1e10',
+  titre: 'Les Veilleurs de sel',
+  etapes: [
+    { id: 'c10_saline', type: 'niveau', cle: 'c10_saline', titre: 'La Saline de Salvaire', image: 'images/c10_saline.jpg', secrets: ['c10_saline-rune1', 'c10_saline-rune2'] },
+    { id: 'c10_archives', type: 'niveau', cle: 'c10_archives', titre: 'Les Archives scellées', image: 'images/c10_archives.jpg', secrets: ['c10_archives-rune1', 'c10_archives-rune2'] },
+    { id: 'c10_alarme', type: 'niveau', cle: 'c10_alarme', titre: 'L\'Alarme', image: 'images/c10_alarme.jpg', secrets: [] },
     { id: 'saison2', type: 'saison', titre: 'Annonce de la saison 2', fichier: 'episode/annonce-saison2.mp4', duree: '0:30', image: 'images/boss.jpg', raconte: [],
       avenir: true, note: 'Vidéo de 30 s, à la fin de la saison 1' }
   ],

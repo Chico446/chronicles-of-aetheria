@@ -204,6 +204,29 @@ MAREES = {
                    couches=[('piliers', (44, 34, 30)), ('hangar', (60, 46, 40))], particules='bulles', brume=None,
                    astre=None,
                    fragile='dalle', mobile='nacelle', rebond='bulle', tombe='goutte', zone='courant'),
+    # Chapitre 9 (S1E09 « La Cloche muette ») : le Bassin d'Hal, immense bassin de pierre en gradins creusé dans la falaise,
+    # à moitié rempli d'eau de mer ; colonnes brisées, plaques de bronze dans les marches, faille au centre ; un lieu qui avale les sons.
+    'bassin_hal': dict(id='bassin_hal', nom='Le Bassin d\'Hal', ton='Bassin de pierre en gradins au matin · colonnes brisées, plaques de bronze, eau bleu sombre, silence',
+                   meca='Gradins de pierre qui s\'effritent + eau sombre où bougent des ombres.',
+                   interieur=False, sol=(150, 146, 136), motif='pierre', acc=(196, 150, 80),
+                   dessus='dalle', dessus_c=((178, 172, 160), (120, 116, 108), (206, 200, 188)),
+                   pendant='algues', pendant_c=(54, 90, 84), plat='bois', plat_c=((112, 88, 64), (72, 56, 40), (150, 120, 88)),
+                   danger='liquide', danger_c=((14, 34, 62), (30, 56, 92), (120, 160, 200)), deco=['cailloux', 'coquillage', 'cailloux'],
+                   lueur_deco=(255, 220, 160), ciel=((110, 146, 176), (214, 210, 196)),
+                   couches=[('montagnes', (120, 132, 144)), ('ruines_eau', (84, 92, 100))], particules='poussiere', brume=None,
+                   astre=None,
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # Le passage latéral (séq. 5) : couloir taillé dans la roche, à moitié inondé, silence ; au bout, la lumière du jour.
+    'passage_hal': dict(id='passage_hal', nom='Le Passage latéral', ton='Couloir de roche à moitié inondé · silence, ombres dans l\'eau, lumière du jour au bout',
+                   meca='Passages effondrés + ombres qui avancent avec les vagues.',
+                   interieur=True, sol=(84, 84, 90), motif='pierre', acc=(196, 150, 80),
+                   dessus='dalle', dessus_c=((110, 110, 116), (70, 70, 76), (140, 140, 146)),
+                   pendant='racines', pendant_c=(50, 60, 58), plat='bois', plat_c=((104, 80, 58), (66, 50, 36), (140, 112, 80)),
+                   danger='liquide', danger_c=((10, 22, 40), (24, 40, 66), (100, 140, 180)), deco=['cailloux', 'lanterne', 'cailloux'],
+                   lueur_deco=(255, 210, 140), ciel=((18, 20, 26), (40, 44, 52)),
+                   couches=[('stalactites', (40, 42, 50)), ('piliers', (56, 58, 66))], particules='bulles', brume=None,
+                   astre=None,
+                   fragile='dalle', mobile='nacelle', rebond='bulle', tombe='goutte', zone='courant'),
 }
 
 

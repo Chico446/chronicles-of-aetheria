@@ -31,6 +31,8 @@
     grise_anse_nuit:{ r: 50, g: 'mineur', bpm: 72, acc: [0, 3, 6, 5], mel: 'sine', arp: 'triangle', bas: 'sine',     bat: 0, s: 241 },
     lanternes:{ r: 57, g: 'mineur', bpm: 96, acc: [0, 5, 3, 4], mel: 'triangle', arp: 'square', bas: 'triangle', bat: 1, s: 251 },
     cale_courtier:{ r: 45, g: 'mineur', bpm: 80, acc: [0, 1, 5, 4], mel: 'sine', arp: 'triangle', bas: 'sawtooth', bat: 1, s: 253 },
+    bassin_hal:{ r: 50, g: 'mineur', bpm: 48, acc: [0, 0, 5, 0], mel: 'sine', arp: 'sine', bas: 'sine', bat: 0, s: 257 },
+    passage_hal:{ r: 45, g: 'mineur', bpm: 44, acc: [0, 3, 0, 5], mel: 'sine', arp: 'sine', bas: 'sine', bat: 0, s: 259 },
     breche_soir:{ r: 53, g: 'mineur',  bpm: 104, acc: [0, 3, 5, 4], mel: 'triangle', arp: 'sine',     bas: 'triangle', bat: 1, s: 179 },
     boss:      { r: 45, g: 'mineur',   bpm: 146, acc: [0, 5, 6, 4], mel: 'square',   arp: 'sawtooth', bas: 'sawtooth', bat: 2, s: 131 }
   };

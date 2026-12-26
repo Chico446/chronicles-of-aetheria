@@ -89,7 +89,7 @@ COA.R.BOSS = {
    Repère : un premier passage des 11 niveaux rapporte environ 3 500 éclats ;
    tout acheter coûte 3 430 éclats, les tenues servent à dépenser le reste. */
 /* Numéro de version affiché (écran titre, pause, formulaire d'avis) : à changer à chaque mise en ligne */
-COA.VERSION = 'chapitres 1 à 8 (essai) · 26/12/2026';
+COA.VERSION = 'chapitres 1 à 9 (essai) · 26/12/2026';
 /* Lien du formulaire de retours (Tally ou Google Forms, à créer par okba). Vide = le bouton copie les infos de version. */
 COA.AVIS_URL = '';
 
@@ -166,7 +166,11 @@ COA.NIVEAUX = [
   { cle: 'c8_marche', n: 22, nom: 'Le Marché des Lanternes', monde: 'lanternes', secretVisuel: 'barque' },
   { cle: 'c8_etals', n: 23, nom: 'Les Étals de fioles', monde: 'lanternes', secretVisuel: 'caisses' },
   { cle: 'c8_cale', n: 24, nom: 'La Cale du Courtier', monde: 'cale_courtier', suite: 'c8_barque' },
-  { cle: 'c8_barque', nom: 'La Barque du Courtier', monde: 'lanternes', arene: 'Le Siphon' }
+  { cle: 'c8_barque', nom: 'La Barque du Courtier', monde: 'lanternes', arene: 'Le Siphon' },
+  // Chapitre 9 « La Cloche muette » (S1E09) : dans le Bassin d'Hal la cloche ne répond plus (aucun pouvoir), pas de boss
+  { cle: 'c9_gradins', n: 25, nom: "Les Gradins d'Hal", monde: 'bassin_hal', pouvoirs: [], secretVisuel: 'caisses' },
+  { cle: 'c9_bassin', n: 26, nom: 'Le Bassin des regrets', monde: 'bassin_hal', pouvoirs: [], secretVisuel: 'barque' },
+  { cle: 'c9_passage', n: 27, nom: 'Le Passage latéral', monde: 'passage_hal', pouvoirs: [] }
 ];
 /* Les 22 niveaux de la bêta 0.12 (Aetheria) restent dans niveaux/ et assets/ comme réserve de mécaniques. */
 // Kaïren sans la cloche (avant l'épave) : dans un niveau marqué sansCloche ; sur la carte, tant que ce niveau n'est pas fait

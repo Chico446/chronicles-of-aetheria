@@ -82,7 +82,18 @@ window.EPISODES = [{
     { id: 'c7_port', type: 'niveau', cle: 'c7_port', titre: 'Le Port de Grise-Anse', image: 'images/c7_port.jpg', secrets: ['c7_port-rune1', 'c7_port-rune2'] },
     { id: 'c7_ruelles', type: 'niveau', cle: 'c7_ruelles', titre: 'Les Ruelles sans ombre', image: 'images/c7_ruelles.jpg', secrets: ['c7_ruelles-rune1', 'c7_ruelles-rune2'] },
     { id: 'c7_colline', type: 'niveau', cle: 'c7_colline', titre: 'La Colline de la citerne', image: 'images/c7_colline.jpg', secrets: [] },
-    { id: 'c7_citerne', type: 'niveau', cle: 'c7_citerne', titre: 'Le Mangeur de noms', boss: true, image: 'images/c7_citerne.jpg', secrets: [] },
+    { id: 'c7_citerne', type: 'niveau', cle: 'c7_citerne', titre: 'Le Mangeur de noms', boss: true, image: 'images/c7_citerne.jpg', secrets: [] }
+  ],
+  note: 'L\'épisode n\'existe pas encore en vidéo : le jeu raconte l\'histoire.'
+}, {
+  // Chapitre 8 : pas encore de vidéo, le jeu raconte tout
+  id: 's1e08',
+  titre: 'Le Marchand de souvenirs',
+  etapes: [
+    { id: 'c8_marche', type: 'niveau', cle: 'c8_marche', titre: 'Le Marché des Lanternes', image: 'images/c8_marche.jpg', secrets: ['c8_marche-rune1', 'c8_marche-rune2'] },
+    { id: 'c8_etals', type: 'niveau', cle: 'c8_etals', titre: 'Les Étals de fioles', image: 'images/c8_etals.jpg', secrets: ['c8_etals-rune1', 'c8_etals-rune2'] },
+    { id: 'c8_cale', type: 'niveau', cle: 'c8_cale', titre: 'La Cale du Courtier', image: 'images/c8_cale.jpg', secrets: [] },
+    { id: 'c8_barque', type: 'niveau', cle: 'c8_barque', titre: 'Le Siphon', boss: true, image: 'images/c8_barque.jpg', secrets: [] },
     { id: 'saison2', type: 'saison', titre: 'Annonce de la saison 2', fichier: 'episode/annonce-saison2.mp4', duree: '0:30', image: 'images/boss.jpg', raconte: [],
       avenir: true, note: 'Vidéo de 30 s, à la fin de la saison 1' }
   ],

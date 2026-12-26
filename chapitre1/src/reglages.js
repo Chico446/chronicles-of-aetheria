@@ -89,7 +89,7 @@ COA.R.BOSS = {
    Repère : un premier passage des 11 niveaux rapporte environ 3 500 éclats ;
    tout acheter coûte 3 430 éclats, les tenues servent à dépenser le reste. */
 /* Numéro de version affiché (écran titre, pause, formulaire d'avis) : à changer à chaque mise en ligne */
-COA.VERSION = 'chapitres 1 à 7 (essai) · 25/12/2026';
+COA.VERSION = 'chapitres 1 à 8 (essai) · 26/12/2026';
 /* Lien du formulaire de retours (Tally ou Google Forms, à créer par okba). Vide = le bouton copie les infos de version. */
 COA.AVIS_URL = '';
 
@@ -161,7 +161,12 @@ COA.NIVEAUX = [
   { cle: 'c7_port', n: 19, nom: 'Le Port de Grise-Anse', monde: 'grise_anse', secretVisuel: 'barque' },
   { cle: 'c7_ruelles', n: 20, nom: 'Les Ruelles sans ombre', monde: 'grise_anse_nuit', secretVisuel: 'caisses' },
   { cle: 'c7_colline', n: 21, nom: 'La Colline de la citerne', monde: 'grise_anse_nuit', suite: 'c7_citerne' },
-  { cle: 'c7_citerne', nom: 'La Citerne', monde: 'grise_anse_nuit', arene: 'Le Mangeur de noms' }
+  { cle: 'c7_citerne', nom: 'La Citerne', monde: 'grise_anse_nuit', arene: 'Le Mangeur de noms' },
+  // Chapitre 8 « Le Marchand de souvenirs » (S1E08) ; boss : le Siphon, combat « Couper les tubes » (src/scenes/boss-siphon.js)
+  { cle: 'c8_marche', n: 22, nom: 'Le Marché des Lanternes', monde: 'lanternes', secretVisuel: 'barque' },
+  { cle: 'c8_etals', n: 23, nom: 'Les Étals de fioles', monde: 'lanternes', secretVisuel: 'caisses' },
+  { cle: 'c8_cale', n: 24, nom: 'La Cale du Courtier', monde: 'cale_courtier', suite: 'c8_barque' },
+  { cle: 'c8_barque', nom: 'La Barque du Courtier', monde: 'lanternes', arene: 'Le Siphon' }
 ];
 /* Les 22 niveaux de la bêta 0.12 (Aetheria) restent dans niveaux/ et assets/ comme réserve de mécaniques. */
 // Kaïren sans la cloche (avant l'épave) : dans un niveau marqué sansCloche ; sur la carte, tant que ce niveau n'est pas fait

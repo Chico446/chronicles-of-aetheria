@@ -41,7 +41,7 @@ async function lancer(p, cle, avant) {
 // ---------- les tests (chapitre 1 : Brèche-Lune) ----------
 test('chargement : écran titre, nom et version', async p => {
   const v = await p.evaluate(() => [COA.VERSION, COA.jeu.etat, COA.NIVEAUX.length, document.title, !!COA.KAIRO_SPRITES && COA.KAIRO_SPRITES.taille]);
-  verifier(/chapitres 1 à 7/.test(v[0]), 'version absente : ' + v[0]);
+  verifier(/chapitres 1 à 8/.test(v[0]), 'version absente : ' + v[0]);
   const pt = await p.evaluate(() => ['Mère Orla', 'Tilo', 'Dargan', 'Elya', 'Kaïren', 'Nima'].filter(q => !Object.values(COA.SCENES).flat().some(L => L.qui === q && /^data:image\/png/.test(L.image || ''))));
   verifier(!pt.length, 'portraits pixel art manquants : ' + pt.join(', '));
   const sv = await p.evaluate(() => ['souvenir:c1_quai-rune1', 'souvenir:c1_quai-rune2', 'souvenir:c1_plage-rune1', 'souvenir:c1_plage-rune2'].filter(c => !(COA.SCENES[c] || []).length));
@@ -53,7 +53,7 @@ test('chargement : écran titre, nom et version', async p => {
   verifier(bo[0] >= 0 && bo[0] < bo[1] && bo[2], 'boussole « E. Sol » absente avant « Six ans, Elya » : ' + bo);
   verifier(await p.evaluate(() => !(COA.SCENES.intro || []).some(l => l.qui === 'Mère Orla')), 'Orla doit parler sur le quai, pas dans l\'intro');
   verifier(v[1] === 'title', 'le jeu ne démarre pas sur le titre : ' + v[1]);
-  verifier(v[2] === 23, 'chapitres 1 et 7 (3 niveaux + 1 arène), chapitres 2 à 6 (3 niveaux chacun) attendus : ' + v[2]);
+  verifier(v[2] === 27, 'chapitres 1, 7 et 8 (3 niveaux + 1 arène), chapitres 2 à 6 (3 niveaux chacun) attendus : ' + v[2]);
   verifier(v[3] === 'La Cloche des Oubliés', 'titre de page : ' + v[3]);
   verifier(v[4] === 64, 'Kaïren doit être en cellule 64 px : ' + v[4]);
 });
@@ -170,6 +170,27 @@ test('chapitre 7 : le Mangeur de noms, rendre les souvenirs puis frapper', async
   const r = await p.evaluate(() => { const j = COA.jeu, b = j.boss, k = j.pl; const st = b.st; k.hit = new Set(); j.frapperBossMonde(k, { x: b.x, y: b.y, w: b.w, h: b.h }, true); return [st, b.pv]; });
   verifier(r[0] === 'epuise', 'souvenirs rendus : il devait être perdu (état ' + r[0] + ')');
   verifier(r[1] < r0[1], 'perdu, il doit prendre des dégâts : ' + r[1] + ' / ' + r0[1]);
+});
+
+test('chapitre 8 : le Siphon, briser les tubes puis frapper', async p => {
+  const sc = await p.evaluate(() => ['c8_marche:avant', 'c8_marche:apres', 'c8_etals:apres', 'c8_cale:avant', 'c8_cale:apres', 'c8_barque:apres'].filter(c => !(COA.SCENES[c] || []).length));
+  verifier(!sc.length, 'scènes manquantes : ' + sc.join(', '));
+  await lancer(p, 'c8_barque'); await attendre(300);
+  const r0 = await p.evaluate(() => { const b = COA.jeu.boss; return b && [b.kind, b.pv]; });
+  verifier(r0 && r0[0] === 'siphon', 'boss de la barque absent : ' + JSON.stringify(r0));
+  await p.evaluate(() => { const b = COA.jeu.boss; b.st = 'pause'; b.stT = 0; });
+  await p.waitForFunction(() => COA.jeu.boss.st === 'tubes' && (COA.jeu.tubes || []).filter(u => u.intact).length === 3, null, { timeout: 8000 });
+  // tant que les tubes coulent, il est intouchable
+  const avant = await p.evaluate(() => { const j = COA.jeu, b = j.boss, k = j.pl; k.inv = 9; k.hit = new Set(); j.frapperBossMonde(k, { x: b.x, y: b.y, w: b.w, h: b.h }, true); return b.pv; });
+  verifier(avant === r0[1], 'le Siphon ne doit pas prendre de dégâts tant que les tubes sont intacts');
+  // on brise chaque tube d'un coup
+  const n = await p.evaluate(() => { const j = COA.jeu, k = j.pl; let n = 0;
+    for (const u of j.tubes) { k.hit = new Set(); j.frapperBossMonde(k, { x: u.x - 10, y: u.pied - 30, w: 20, h: 20 }, false); if (!u.intact) n++; } return n; });
+  verifier(n === 3, 'tubes brisés : ' + n);
+  await p.waitForFunction(() => COA.jeu.boss.st === 'epuise', null, { timeout: 3000 }).catch(() => {});
+  const r = await p.evaluate(() => { const j = COA.jeu, b = j.boss, k = j.pl; const st = b.st; k.hit = new Set(); j.frapperBossMonde(k, { x: b.x, y: b.y, w: b.w, h: b.h }, true); return [st, b.pv]; });
+  verifier(r[0] === 'epuise', 'tubes brisés : il devait s\'effondrer (état ' + r[0] + ')');
+  verifier(r[1] < r0[1], 'effondré, il doit prendre des dégâts : ' + r[1] + ' / ' + r0[1]);
 });
 
 test('pouvoirs : rien aux niveaux 1 et 2 (cloche muette), Onde de choc et Marche d\'onde au niveau 3', async p => {
@@ -325,7 +346,7 @@ test('carte du monde : Kaïren marche d\'un niveau à l\'autre, puis on joue', a
   await p.evaluate(() => { for (const c of ['c1_quai', 'c1_plage']) COA.PG.niv[c] = { fait: true, best: 100 }; });
   await p.click('#goSelect'); await attendre(400);
   let e = await p.evaluate(() => COA.carteMondeEtat());
-  verifier(e.sel === 2 && e.nds.length === 23, 'étape de départ fausse : ' + e.sel + ' / ' + e.nds.length);
+  verifier(e.sel === 2 && e.nds.length === 27, 'étape de départ fausse : ' + e.sel + ' / ' + e.nds.length);
   await p.keyboard.press('ArrowLeft'); await attendre(100);
   e = await p.evaluate(() => COA.carteMondeEtat());
   verifier(e.sel === 1 && e.marche, 'Kaïren ne marche pas vers l\'étape d\'avant');

@@ -252,8 +252,8 @@ test('personnages : Lysa et Brann jouables après leurs chapitres, choix avant l
   verifier(b.poids === 'POIDS' && b.tex === 'perso-brann', 'bouton POIDS et planche de Brann : ' + JSON.stringify(b));
   await p.evaluate(() => { COA.PG.perso = 'lysa'; COA.jeu._persoChoisi = true; COA.jeu.startLevel('c2_quais'); COA.jeu._persoChoisi = false; });
   await attendre(300);
-  const l = await p.evaluate(() => ({ onde: COA.pouvoir('c2_quais', 'onde'), coup: COA.pouvoir('c2_quais', 'coup'), rev: COA.jeu.secrets.every(z => z.rev), n: COA.jeu.secrets.length }));
-  verifier(!l.onde && l.coup && l.rev && l.n > 0, 'Lysa : couteau seul, passages secrets repérés : ' + JSON.stringify(l));
+  const l = await p.evaluate(() => ({ onde: COA.pouvoir('c2_quais', 'onde'), coup: COA.pouvoir('c2_quais', 'coup'), rev: COA.jeu.secrets.every(z => !z.rev), n: COA.jeu.secrets.length }));
+  verifier(!l.onde && l.coup && l.rev && l.n > 0, 'Lysa : couteau seul, cachettes marquées mais fermées : ' + JSON.stringify(l));
   await p.evaluate(() => { COA.PG.perso = 'kairen'; COA.PG.niv = {}; });
 });
 
@@ -266,6 +266,23 @@ test('chapitre 11 : les Balises, joué avec Brann, la passe s\'ouvre une fois le
   verifier(r.ferme && r.reste === 0 && r.etat !== 'play', 'passe fermée puis ouverte : ' + JSON.stringify(r));
   await p.evaluate(() => { COA.jeu._persoChoisi = true; COA.jeu.startLevel('c11_recifs'); COA.jeu._persoChoisi = false; });
   verifier(await p.evaluate(() => COA.persoActif().id) === 'kairen', 'hors des Balises, on revient au personnage choisi');
+});
+
+test('cachettes : mur fissuré à frapper, anneau d\'amarrage, fragment en écho', async p => {
+  await lancer(p, 'c2_quais');
+  const f = await p.evaluate(() => { const j = COA.jeu, z = j.secrets.find(z => z.type === 'fissure'); if (!z) return 'aucun mur fissuré';
+    const solide = z.solide && !!z.corps; const k = j.pl;
+    for (let i = 0; i < 6 && z.solide; i++) { j.kZone.body.reset(z.B.x - k.w / 2 - 4, z.B.y + z.B.h - k.h / 2 - 1); k.face = 1; k.dashT = 0; j.startSwing(k, 1); k.atkT = k.atkDur * 0.9; j.updPlayer(k, 0.001); }
+    return solide && !z.solide && z.rev ? 'ok' : JSON.stringify({ solide, pv: z.pv, s: z.solide }); });
+  verifier(f === 'ok', 'mur fissuré : solide puis brisé par les coups : ' + f);
+  await lancer(p, 'c1_quai');
+  const l = await p.evaluate(() => { const j = COA.jeu, z = j.secrets.find(z => z.type === 'levier'); if (!z) return 'aucun anneau';
+    const solide = z.solide; j.kZone.body.reset(z.levier.x, z.levier.y - j.pl.h / 2 - 1); return new Promise(r => setTimeout(() => r(solide && !z.solide ? 'ok' : 'toujours fermé'), 700)); });
+  verifier(l === 'ok', 'anneau d\'amarrage : ' + l);
+  await lancer(p, 'c5_route');
+  const e = await p.evaluate(() => { const j = COA.jeu, z = j.secrets.find(z => z.type === 'echo'); if (!z || !z.runeEcho) return 'aucun écho'; const r = z.runeEcho, cache = r.y < -1000;
+    j.pl.x = r.x - j.pl.w / 2; j.pl.y = r.y0 - j.pl.h; j.ondeDeChoc(j.pl); return cache && r.y > 0 ? 'ok' : 'non révélé'; });
+  verifier(e === 'ok', 'fragment en écho : ' + e);
 });
 
 test('pouvoirs : rien aux niveaux 1 et 2 (cloche muette), Onde de choc et Marche d\'onde au niveau 3', async p => {

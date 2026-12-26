@@ -11,6 +11,10 @@ COA.R = {
   LARGEUR_PORTRAIT: 440,   // largeur de la vue en portrait (téléphone vertical)
   HAUTEUR: 360,
   TUILE: 32,               // taille d'une tuile Tiled
+  // Cachettes (src/scenes/secrets.js, demandé par okba le 26/12 : plus dures à trouver)
+  SECRETS_OBJETS: false,   // vrai = anciennes cachettes en objets (caisses, barque) bien visibles
+  MUR_FISSURE_PV: 3,       // coups pour briser un mur fissuré (le coup final du combo compte double ; Onde ou Poids : d'un coup)
+  ECHO_RAYON: 170,         // distance à laquelle une Onde / le Poids révèle un fragment en écho (px)
   QUALITE_MAX: 2,          // netteté maximale (1 = économe, 2 = net sur écran Retina)
 
   // --- Kaïren : déplacement ---

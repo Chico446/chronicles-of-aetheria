@@ -10,7 +10,7 @@
   COA.PERSOS = [
     { id: 'kairen', nom: 'Kaïren', arme: 'la cloche', texte: 'La cloche : coups, Onde de choc et Marche d\'onde, selon ce que le niveau permet.' },
     { id: 'lysa', nom: 'Lysa', depuis: 'c3_incendie', arme: 'son couteau', vitesse: 1.08, saut: 1.1, portee: 0.8, degats: 0, secrets: true,
-      texte: 'Sans pouvoir. Plus vive, saute plus haut, frappe au couteau et repère les passages secrets sur ses cartes.' },
+      texte: 'Sans pouvoir. Plus vive, saute plus haut, frappe au couteau et marque les cachettes sur sa carte.' },
     { id: 'brann', nom: 'Brann', depuis: 'c5_tour', arme: 'son ancre', vitesse: 0.88, saut: 0.94, portee: 1.3, degats: 1, poids: true,
       texte: 'Le Poids : l\'ancre frappe fort et loin. POIDS écrase le sol (en l\'air : chute lourde). Le courant ne le pousse pas. Plus lent.' }
   ];
@@ -94,8 +94,8 @@
     start0.call(this, cle);
     const Q = COA.persoActif();
     if (Q.secrets && this.secrets && this.secrets.length && !this.boss) {
-      this.secrets.forEach(z => { z.rev = true; });
-      this.time.delayedCall(400, () => COA.ui.toast('Lysa repère ' + this.secrets.length + (this.secrets.length > 1 ? ' passages secrets' : ' passage secret') + ' sur sa carte', true));
+      // sa carte MARQUE les cachettes (contour doré, dessiné par src/scenes/secrets.js) ; à elle de les ouvrir
+      this.time.delayedCall(400, () => COA.ui.toast('Lysa repère ' + this.secrets.length + (this.secrets.length > 1 ? ' cachettes' : ' cachette') + ' sur sa carte', true));
     }
     const dT = $('deadT'); if (dT) dT.textContent = Q.nom + ' est à terre';
     libelle('bD', Q.poids ? 'POIDS' : null); libelle('bA', Q.id === 'lysa' ? 'COUTEAU' : Q.poids ? 'ANCRE' : null);

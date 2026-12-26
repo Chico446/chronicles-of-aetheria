@@ -41,7 +41,7 @@ async function lancer(p, cle, avant) {
 // ---------- les tests (chapitre 1 : Brèche-Lune) ----------
 test('chargement : écran titre, nom et version', async p => {
   const v = await p.evaluate(() => [COA.VERSION, COA.jeu.etat, COA.NIVEAUX.length, document.title, !!COA.KAIRO_SPRITES && COA.KAIRO_SPRITES.taille]);
-  verifier(/chapitres 1 à 9/.test(v[0]), 'version absente : ' + v[0]);
+  verifier(/chapitres 1 à 10/.test(v[0]), 'version absente : ' + v[0]);
   const pt = await p.evaluate(() => ['Mère Orla', 'Tilo', 'Dargan', 'Elya', 'Kaïren', 'Nima'].filter(q => !Object.values(COA.SCENES).flat().some(L => L.qui === q && /^data:image\/png/.test(L.image || ''))));
   verifier(!pt.length, 'portraits pixel art manquants : ' + pt.join(', '));
   const sv = await p.evaluate(() => ['souvenir:c1_quai-rune1', 'souvenir:c1_quai-rune2', 'souvenir:c1_plage-rune1', 'souvenir:c1_plage-rune2'].filter(c => !(COA.SCENES[c] || []).length));
@@ -53,7 +53,7 @@ test('chargement : écran titre, nom et version', async p => {
   verifier(bo[0] >= 0 && bo[0] < bo[1] && bo[2], 'boussole « E. Sol » absente avant « Six ans, Elya » : ' + bo);
   verifier(await p.evaluate(() => !(COA.SCENES.intro || []).some(l => l.qui === 'Mère Orla')), 'Orla doit parler sur le quai, pas dans l\'intro');
   verifier(v[1] === 'title', 'le jeu ne démarre pas sur le titre : ' + v[1]);
-  verifier(v[2] === 30, 'chapitres 1, 7 et 8 (3 niveaux + 1 arène), chapitres 2 à 6 et 9 (3 niveaux chacun) attendus : ' + v[2]);
+  verifier(v[2] === 33, 'chapitres 1, 7 et 8 (3 niveaux + 1 arène), chapitres 2 à 6, 9 et 10 (3 niveaux chacun) attendus : ' + v[2]);
   verifier(v[3] === 'La Cloche des Oubliés', 'titre de page : ' + v[3]);
   verifier(v[4] === 64, 'Kaïren doit être en cellule 64 px : ' + v[4]);
 });
@@ -200,6 +200,18 @@ test('chapitre 9 : la cloche muette, aucun pouvoir dans le Bassin d\'Hal', async
   }));
   verifier(!r.sc.length, 'scènes manquantes : ' + r.sc.join(', '));
   verifier(!r.pv.length, 'la cloche devait être muette : ' + r.pv.join(', '));
+});
+
+test('chapitre 10 : infiltration chez les Veilleurs, gardes à esquiver, aucun pouvoir', async p => {
+  const r = await p.evaluate(() => ({
+    sc: ['c10_saline:avant', 'c10_saline:apres', 'c10_archives:avant', 'c10_archives:apres', 'c10_alarme:avant', 'c10_alarme:apres'].filter(c => !(COA.SCENES[c] || []).length),
+    pv: ['c10_saline', 'c10_archives', 'c10_alarme'].filter(c => ['coup', 'onde', 'marche'].some(p => COA.pouvoir(c, p)))
+  }));
+  verifier(!r.sc.length, 'scènes manquantes : ' + r.sc.join(', '));
+  verifier(!r.pv.length, 'Kaïren ne fait pas sonner la cloche contre des gardes : ' + r.pv.join(', '));
+  await lancer(p, 'c10_archives'); await attendre(300);
+  const g = await p.evaluate(() => COA.jeu.enemies.map(e => e.type + '|' + (e.def && e.def.nom)).join(','));
+  verifier(/Veilleur de garde/.test(g), 'Veilleurs de garde attendus dans les archives : ' + g);
 });
 
 test('pouvoirs : rien aux niveaux 1 et 2 (cloche muette), Onde de choc et Marche d\'onde au niveau 3', async p => {
@@ -355,7 +367,7 @@ test('carte du monde : Kaïren marche d\'un niveau à l\'autre, puis on joue', a
   await p.evaluate(() => { for (const c of ['c1_quai', 'c1_plage']) COA.PG.niv[c] = { fait: true, best: 100 }; });
   await p.click('#goSelect'); await attendre(400);
   let e = await p.evaluate(() => COA.carteMondeEtat());
-  verifier(e.sel === 2 && e.nds.length === 30, 'étape de départ fausse : ' + e.sel + ' / ' + e.nds.length);
+  verifier(e.sel === 2 && e.nds.length === 33, 'étape de départ fausse : ' + e.sel + ' / ' + e.nds.length);
   await p.keyboard.press('ArrowLeft'); await attendre(100);
   e = await p.evaluate(() => COA.carteMondeEtat());
   verifier(e.sel === 1 && e.marche, 'Kaïren ne marche pas vers l\'étape d\'avant');

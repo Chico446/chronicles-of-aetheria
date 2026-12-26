@@ -89,7 +89,7 @@ COA.R.BOSS = {
    Repère : un premier passage des 11 niveaux rapporte environ 3 500 éclats ;
    tout acheter coûte 3 430 éclats, les tenues servent à dépenser le reste. */
 /* Numéro de version affiché (écran titre, pause, formulaire d'avis) : à changer à chaque mise en ligne */
-COA.VERSION = 'chapitres 1 à 9 (essai) · 26/12/2026';
+COA.VERSION = 'chapitres 1 à 10 (essai) · 26/12/2026';
 /* Lien du formulaire de retours (Tally ou Google Forms, à créer par okba). Vide = le bouton copie les infos de version. */
 COA.AVIS_URL = '';
 
@@ -170,7 +170,11 @@ COA.NIVEAUX = [
   // Chapitre 9 « La Cloche muette » (S1E09) : dans le Bassin d'Hal la cloche ne répond plus (aucun pouvoir), pas de boss
   { cle: 'c9_gradins', n: 25, nom: "Les Gradins d'Hal", monde: 'bassin_hal', pouvoirs: [], secretVisuel: 'caisses' },
   { cle: 'c9_bassin', n: 26, nom: 'Le Bassin des regrets', monde: 'bassin_hal', pouvoirs: [], secretVisuel: 'barque' },
-  { cle: 'c9_passage', n: 27, nom: 'Le Passage latéral', monde: 'passage_hal', pouvoirs: [] }
+  { cle: 'c9_passage', n: 27, nom: 'Le Passage latéral', monde: 'passage_hal', pouvoirs: [] },
+  // Chapitre 10 « Les Veilleurs de sel » (S1E10) : infiltration, la cloche ne sonne pas contre des gardes (aucun pouvoir), pas de boss
+  { cle: 'c10_saline', n: 28, nom: 'La Saline de Salvaire', monde: 'saline', pouvoirs: [], secretVisuel: 'caisses' },
+  { cle: 'c10_archives', n: 29, nom: 'Les Archives scellées', monde: 'archives', pouvoirs: [], secretVisuel: 'caisses' },
+  { cle: 'c10_alarme', n: 30, nom: "L'Alarme", monde: 'archives', pouvoirs: [] }
 ];
 /* Les 22 niveaux de la bêta 0.12 (Aetheria) restent dans niveaux/ et assets/ comme réserve de mécaniques. */
 // Kaïren sans la cloche (avant l'épave) : dans un niveau marqué sansCloche ; sur la carte, tant que ce niveau n'est pas fait

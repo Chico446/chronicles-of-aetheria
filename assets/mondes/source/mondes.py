@@ -227,6 +227,29 @@ MAREES = {
                    couches=[('stalactites', (40, 42, 50)), ('piliers', (56, 58, 66))], particules='bulles', brume=None,
                    astre=None,
                    fragile='dalle', mobile='nacelle', rebond='bulle', tombe='goutte', zone='courant'),
+    # Chapitre 10 (S1E10 « Les Veilleurs de sel ») : la saline de Salvaire à l'aube, bassins de sel blanc, monticules brillants,
+    # au bout le poste des Veilleurs, fort de pierre blanche aux tours carrées ; canal des sauniers au pied du mur.
+    'saline': dict(id='saline', nom='La Saline de Salvaire', ton='Saline à l\'aube · bassins de sel blanc, monticules brillants, fort de pierre blanche',
+                   meca='Bassins d\'eau salée + croûtes de sel qui cèdent.',
+                   interieur=False, sol=(214, 210, 200), motif='pierre', acc=(196, 150, 80),
+                   dessus='sable', dessus_c=((240, 238, 232), (196, 190, 178), (255, 255, 252)),
+                   pendant='racines', pendant_c=(150, 140, 120), plat='bois', plat_c=((128, 98, 70), (84, 62, 44), (170, 134, 96)),
+                   danger='liquide', danger_c=((90, 140, 160), (130, 180, 196), (220, 240, 246)), deco=['cailloux', 'coquillage', 'cailloux'],
+                   lueur_deco=(255, 220, 160), ciel=((150, 180, 214), (252, 222, 190)),
+                   couches=[('fort_blanc', (206, 204, 210)), ('tas_de_sel', (236, 234, 228))], particules='poussiere', brume=(250, 236, 220),
+                   astre=(760, 250, 30, (255, 220, 170)),
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # Les archives du poste (séq. 2-5) : salle immense, étagères jusqu'au plafond, échelles sur rails, papier et sel.
+    'archives': dict(id='archives', nom='Les Archives de Salvaire', ton='Salle d\'archives immense · étagères jusqu\'au plafond, échelles sur rails, lampes, papier',
+                   meca='Échelles qui roulent sur leurs rails + piles de registres qui tombent.',
+                   interieur=True, sol=(176, 168, 152), motif='briques', acc=(196, 150, 80),
+                   dessus='dalle', dessus_c=((200, 192, 176), (140, 132, 118), (226, 220, 206)),
+                   pendant='racines', pendant_c=(110, 92, 70), plat='bois', plat_c=((120, 82, 52), (78, 52, 32), (164, 120, 80)),
+                   danger='liquide', danger_c=((70, 110, 126), (100, 140, 156), (200, 226, 232)), deco=['lanterne', 'cailloux', 'lanterne'],
+                   lueur_deco=(255, 210, 140), ciel=((60, 50, 44), (100, 86, 72)),
+                   couches=[('etageres', (70, 54, 42)), ('etageres', (104, 80, 60))], particules='poussiere', brume=None,
+                   astre=None,
+                   fragile='dalle', mobile='nacelle', rebond='bulle', tombe='goutte', zone='courant'),
 }
 
 
@@ -382,6 +405,10 @@ def feuille_tuiles(th):
 BW, BH = 1600, 360
 
 
+def COAh(a, b):
+    return (a * 73856093 ^ b * 19349663) & 0xffff
+
+
 def couche(th, kind, col, li):
     im = Image.new('RGBA', (BW, BH)); d = ImageDraw.Draw(im); r = random.Random(sum(map(ord, th['jeu'])) * 7 + li)
     col = (*col, 255); h = BH; base = int(h * (0.45 + li * 0.15))
@@ -417,6 +444,26 @@ def couche(th, kind, col, li):
     elif kind == 'piliers':
         for i in range(7):
             x0 = r.randrange(BW); ww = r.randrange(30, 70); W(lambda o, x0=x0, ww=ww: d.rectangle([x0 + o, 0, x0 + o + ww, h], fill=col))
+    elif kind == 'etageres':                 # archives des Veilleurs (chapitre 10) : étagères jusqu'au plafond, registres, échelles sur rails
+        clair = tuple(min(255, c + 26) for c in col[:3]) + (255,)
+        d.rectangle([0, 18, BW, 26], fill=col)                     # rail des échelles
+        for x0 in range(0, BW, 150):
+            def et(o, x0=x0):
+                x = x0 + o; d.rectangle([x, 26, x + 120, h], fill=col)
+                for y in range(40, h, 34):
+                    d.rectangle([x + 4, y + 26, x + 116, y + 30], fill=clair)   # tablette
+                    xx = x + 6
+                    while xx < x + 110:
+                        w = 4 + (COAh(xx, y) % 4); hh = 14 + (COAh(y, xx) % 10)
+                        d.rectangle([xx, y + 26 - hh, xx + w, y + 25], fill=clair if (xx // 7) % 3 == 0 else col[:3] + (255,))
+                        d.line([(xx, y + 26 - hh), (xx, y + 25)], fill=(0, 0, 0, 60)); xx += w + 1
+            W(et)
+        for i in range(4):
+            ex = r.randrange(BW)
+            def ech(o, ex=ex):
+                x = ex + o; d.line([(x, 22), (x + 40, h)], fill=clair, width=3); d.line([(x + 18, 22), (x + 58, h)], fill=clair, width=3)
+                for k in range(1, 14): yy = 22 + k * (h - 22) // 14; dx = (yy - 22) * 40 // (h - 22); d.line([(x + dx, yy), (x + dx + 18, yy)], fill=clair, width=2)
+            W(ech)
     elif kind == 'hangar':                   # entrepôt du vieux port (chapitre 3) : poteaux, poutres, treuils et caisses empilées
         for x0 in range(0, BW, 180):
             W(lambda o, x0=x0: d.rectangle([x0 + o, 0, x0 + o + 14, h], fill=col))
@@ -543,6 +590,26 @@ def couche(th, kind, col, li):
                     yy = sol - 30 - li * 6 - int(6 * math.sin(lx / 18))
                     d.ellipse([x + lx - 3, yy - 4, x + lx + 3, yy + 4], fill=(*c, 255))
             W(ba)
+    elif kind == 'fort_blanc':
+        # Poste de Salvaire (S1E10) : fort de pierre blanche aux murs épais et tours carrées, au bout de la saline
+        mur = base - 10; d.rectangle([0, mur, BW, h], fill=col)
+        for x in range(0, BW, 24): d.rectangle([x, mur - 10, x + 12, mur], fill=col)
+        for i in range(4):
+            tx = i * BW // 4 + r.randrange(40, 160); tw = r.randrange(60, 90); th_ = r.randrange(70, 110)
+            def to(o, tx=tx, tw=tw, th_=th_):
+                x = tx + o; d.rectangle([x, mur - th_, x + tw, h], fill=col)
+                for k in range(0, tw, 18): d.rectangle([x + k, mur - th_ - 10, x + k + 10, mur - th_], fill=col)
+                d.rectangle([x + tw // 2 - 4, mur - th_ + 24, x + tw // 2 + 4, mur - th_ + 40], fill=(90, 96, 110, 255))
+            W(to)
+    elif kind == 'tas_de_sel':
+        # monticules de sel brillants, bassins plats
+        sol = h - 30; d.rectangle([0, sol, BW, h], fill=col)
+        for i in range(14):
+            sx = r.randrange(BW); sw = r.randrange(40, 90); sh = r.randrange(24, 50)
+            def ts(o, sx=sx, sw=sw, sh=sh):
+                x = sx + o; d.polygon([(x, sol), (x + sw // 2, sol - sh), (x + sw, sol)], fill=col)
+                d.line([(x + sw // 2, sol - sh), (x + sw // 2 + 6, sol - sh + 10)], fill=(255, 255, 255, 255), width=2)
+            W(ts)
     elif kind == 'cap_ruine':
         # rochers noirs en dents de scie, tour du phare effondrée sur le plus haut (couche du fond seulement)
         pts = []

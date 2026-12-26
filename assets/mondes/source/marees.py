@@ -210,10 +210,34 @@ def homme_de_main(ph=0):
     return s.image()
 
 
+# Veilleur de garde (S1E10, poste de Salvaire) : REF des Veilleurs pas vue côté jeu au 26/12 ; d'après le canon reçu du projet
+# vidéo : long manteau bleu marine à liserés dorés, ceinture de cuir brun, insigne en LOSANGE (jamais une étoile), tête nue.
+VG_M, VG_Md, VG_Or = (38, 48, 84), (24, 30, 56), (206, 168, 84)
+VG_C, VG_S, VG_Ch = (110, 74, 44), (222, 178, 140), (60, 44, 34)
+
+
+def veilleur_garde(ph=0):
+    s = Spr(48, 48); P = 45; b = [0, 1, 0, 1][ph]; pas = [0, 3, 0, -3][ph]
+    s.line(22, P - 10, 21 - pas, P - 1, VG_Md, 3); s.line(26, P - 10, 27 + pas, P - 1, VG_M, 3)
+    s.rect(18 - pas, P - 2, 23 - pas, P, VG_C); s.rect(25 + pas, P - 2, 30 + pas, P, VG_C)                # bottes brunes
+    s.poly([(18, P - 28 + b), (31, P - 28 + b), (33, P - 7), (16, P - 7)], VG_M)                           # long manteau
+    s.line(17, P - 8, 32, P - 8, VG_Or); s.line(24, P - 27 + b, 24, P - 8, VG_Or)                          # liserés dorés
+    s.rect(17, P - 17 + b, 32, P - 16 + b, VG_C)                                                            # ceinture de cuir
+    for dy, w in ((-2, 0), (-1, 1), (0, 2), (1, 1), (2, 0)): s.line(28 - w, P - 23 + b + dy, 28 + w, P - 23 + b + dy, (240, 236, 220))        # insigne en losange
+    s.rect(21, P - 34 + b, 29, P - 28 + b, VG_S); s.rect(20, P - 36 + b, 29, P - 34 + b, VG_Ch)              # visage, cheveux courts
+    s.px(27, P - 32 + b, (30, 24, 24))
+    a = [0, 1, 0, -1][ph]
+    s.line(19, P - 26 + b, 16, P - 16 + a, VG_Md, 3); s.line(30, P - 26 + b, 34, P - 18 - a, VG_M, 3)        # bras
+    s.line(36, P - 34 - a, 33, P - 4 - a, (120, 96, 64), 2); s.px(36, P - 35 - a, VG_Or)                     # bâton de garde
+    s.outline()
+    return s.image()
+
+
 def ennemis():
     return {
         'homme_de_main': (ligne([homme_de_main(i) for i in range(4)], 48), 48, {'marche': [0, 1, 2, 3]}, 45),
         'noye': (ligne([noye(i) for i in range(4)], 48), 48, {'marche': [0, 1, 2, 3]}, 45),
+        'veilleur_garde': (ligne([veilleur_garde(i) for i in range(4)], 48), 48, {'marche': [0, 1, 2, 3]}, 45),
         'collecteur': (feuille_collecteur(), 128, {'repos': [0, 1], 'annonce': [2], 'attaque': [3], 'epuise': [4], 'vaincu': [5]}, 125),
     }
 

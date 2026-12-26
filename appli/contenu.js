@@ -123,6 +123,7 @@ window.EPISODES = [{
   etapes: [
     { id: 'c11_baie', type: 'niveau', cle: 'c11_baie', titre: 'La Baie de Corne-Rouge', image: 'images/c11_baie.jpg', secrets: ['c11_baie-rune1', 'c11_baie-rune2'] },
     { id: 'c11_recifs', type: 'niveau', cle: 'c11_recifs', titre: 'Les Récifs', image: 'images/c11_recifs.jpg', secrets: ['c11_recifs-rune1', 'c11_recifs-rune2'] },
+    { id: 'c11_balises', type: 'niveau', cle: 'c11_balises', titre: 'Les Balises', image: 'images/c11_balises.jpg', secrets: ['c11_balises-rune1'] },
     { id: 'c11_tour', type: 'niveau', cle: 'c11_tour', titre: 'La Tour de garde', image: 'images/c11_tour.jpg', secrets: [] }
   ],
   note: 'L\'épisode n\'existe pas encore en vidéo : le jeu raconte l\'histoire.'

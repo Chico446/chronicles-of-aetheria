@@ -16,12 +16,16 @@
   ];
   COA.persoDebloque = p => !p.depuis || COA.etatNiveau(p.depuis).fait;
   COA.persosDispo = () => COA.PERSOS.filter(COA.persoDebloque);
-  COA.persoActif = () => { const p = COA.PERSOS.find(q => q.id === COA.PG.perso); return p && COA.persoDebloque(p) ? p : COA.PERSOS[0]; };
+  // Un niveau peut imposer son personnage (COA.NIVEAUX[].perso), quand l'histoire le veut (ex. c11_balises : Brann)
+  const impose = () => { const j = COA.jeu, c = j && j.niv && j.niv.cle, n = c && COA.infoNiveau(c); return n && n.perso ? COA.PERSOS.find(q => q.id === n.perso) : null; };
+  const choisi = () => { const p = COA.PERSOS.find(q => q.id === COA.PG.perso); return p && COA.persoDebloque(p) ? p : COA.PERSOS[0]; };
+  COA.persoActif = () => impose() || choisi();
+  COA.persoPour = cle => { const n = cle && COA.infoNiveau(cle); return (n && n.perso && COA.PERSOS.find(q => q.id === n.perso)) || choisi(); };
   const kairen = () => COA.persoActif().id === 'kairen';
 
   // Pouvoirs : la cloche est à Kaïren. Lysa n'a que son couteau ; Brann, son ancre et le Poids (bouton ONDE renommé POIDS).
   const pouvoir0 = COA.pouvoir;
-  COA.pouvoir = (cle, p) => { const P = COA.persoActif(); if (P.id === 'lysa') return p === 'coup'; if (P.id === 'brann') return p === 'coup' || p === 'onde'; return pouvoir0(cle, p); };
+  COA.pouvoir = (cle, p) => { const P = COA.persoPour(cle); if (P.id === 'lysa') return p === 'coup'; if (P.id === 'brann') return p === 'coup' || p === 'onde'; return pouvoir0(cle, p); };
   const dmg0 = COA.dmgBase; COA.dmgBase = () => dmg0() + (COA.persoActif().degats || 0);
   const sansCloche0 = COA.sansCloche; COA.sansCloche = sc => kairen() && sansCloche0(sc);
 
@@ -72,7 +76,7 @@
   const start0 = P.startLevel;
   P.startLevel = function (cle) {
     const suite = this.niv && (COA.infoNiveau(this.niv.cle) || {}).suite === cle;   // niveau -> arène enchaînés : même personnage
-    if (cle && !suite && !COA.ruee && !this._persoChoisi && COA.persosDispo().length > 1 && $('sPerso')) {
+    if (cle && !suite && !(COA.infoNiveau(cle) || {}).perso && !COA.ruee && !this._persoChoisi && COA.persosDispo().length > 1 && $('sPerso')) {
       const sc = this;
       COA.ui.show('sPerso');
       const liste = $('persoListe'), actif = COA.persoActif().id;
@@ -93,6 +97,7 @@
       this.secrets.forEach(z => { z.rev = true; });
       this.time.delayedCall(400, () => COA.ui.toast('Lysa repère ' + this.secrets.length + (this.secrets.length > 1 ? ' passages secrets' : ' passage secret') + ' sur sa carte', true));
     }
+    const dT = $('deadT'); if (dT) dT.textContent = Q.nom + ' est à terre';
     libelle('bD', Q.poids ? 'POIDS' : null); libelle('bA', Q.id === 'lysa' ? 'COUTEAU' : Q.poids ? 'ANCRE' : null);
   };
 })();

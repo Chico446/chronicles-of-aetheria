@@ -178,11 +178,13 @@ COA.NIVEAUX = [
   // Chapitre 11 « La Marée noire » (S1E11) : Résonance dosée (coups et Onde de choc, pas de Marche d'onde), Noyés attirés par les balises, pas de boss
   { cle: 'c11_baie', n: 31, nom: 'La Baie de Corne-Rouge', monde: 'corne_rouge', pouvoirs: ['coup', 'onde'], secretVisuel: 'barque' },
   { cle: 'c11_recifs', n: 32, nom: 'Les Récifs', monde: 'recifs_noirs', pouvoirs: ['coup', 'onde'], secretVisuel: 'caisses' },
-  { cle: 'c11_tour', n: 33, nom: 'La Tour de garde', monde: 'recifs_noirs', pouvoirs: ['coup', 'onde'] },
+  // 4e niveau du chapitre 11 (l'histoire l'exige : séq. 5) : joué avec Brann, étouffer les balises avec le Poids (src/scenes/balises.js)
+  { cle: 'c11_balises', n: 33, nom: 'Les Balises', monde: 'recifs_noirs', perso: 'brann', balises: 4, secretVisuel: 'caisses' },
+  { cle: 'c11_tour', n: 34, nom: 'La Tour de garde', monde: 'recifs_noirs', pouvoirs: ['coup', 'onde'] },
   // Chapitre 12 « La Route d'Elya » (S1E12) : fin de la saison 1, aucun combat dans l'épisode (pas d'ennemi), tous les pouvoirs
-  { cle: 'c12_chaussee', n: 34, nom: 'La Chaussée', monde: 'pointe_marees', secretVisuel: 'barque' },
-  { cle: 'c12_observatoire', n: 35, nom: "L'Observatoire", monde: 'observatoire', secretVisuel: 'caisses' },
-  { cle: 'c12_rosace', n: 36, nom: 'La Rosace', monde: 'observatoire' }
+  { cle: 'c12_chaussee', n: 35, nom: 'La Chaussée', monde: 'pointe_marees', secretVisuel: 'barque' },
+  { cle: 'c12_observatoire', n: 36, nom: "L'Observatoire", monde: 'observatoire', secretVisuel: 'caisses' },
+  { cle: 'c12_rosace', n: 37, nom: 'La Rosace', monde: 'observatoire' }
 ];
 /* Les 22 niveaux de la bêta 0.12 (Aetheria) restent dans niveaux/ et assets/ comme réserve de mécaniques. */
 // Kaïren sans la cloche (avant l'épave) : dans un niveau marqué sansCloche ; sur la carte, tant que ce niveau n'est pas fait

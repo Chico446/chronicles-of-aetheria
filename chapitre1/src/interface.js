@@ -67,7 +67,7 @@
     ecranVictoire(run, runesNiveau, runesTotal, cle) {
       const info = COA.infoNiveau(cle), boss = !!info.arene, suiv = COA.niveauSuivant(cle);
       $('cT').textContent = COA.fmt(run.time); $('cC').textContent = '+' + (run.gain !== undefined ? run.gain : run.cr); $('cK').textContent = run.kills;
-      $('clrT').textContent = boss ? 'Kaïren triomphe !' : 'Niveau terminé';
+      $('clrT').textContent = boss ? ((COA.persoActif && COA.persoActif().nom) || 'Kaïren') + ' triomphe !' : 'Niveau terminé';
       $('cRl').textContent = boss ? 'Vie restante' : 'Fragments de mémoire';
       $('cR').textContent = boss ? jeu().pl.hp + '/' + COA.maxHp() : runesNiveau + '/' + runesTotal;
       $('clrSub').textContent = boss ? info.arene + ' est vaincu !'

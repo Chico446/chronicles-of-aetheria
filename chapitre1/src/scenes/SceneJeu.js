@@ -368,7 +368,7 @@
 
       // Coup d'épée : zone de frappe devant Kaïren
       if (k.atkT > 0 && (1 - k.atkT / k.atkDur) < 0.65) {
-        const big = k.combo === 3, w = big ? 46 : 36, hb = { x: k.face > 0 ? k.x + k.w - 4 : k.x - w + 4, y: k.y - (big ? 8 : 2), w, h: big ? 42 : 32 };
+        const big = k.combo === 3, w = Math.round((big ? 46 : 36) * ((COA.persoActif && COA.persoActif().portee) || 1)), hb = { x: k.face > 0 ? k.x + k.w - 4 : k.x - w + 4, y: k.y - (big ? 8 : 2), w, h: big ? 42 : 32 };
         for (const e of this.enemies) if (!e.dead && !k.hit.has(e) && ov(hb, e)) { k.hit.add(e); this.hitEnemy(e, COA.dmgBase() + (big ? 1 : 0), k.face, big); }
         if (this.boss) this.frapperBoss(k, hb, big);
       }

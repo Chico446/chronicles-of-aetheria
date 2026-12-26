@@ -32,7 +32,7 @@ async function lancer(p, cle, avant) {
     const PG = COA.PG; PG.niv = {}; PG.reliques = []; PG.scenesVues = Object.keys(COA.SCENES || {});
     for (const x of COA.NIVEAUX) if (!x.arene) PG.niv[x.cle] = { fait: true, best: 100 };
     for (const c of avant || []) PG.niv[c] = { fait: true, best: 100 };
-    COA.jeu.startLevel(cle);
+    COA.jeu._persoChoisi = true; try { COA.jeu.startLevel(cle); } finally { COA.jeu._persoChoisi = false; }
   }, [cle, avant || []]);
   await attendre(500);
   await p.evaluate(() => { const j = COA.jeu; if (j.etat !== 'play') { j.etat = 'play'; j.physics.world.resume(); COA.ui.show(null); } j.pl.hp = 999; });
@@ -236,6 +236,25 @@ test('chapitre 12 : la route d\'Elya, fin de la saison 1 sans ennemi, phrase fin
   await lancer(p, 'c12_observatoire'); await attendre(300);
   const g = await p.evaluate(() => COA.jeu.enemies.length);
   verifier(g === 0, 'aucun ennemi attendu dans l\'observatoire : ' + g);
+});
+
+test('personnages : Lysa et Brann jouables après leurs chapitres, choix avant le niveau', async p => {
+  const r0 = await p.evaluate(() => { COA.PG.niv = {}; COA.PG.perso = 'kairen'; return COA.persosDispo().map(q => q.id).join(','); });
+  verifier(r0 === 'kairen', 'au début, Kaïren seul : ' + r0);
+  await p.evaluate(() => { COA.PG.niv.c3_incendie = { fait: true, best: 60 }; COA.PG.niv.c5_tour = { fait: true, best: 60 }; COA.PG.scenesVues = Object.keys(COA.SCENES); COA.jeu.startLevel('c6_depot'); });
+  await attendre(200);
+  const vu = await p.evaluate(() => !document.getElementById('sPerso').classList.contains('hide') && document.querySelectorAll('#persoListe button').length);
+  verifier(vu === 3, 'écran « Qui joue ? » avec 3 personnages attendu : ' + vu);
+  await p.click('#persoListe button[data-perso="brann"]'); await attendre(600);
+  const b = await p.evaluate(() => ({ id: COA.persoActif().id, onde: COA.pouvoir('c6_depot', 'onde'), marche: COA.pouvoir('c6_depot', 'marche'), cle: COA.jeu.niv.cle, tex: COA.jeu.sprKairo && COA.jeu.sprKairo.texture.key, poids: document.getElementById('bD').textContent.trim() }));
+  verifier(b.id === 'brann' && b.cle === 'c6_depot', 'Brann dans le dépôt attendu : ' + JSON.stringify(b));
+  verifier(b.onde && !b.marche, 'Brann : Poids oui, Marche d\'onde non : ' + JSON.stringify(b));
+  verifier(b.poids === 'POIDS' && b.tex === 'perso-brann', 'bouton POIDS et planche de Brann : ' + JSON.stringify(b));
+  await p.evaluate(() => { COA.PG.perso = 'lysa'; COA.jeu._persoChoisi = true; COA.jeu.startLevel('c2_quais'); COA.jeu._persoChoisi = false; });
+  await attendre(300);
+  const l = await p.evaluate(() => ({ onde: COA.pouvoir('c2_quais', 'onde'), coup: COA.pouvoir('c2_quais', 'coup'), rev: COA.jeu.secrets.every(z => z.rev), n: COA.jeu.secrets.length }));
+  verifier(!l.onde && l.coup && l.rev && l.n > 0, 'Lysa : couteau seul, passages secrets repérés : ' + JSON.stringify(l));
+  await p.evaluate(() => { COA.PG.perso = 'kairen'; COA.PG.niv = {}; });
 });
 
 test('pouvoirs : rien aux niveaux 1 et 2 (cloche muette), Onde de choc et Marche d\'onde au niveau 3', async p => {

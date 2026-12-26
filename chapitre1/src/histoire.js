@@ -790,6 +790,64 @@ COA.SCENES = {
     { qui: NA, texte: 'Lysa déroule la carte du Courtier sur le pont. Kaïren pose la cloche à côté. Les lignes cyan se superposent au papier : un réseau de postes de veille, reliés par des traits fins, qui convergent tous vers le Port-Originel.' },
     { qui: 'Brann', texte: 'Les anciens postes de veille. On m’a dit qu’ils avaient tous été démolis.', cote: 'droite' }
   ],
+  /* ---------- Chapitre 9 « La Cloche muette » (S1E09) : répliques du script dialogué mot pour mot (ardoise de Lysa incluse) ;
+     didascalies du narrateur condensées. Propositions à valider côté vidéo : Bassin d'Hal, code de lanterne, sept secondes. ---------- */
+  'c9_gradins:avant': [
+    { qui: NA, texte: 'Certaines épreuves ne se gagnent pas avec du bruit.' },
+    { qui: NA, texte: 'Un immense bassin de pierre en gradins, creusé dans la falaise, à moitié rempli d’eau de mer. Des colonnes brisées, des plaques de bronze enfoncées dans les marches. Au centre, l’eau est d’un bleu très sombre. Une faille la traverse.' },
+    { qui: 'Lysa', texte: 'C’est le premier poste de la carte. Construit pour écouter quelque chose.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Ou pour l’empêcher de parler.', cote: 'droite' },
+    { qui: NA, texte: 'Ils descendent. À chaque marche, le son diminue. Les vagues s’étouffent. Les mouettes deviennent muettes. Puis leurs propres pas. Kaïren parle. Sa bouche bouge. Rien ne sort.' },
+    { qui: 'Ardoise de Lysa', texte: 'LE SON NE DISPARAÎT PAS. IL VA AILLEURS.', cote: 'droite' },
+    { qui: NA, texte: 'Brann allume une lanterne et fait trois éclats, puis deux : un code des Veilleurs. Trois = danger, deux = avance. Seule une voix traverse le silence, légère et claire :' },
+    { qui: NI, texte: 'Moi, je ne suis pas faite de bruit. Tu m’entends toujours.', cote: 'droite' }
+  ],
+  'c9_gradins:apres': [
+    { qui: NA, texte: 'Des formes bougent dans l’eau sombre : des ombres longues, sans contour. Elles montent les marches vers le groupe, lentement. Brann fait trois éclats de lanterne. Danger.' },
+    { qui: NA, texte: 'Kaïren sort la cloche, par réflexe. Il la frappe. Aucun son. Aucune onde. Les fissures restent éteintes. Il la frappe encore, plus fort. Rien. Le métal est froid et mort dans sa main.' },
+    { qui: NI, texte: 'Kaïren…', cote: 'droite' },
+    { qui: NA, texte: 'Il la secoue, la frappe contre une pierre. Il crie, la bouche grande ouverte. Pas un bruit. Les ombres s’arrêtent à quelques marches, comme si elles attendaient. Lysa lui attrape le poignet.' },
+    { qui: 'Ardoise de Lysa', texte: 'ARRÊTE. TU LA CASSES.', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren écrit à son tour, mal, avec le doigt dans la poussière : « SANS ELLE JE SERS À QUOI ? »' },
+    { qui: 'Ardoise de Lysa', texte: 'À OBSERVER. COMME MOI.', cote: 'droite' }
+  ],
+  'c9_bassin:apres': [
+    { qui: NA, texte: 'L’eau du centre se met à briller. Elle renvoie des images. Devant Brann, sur l’eau, apparaît le hall du dépôt. Six silhouettes en manteau de Veilleur. Elles lui tendent la main.' },
+    { qui: 'Écho', texte: 'Lieutenant. On t’attendait. Reste avec nous, cette fois.', cote: 'droite' },
+    { qui: NA, texte: 'Brann fait un pas vers l’eau. Puis un autre. Au même instant, Kaïren entend une voix de jeune femme, toute proche :' },
+    { qui: 'Voix', texte: 'Kaïren… Kaïren, viens.', cote: 'droite' },
+    { qui: NA, texte: 'Sur l’eau, une silhouette de dos, un foulard clair, des cheveux noirs attachés : Elya, ou ce qui lui ressemble.' },
+    { qui: K, texte: 'C’est ta voix ? C’est vraiment ta voix ?' },
+    { qui: NI, texte: 'Non. Regarde ses pieds.', cote: 'droite' },
+    { qui: NA, texte: 'La silhouette n’a pas de reflet. Pire : son reflet est celui de Kaïren, à genoux, en train de chercher une voix.' },
+    { qui: NI, texte: 'C’est ton regret qui parle. Il te dit ce que tu veux entendre.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Ne confonds pas regret et preuve.', cote: 'droite' },
+    { qui: NA, texte: 'Brann a de l’eau jusqu’aux genoux. Kaïren court, l’attrape par le manteau et tire de toutes ses forces. Brann cède et tombe en arrière sur les marches. Les images s’éteignent. Brann hoche la tête, une fois.' },
+    { qui: NA, texte: 'Pendant ce temps, Lysa regardait les marches. Elle pose la main à plat sur une plaque de bronze : elle vibre.' },
+    { qui: 'Ardoise de Lysa', texte: 'LES PLAQUES VIBRENT. LE SON EST SOUS NOS PIEDS.', cote: 'droite' },
+    { qui: NA, texte: 'Sous la plaque : un réseau de tuyaux de cuivre et de lamelles, comme un orgue couché. Chaque vague fait vibrer les lamelles, et le son est aspiré vers la faille.' },
+    { qui: 'Ardoise de Lysa', texte: 'IL NE SUPPRIME PAS LE SON. IL LE DÉTOURNE. SI JE BOUCHE CE TUYAU, LE SON REVIENT D’UN CÔTÉ.', cote: 'droite' },
+    { qui: NA, texte: 'Avec un bouchon de liège, une plaque de cuivre du marché et du fil, elle bricole un clapet et l’enfonce dans un tuyau. Le fracas des vagues revient d’un coup, et une porte de pierre pivote : un passage latéral.' }
+  ],
+  'c9_passage:avant': [
+    { qui: NA, texte: 'Un couloir taillé dans la roche, à moitié inondé. De nouveau le silence. Au bout, la lumière du jour. Entre eux et la sortie, les ombres de l’eau se déplacent par vagues.' },
+    { qui: NA, texte: 'Brann cale son ancre dans les fissures de la paroi et tend la chaîne comme une rampe. Kaïren observe les ombres et compte sur ses doigts : elles avancent avec les vagues, un coup toutes les sept secondes, et reculent entre deux.' }
+  ],
+  'c9_passage:apres': [
+    { qui: NA, texte: 'Ils avancent par bonds, entre deux vagues. Une fois, Lysa glisse. Kaïren la rattrape par la sangle de sa sacoche, juste avant qu’une ombre passe. Pas de cloche. Juste son rythme à lui.' },
+    { qui: NI, texte: 'Tu écoutes sans tes oreilles. Comme la première fois.', cote: 'droite' },
+    { qui: NA, texte: 'Ils sortent à l’air libre. D’un coup, tout revient : le vent, les vagues, leurs respirations, leurs rires nerveux.' },
+    { qui: 'Lysa', texte: 'Je ne me plaindrai plus jamais du bruit.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Tu l’as dit hier.', cote: 'droite' },
+    { qui: NA, texte: 'Dans la sacoche de Kaïren, la cloche émet un tintement, toute seule, doux. Les fissures se rallument. Il a envie de la tester, ça se voit. Il la remet dans la sacoche.' },
+    { qui: K, texte: 'Note les conditions du bassin. Les sept secondes, les tuyaux, tout. Si on doit revenir, je veux savoir comment on en sort sans elle.' },
+    { qui: NA, texte: 'Au crépuscule, Kaïren est assis à l’écart. Nima flotte près de lui.' },
+    { qui: K, texte: 'Nima. Avant que je te trouve dans l’épave. Tu te souviens du son de la cloche ? Avant ?' },
+    { qui: NI, texte: 'Je me souviens… du silence autour.', cote: 'droite' },
+    { qui: NA, texte: 'Brann est remonté seul au bord du bassin. Sur un pilier, une inscription : REGISTRE DES VEILLEURS DU PREMIER SEUIL – ACCÈS AUTORISÉS. Une liste de noms gravés. L’un d’eux : B. OLT.' },
+    { qui: 'Lysa', texte: 'Vous étiez déjà venu ici.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Une fois. Avant le Vigilant. On m’a fait descendre les yeux bandés. On m’avait dit que c’était un exercice.', cote: 'droite' }
+  ],
   // Souvenirs d'Elya (fragments de mémoire du niveau 1) : textes du projet vidéo (LIAISON 22/12), à garder tels quels.
   'souvenir:c1_quai-rune1': [
     { qui: 'Souvenir d\'Elya', texte: 'Elya recoud l\'accroc de ma veste, assise sur le ponton. « Encore un trésor ? Rapporte-moi plutôt ta peau en entier, Kaïren. »' }

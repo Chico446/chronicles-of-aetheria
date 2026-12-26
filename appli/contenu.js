@@ -93,7 +93,17 @@ window.EPISODES = [{
     { id: 'c8_marche', type: 'niveau', cle: 'c8_marche', titre: 'Le Marché des Lanternes', image: 'images/c8_marche.jpg', secrets: ['c8_marche-rune1', 'c8_marche-rune2'] },
     { id: 'c8_etals', type: 'niveau', cle: 'c8_etals', titre: 'Les Étals de fioles', image: 'images/c8_etals.jpg', secrets: ['c8_etals-rune1', 'c8_etals-rune2'] },
     { id: 'c8_cale', type: 'niveau', cle: 'c8_cale', titre: 'La Cale du Courtier', image: 'images/c8_cale.jpg', secrets: [] },
-    { id: 'c8_barque', type: 'niveau', cle: 'c8_barque', titre: 'Le Siphon', boss: true, image: 'images/c8_barque.jpg', secrets: [] },
+    { id: 'c8_barque', type: 'niveau', cle: 'c8_barque', titre: 'Le Siphon', boss: true, image: 'images/c8_barque.jpg', secrets: [] }
+  ],
+  note: 'L\'épisode n\'existe pas encore en vidéo : le jeu raconte l\'histoire.'
+}, {
+  // Chapitre 9 : pas encore de vidéo, le jeu raconte tout
+  id: 's1e09',
+  titre: 'La Cloche muette',
+  etapes: [
+    { id: 'c9_gradins', type: 'niveau', cle: 'c9_gradins', titre: 'Les Gradins d\'Hal', image: 'images/c9_gradins.jpg', secrets: ['c9_gradins-rune1', 'c9_gradins-rune2'] },
+    { id: 'c9_bassin', type: 'niveau', cle: 'c9_bassin', titre: 'Le Bassin des regrets', image: 'images/c9_bassin.jpg', secrets: ['c9_bassin-rune1', 'c9_bassin-rune2'] },
+    { id: 'c9_passage', type: 'niveau', cle: 'c9_passage', titre: 'Le Passage latéral', image: 'images/c9_passage.jpg', secrets: [] },
     { id: 'saison2', type: 'saison', titre: 'Annonce de la saison 2', fichier: 'episode/annonce-saison2.mp4', duree: '0:30', image: 'images/boss.jpg', raconte: [],
       avenir: true, note: 'Vidéo de 30 s, à la fin de la saison 1' }
   ],

@@ -34,6 +34,10 @@
     bassin_hal:{ r: 50, g: 'mineur', bpm: 48, acc: [0, 0, 5, 0], mel: 'sine', arp: 'sine', bas: 'sine', bat: 0, s: 257 },
     saline:{ r: 57, g: 'mineur', bpm: 72, acc: [0, 5, 3, 7], mel: 'triangle', arp: 'sine', bas: 'sine', bat: 1, s: 263 },
     archives:{ r: 52, g: 'mineur', bpm: 84, acc: [0, 3, 5, 2], mel: 'triangle', arp: 'square', bas: 'sine', bat: 1, s: 269 },
+    corne_rouge:{ r: 50, g: 'mineur', bpm: 96, acc: [0, 5, 3, 7], mel: 'triangle', arp: 'square', bas: 'sawtooth', bat: 2, s: 271 },
+    recifs_noirs:{ r: 48, g: 'mineur', bpm: 112, acc: [0, 3, 7, 5], mel: 'square', arp: 'square', bas: 'sawtooth', bat: 2, s: 277 },
+    pointe_marees:{ r: 55, g: 'majeur', bpm: 80, acc: [0, 5, 7, 3], mel: 'triangle', arp: 'sine', bas: 'sine', bat: 1, s: 281 },
+    observatoire:{ r: 52, g: 'mineur', bpm: 60, acc: [0, 5, 0, 7], mel: 'sine', arp: 'triangle', bas: 'sine', bat: 0, s: 283 },
     passage_hal:{ r: 45, g: 'mineur', bpm: 44, acc: [0, 3, 0, 5], mel: 'sine', arp: 'sine', bas: 'sine', bat: 0, s: 259 },
     breche_soir:{ r: 53, g: 'mineur',  bpm: 104, acc: [0, 3, 5, 4], mel: 'triangle', arp: 'sine',     bas: 'triangle', bat: 1, s: 179 },
     boss:      { r: 45, g: 'mineur',   bpm: 146, acc: [0, 5, 6, 4], mel: 'square',   arp: 'sawtooth', bas: 'sawtooth', bat: 2, s: 131 }

@@ -89,7 +89,7 @@ COA.R.BOSS = {
    Repère : un premier passage des 11 niveaux rapporte environ 3 500 éclats ;
    tout acheter coûte 3 430 éclats, les tenues servent à dépenser le reste. */
 /* Numéro de version affiché (écran titre, pause, formulaire d'avis) : à changer à chaque mise en ligne */
-COA.VERSION = 'chapitres 1 à 10 (essai) · 26/12/2026';
+COA.VERSION = 'chapitres 1 à 12 (essai) · 26/12/2026';
 /* Lien du formulaire de retours (Tally ou Google Forms, à créer par okba). Vide = le bouton copie les infos de version. */
 COA.AVIS_URL = '';
 
@@ -174,7 +174,15 @@ COA.NIVEAUX = [
   // Chapitre 10 « Les Veilleurs de sel » (S1E10) : infiltration, la cloche ne sonne pas contre des gardes (aucun pouvoir), pas de boss
   { cle: 'c10_saline', n: 28, nom: 'La Saline de Salvaire', monde: 'saline', pouvoirs: [], secretVisuel: 'caisses' },
   { cle: 'c10_archives', n: 29, nom: 'Les Archives scellées', monde: 'archives', pouvoirs: [], secretVisuel: 'caisses' },
-  { cle: 'c10_alarme', n: 30, nom: "L'Alarme", monde: 'archives', pouvoirs: [] }
+  { cle: 'c10_alarme', n: 30, nom: "L'Alarme", monde: 'archives', pouvoirs: [] },
+  // Chapitre 11 « La Marée noire » (S1E11) : Résonance dosée (coups et Onde de choc, pas de Marche d'onde), Noyés attirés par les balises, pas de boss
+  { cle: 'c11_baie', n: 31, nom: 'La Baie de Corne-Rouge', monde: 'corne_rouge', pouvoirs: ['coup', 'onde'], secretVisuel: 'barque' },
+  { cle: 'c11_recifs', n: 32, nom: 'Les Récifs', monde: 'recifs_noirs', pouvoirs: ['coup', 'onde'], secretVisuel: 'caisses' },
+  { cle: 'c11_tour', n: 33, nom: 'La Tour de garde', monde: 'recifs_noirs', pouvoirs: ['coup', 'onde'] },
+  // Chapitre 12 « La Route d'Elya » (S1E12) : fin de la saison 1, aucun combat dans l'épisode (pas d'ennemi), tous les pouvoirs
+  { cle: 'c12_chaussee', n: 34, nom: 'La Chaussée', monde: 'pointe_marees', secretVisuel: 'barque' },
+  { cle: 'c12_observatoire', n: 35, nom: "L'Observatoire", monde: 'observatoire', secretVisuel: 'caisses' },
+  { cle: 'c12_rosace', n: 36, nom: 'La Rosace', monde: 'observatoire' }
 ];
 /* Les 22 niveaux de la bêta 0.12 (Aetheria) restent dans niveaux/ et assets/ comme réserve de mécaniques. */
 // Kaïren sans la cloche (avant l'épave) : dans un niveau marqué sansCloche ; sur la carte, tant que ce niveau n'est pas fait

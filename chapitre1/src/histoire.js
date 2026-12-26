@@ -930,6 +930,164 @@ COA.SCENES = {
     { qui: K, texte: 'Vous ne savez rien de ce que je cherche.' },
     { qui: 'Avarn', texte: 'Tu cherches une personne. Moi, j’essaie d’empêcher un monde de disparaître.', cote: 'droite' }
   ],
+  /* ---------- Chapitre 11 « La Marée noire » (S1E11) : répliques du script dialogué mot pour mot ; didascalies condensées.
+     Propositions à valider côté vidéo : baie de Corne-Rouge, Tobb, cornes de brume, flash « K. et E. ». ---------- */
+  'c11_baie:avant': [
+    { qui: NA, texte: 'Avarn a parlé. Maintenant, la mer répond.' },
+    { qui: NA, texte: 'En haut d’une falaise. En bas, une grande baie fermée par des récifs, deux tours de garde à l’entrée. Un convoi de huit bateaux sort lentement du port. Le ciel s’assombrit d’un coup, sans nuages.' },
+    { qui: NA, texte: 'Dans la baie, des nappes d’eau noire glissent à contre-courant, comme de l’huile vivante, et encerclent le convoi.' },
+    { qui: 'Lysa', texte: 'Les courants sont inversés. L’eau noire va vers le large alors que la marée monte.', cote: 'droite' },
+    { qui: NA, texte: 'Sous les coques, dans l’eau noire, des silhouettes pâles : des Noyés, des dizaines, qui regardent vers le haut.' },
+    { qui: NI, texte: 'Ils sont attirés. Quelque chose les appelle.', cote: 'droite' },
+    { qui: NA, texte: 'Plus loin, un mince filet d’eau se détache de la mer et monte vers le ciel, à l’envers, comme une pluie qui remonte.' },
+    { qui: K, texte: 'C’est le ciel qui tombe dans la mer, ou l’inverse ?' },
+    { qui: 'Brann', texte: 'C’est un Seuil qu’on force.', cote: 'droite' }
+  ],
+  'c11_baie:apres': [
+    { qui: NA, texte: 'Le groupe dévale jusqu’au port. Un cordon de Veilleurs bloque les quais. À leur tête, la commandante Héral, la même qu’à Salvaire.' },
+    { qui: 'Héral', texte: 'Olt. Et le porteur de la cloche. Quelle surprise.', cote: 'droite' },
+    { qui: K, texte: 'Il y a des familles sur ces bateaux ! Faites-les rentrer !' },
+    { qui: 'Héral', texte: 'C’est une opération de confinement. Un Seuil s’ouvre sous la baie. Si nous ne le refermons pas maintenant, il avalera toute la côte.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Et le convoi ?', cote: 'droite' },
+    { qui: 'Héral', texte: 'Sacrifier quelques navires pour éviter l’ouverture d’un Seuil plus vaste, c’est le calcul que fait tout commandant. Restez à distance. C’est un ordre.', cote: 'droite' },
+    { qui: NA, texte: 'Sur le quai, des femmes et des enfants appellent les bateaux. Un vieux pêcheur, Tobb, se bat contre deux Veilleurs pour atteindre sa barque.' },
+    { qui: 'Tobb', texte: 'Mon fils est sur le Goujon ! Laissez-moi passer !', cote: 'droite' },
+    { qui: NA, texte: 'Il voit Brann. Il s’arrête net. La haine sur son visage.' },
+    { qui: 'Tobb', texte: 'Toi. Encore toi. Tu viens nous dire qu’il faut laisser nos gens de l’autre côté ?', cote: 'droite' },
+    { qui: NA, texte: 'Brann encaisse sans répondre. Il s’écarte, regarde la baie à la longue-vue de Lysa. Sur les récifs, des pieux de bronze gravés, plantés dans la roche. Ils luisent faiblement.' },
+    { qui: 'Brann', texte: 'Des balises de confinement. Je ne pensais pas en revoir.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Elles servent à quoi ?', cote: 'droite' },
+    { qui: 'Brann', texte: 'À forcer un Seuil à se refermer. Elles créent un appel. Tout ce qui est de l’autre côté est aspiré vers elles, puis on ferme.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Et tout ce qui est entre les balises et le Seuil…', cote: 'droite' },
+    { qui: 'Brann', texte: 'Est aspiré aussi. Les Noyés montent vers les balises. Et les bateaux sont exactement sur leur chemin.', cote: 'droite' },
+    { qui: K, texte: 'Alors on arrache les balises.' },
+    { qui: 'Brann', texte: 'Si on les arrache toutes d’un coup, le Seuil s’ouvre en grand. Héral n’a pas tort sur tout.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'On ne les arrache pas. On détourne ce qu’elles attirent.', cote: 'droite' }
+  ],
+  'c11_recifs:avant': [
+    { qui: NA, texte: 'Derrière les entrepôts, Lysa étale son croquis sur un tonneau. Kaïren a ramené Tobb et quatre pêcheurs.' },
+    { qui: 'Lysa', texte: 'Le courant noir tourne autour des récifs dans ce sens. Si on tend des voiles entre ces deux rochers, on crée un contre-courant. On ne sauve pas tous les bateaux au même endroit : on les répartit. Trois sortent par la passe nord, trois par le sud, deux restent collés à la jetée.', cote: 'droite' },
+    { qui: 'Tobb', texte: 'Tu n’as jamais tenu une barre de ta vie, gamine.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Non. Mais j’ai cartographié cette baie l’an dernier. Le récif du Chien est à deux mètres sous la surface à marée haute. Vous passez dessus en ce moment.', cote: 'droite' },
+    { qui: NA, texte: 'Tobb la regarde. Il hoche la tête.' },
+    { qui: K, texte: 'On ne peut pas aller à tous les bateaux. Il faut qu’ils bougent ensemble, au bon moment. Vous avez des cornes de brume ?' },
+    { qui: 'Tobb', texte: 'Tout le monde en a.', cote: 'droite' },
+    { qui: K, texte: 'Un coup : nord. Deux coups : sud. Trois coups : vous restez. Je donne le signal depuis la tour.' },
+    { qui: NA, texte: 'Avant de partir, Brann s’arrête devant Tobb.' },
+    { qui: 'Brann', texte: 'Il y a sept ans, je t’ai empêché d’aller chercher ton frère. Je suivais un ordre. J’avais peut-être raison, peut-être tort. Je suis désolé de ce que ça t’a coûté.', cote: 'droite' },
+    { qui: NA, texte: 'Tobb ne répond pas.' },
+    { qui: 'Brann', texte: 'Je ne te demande pas de me pardonner. Je te demande de tenir ta barre.', cote: 'droite' }
+  ],
+  'c11_recifs:apres': [
+    { qui: NA, texte: 'Lysa et deux pêcheurs tendent une voile entre deux rochers. Le courant noir se plie, tourne. Brann, sur le récif, plante son ancre près d’une balise. Le Poids : il l’enfonce dans la roche et l’étouffe, sans l’arracher. Le bourdonnement baisse d’un cran.' }
+  ],
+  'c11_tour:avant': [
+    { qui: NA, texte: 'Kaïren grimpe la tour de garde. D’en haut, il verra la baie comme une carte vivante.' }
+  ],
+  'c11_tour:apres': [
+    { qui: K, texte: 'Un coup, Goujon ! Nord !' },
+    { qui: NA, texte: 'Le Goujon vire au nord. Une épave flottante, détachée par le courant, fonce vers le caboteur des familles. Kaïren sort la cloche. Un seul coup court. Une impulsion cyan, fine comme une lame, dévie l’épave. Un deuxième débris. Un troisième.' },
+    { qui: NA, texte: 'Kaïren chancelle. Il porte la main à sa tempe. Flash très court : le dessin d’enfant « K. et E. » sur le mur de sa chambre, qui pâlit.' },
+    { qui: NI, texte: 'Kaïren. Ta limite.', cote: 'droite' },
+    { qui: NA, texte: 'Il voit un quatrième débris. Il lève la cloche. Il hésite. Il la baisse.' },
+    { qui: K, texte: 'Trois coups ! Tout le monde reste sur place !' },
+    { qui: NA, texte: 'Il souffle trois fois dans la corne. Les bateaux s’immobilisent. Le débris passe entre eux, sans toucher personne.' },
+    { qui: K, texte: 'Je ne l’ai pas frappée. J’ai dit aux autres d’attendre.' },
+    { qui: NI, texte: 'C’est mieux. C’est beaucoup mieux.', cote: 'droite' },
+    { qui: NA, texte: 'Un à un, les bateaux sortent de la baie par les deux passes. Brann étouffe la dernière balise. L’eau noire se dissout, le ciel s’éclaircit. Les Noyés redescendent dans le noir, calmés.' },
+    { qui: 'Lysa', texte: 'Brann. Ces balises n’étaient pas réglées pour fermer le Seuil.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Explique.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Elles amplifiaient l’anomalie. Elles l’ont rendue plus grosse, plus visible, plus bruyante. Comme un phare.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Un phare pour qui ?', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Pour une cloche.', cote: 'droite' },
+    { qui: NA, texte: 'Les familles débarquent. Tobb serre son fils dans ses bras. Il croise le regard de Brann. Un temps. Il hoche la tête, une fois. Ce n’est pas un pardon. C’est autre chose.' },
+    { qui: 'Héral', texte: 'Vous avez désobéi à un ordre direct.', cote: 'droite' },
+    { qui: K, texte: 'Et personne n’est mort. Vous allez l’écrire dans votre rapport ?' },
+    { qui: 'Héral', texte: 'L’ordre ne venait pas de Salvaire. Ni de moi. Il est arrivé signé d’un sceau que je n’avais jamais vu.', cote: 'droite' },
+    { qui: 'Brann', texte: 'C’était un test. Ils voulaient voir si la cloche viendrait. Maintenant, ils savent qu’elle vient.', cote: 'droite' },
+    { qui: NA, texte: 'La nuit, sur le récif, Lysa ramasse un fragment de balise. Sur la face interne, des chiffres gravés : les mêmes coordonnées que la page recopiée chez Ilse. Celles du dossier d’Elya.' },
+    { qui: NA, texte: 'Kaïren approche la cloche. Les lignes cyan apparaissent. Un point s’allume, puis une ligne qui ne va pas vers l’horizon, mais vers le bas, sous la surface : un passage vers la Mer Inversée.' },
+    { qui: K, texte: 'C’est là qu’ils l’ont emmenée.' }
+  ],
+  /* ---------- Chapitre 12 « La Route d'Elya » (S1E12) : répliques du script dialogué mot pour mot ; didascalies condensées.
+     Le mot ancien de Nima s'affiche en glyphes illisibles (script). Propositions à valider côté vidéo : Pointe-aux-Marées, La Tenace, la bille de Tilo. ---------- */
+  'c12_chaussee:avant': [
+    { qui: NA, texte: 'Six ans d’absence. Douze étapes. Et maintenant, une porte.' },
+    { qui: NA, texte: 'Un rocher isolé, relié à la côte par une chaussée que la marée recouvre. Au sommet, une coupole de cuivre vert. Le groupe traverse à marée basse.' }
+  ],
+  'c12_chaussee:apres': [
+    { qui: 'Lysa', texte: 'Les coordonnées du dossier d’Elya, celles de la balise… C’est ici. Exactement ici.', cote: 'droite' },
+    { qui: K, texte: 'On voit Brèche-Lune d’ici. Elle était à une heure de la maison. Pendant six ans.' }
+  ],
+  'c12_observatoire:avant': [
+    { qui: NA, texte: 'Une salle ronde sous la coupole. Des lunettes astronomiques, des sextants, des cartes de marée sur les murs. Et partout, mêlés aux instruments, les symboles géométriques des Veilleurs. Au sol, une grande rosace de bronze, avec au centre une ouverture ronde sur l’eau, loin en dessous.' }
+  ],
+  'c12_observatoire:apres': [
+    { qui: 'Lysa', texte: 'Ils ne regardaient pas les étoiles. « Passage du 3 mars, marée de vive-eau, ouverture quatre minutes. » Ils notaient les passages vers la Mer Inversée. Comme des horaires de bateaux.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Les équipes de Seuil. On en parlait à voix basse, à la caserne. Des Veilleurs triés sur le volet, qui partaient en mission et dont on ne parlait plus. Ce passage leur était réservé.', cote: 'droite' },
+    { qui: K, texte: 'Et Elya y a été « transférée ».' },
+    { qui: NA, texte: 'Par la fenêtre, Nima aperçoit deux silhouettes en manteau bleu nuit sur la côte, avec une longue-vue. Des observateurs des Veilleurs.' },
+    { qui: NI, texte: 'On nous regarde.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Qu’ils regardent.', cote: 'droite' },
+    { qui: NA, texte: 'Plus tard. Lysa a étalé toutes les cartes de la saison sur la rosace : l’atlas de Corvel, la carte du Courtier, ses propres relevés. Elle les fait tourner.' },
+    { qui: 'Lysa', texte: 'La rosace est une table de calcul. Il faut aligner trois choses : la marée réelle, son reflet dans la Mer Inversée et une note.', cote: 'droite' },
+    { qui: K, texte: 'Une note. La cloche.' },
+    { qui: 'Lysa', texte: 'Une note stable. Pas un coup. Pas une onde de choc. Une vibration tenue, le temps qu’on aligne le reste.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Tenir combien de temps ?', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Quatre minutes, d’après eux. Mais ils étaient six à se relayer.', cote: 'droite' }
+  ],
+  'c12_rosace:avant': [
+    { qui: NA, texte: 'Kaïren sort la cloche. Il la pose au centre de la rosace et l’effleure. Une note douce et continue s’installe. Brann pose son ancre sur un côté de la rosace. Le Poids : la structure cesse de trembler.' },
+    { qui: 'Lysa', texte: 'Kaïren, tu n’as pas à la tenir seul. Dès que l’alignement est fait, la rosace prend le relais.', cote: 'droite' },
+    { qui: K, texte: 'Tu as calculé ça, ou tu le découvres ?' },
+    { qui: 'Lysa', texte: 'Les deux.', cote: 'droite' }
+  ],
+  'c12_rosace:apres': [
+    { qui: NA, texte: 'Les anneaux s’alignent un à un. Sur le bord de la rosace, une inscription s’illumine en cyan, dans une écriture qu’aucun d’eux ne connaît. Nima s’approche. Son visage change.' },
+    { qui: NI, texte: 'Je connais ces signes.', cote: 'droite' },
+    { qui: NI, texte: '◈⋔◇⟁', cote: 'droite' },
+    { qui: NA, texte: 'Nima s’interrompt net. Elle met les mains sur sa bouche, terrifiée.' },
+    { qui: K, texte: 'Nima ? Qu’est-ce que ça veut dire ?' },
+    { qui: NI, texte: 'Je ne sais pas. Je ne veux pas savoir. Ne me demande pas de lire la suite.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'On ne te le demandera pas.', cote: 'droite' },
+    { qui: NA, texte: 'Lysa, qui ne peut ni voir ni entendre Nima ici, a quand même répondu au bon endroit. Kaïren la regarde, surpris. Elle hausse les épaules.' },
+    { qui: 'Lysa', texte: 'Ton visage parle pour vous deux.', cote: 'droite' },
+    { qui: NA, texte: 'Le dernier anneau s’aligne. Une fenêtre s’ouvre dans le sol : une mer au-dessus d’un ciel, des îles qui flottent à l’envers, des épaves suspendues. Sur un quai suspendu qui ne mène nulle part, une jeune femme marche. Elle a 22 ans. Exactement l’âge qu’elle avait.' },
+    { qui: K, texte: 'Elya.' },
+    { qui: K, texte: 'Elya ! C’est moi ! C’est Kaïren !' },
+    { qui: NA, texte: 'Elle ne l’entend pas. Elle s’arrête pourtant, tourne la tête, regarde dans leur direction sans les voir. Elle porte la main à sa poitrine, comme pour se présenter. Sa bouche forme une syllabe, puis s’arrête.' },
+    { qui: NI, texte: 'Elle essaie de dire son nom. Elle n’y arrive pas.', cote: 'droite' },
+    { qui: K, texte: 'Elle a oublié son nom ?' },
+    { qui: NA, texte: 'Il cherche dans sa propre mémoire la voix de sa sœur pour lui souffler son nom. Il n’a plus cette voix non plus. La fenêtre commence à rétrécir.' },
+    { qui: 'Lysa', texte: 'La marée redescend ! On perd l’alignement !', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren recule pour prendre son élan. Brann l’attrape par le bras, sans Poids, juste avec sa force.' },
+    { qui: K, texte: 'Lâchez-moi ! Elle est là ! Elle est juste là !' },
+    { qui: 'Brann', texte: 'Et de l’autre côté, tu feras quoi ? Tu ne sais pas où tu atterris. Tu ne sais pas comment revenir. La fenêtre se ferme dans trente secondes.', cote: 'droite' },
+    { qui: K, texte: 'Je m’en fiche !' },
+    { qui: 'Brann', texte: 'J’ai fermé une porte sur six personnes. Je ne te regarderai pas passer de l’autre côté d’une porte qui se ferme. Une traversée sans retour ne sauvera personne. Ni elle, ni toi.', cote: 'droite' },
+    { qui: NI, texte: 'Le Gardien te l’a dit. Les routes ne s’ouvrent pas à ceux qui veulent posséder les morts. Elle n’est peut-être pas morte. Mais elle n’est pas à toi.', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren cesse de se débattre. Elya s’est détournée. Elle s’éloigne sur son quai suspendu. La fenêtre se referme. Silence.' },
+    { qui: K, texte: 'On prépare le voyage. Le vrai. Avec un retour.' },
+    { qui: NA, texte: 'La cloche pulse seule. Les lignes cyan débordent les murs : sous la surface, plusieurs points s’allument dans la Mer Inversée. Une route.' },
+    { qui: 'Lysa', texte: 'Ce n’est plus une direction. C’est un itinéraire.', cote: 'droite' },
+    { qui: NA, texte: 'Quelques jours plus tard, à l’aube, au port de Brèche-Lune. Amarré au bout du quai, un vieux cotre repeint : La Tenace.' },
+    { qui: 'Mère Orla', texte: 'Elle est plus vieille que toi, mais elle flotte mieux que ta Rouille. Ramène-la entière.', cote: 'droite' },
+    { qui: K, texte: 'Et mes trois pièces ?' },
+    { qui: 'Mère Orla', texte: 'Ramène ta sœur. On sera quittes.', cote: 'droite' },
+    { qui: NA, texte: 'Tilo arrive en courant. Kaïren s’accroupit et lui rend la bille de verre bleue.' },
+    { qui: K, texte: 'Garde-la pour moi. Je reviendrai la chercher. C’est une promesse.' },
+    { qui: 'Tilo', texte: 'Tu tiens mal tes promesses, tu l’as dit.', cote: 'droite' },
+    { qui: K, texte: 'Celle-là, je la tiendrai.' },
+    { qui: NA, texte: 'Pour la première fois, il ne saute pas. Il attend.' },
+    { qui: K, texte: 'C’est vous qui dites quand on part.' },
+    { qui: 'Lysa', texte: 'Marée haute dans dix minutes. Ce sera le bon moment.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Dix minutes.', cote: 'droite' },
+    { qui: NA, texte: 'Sur le rempart, Dargan regarde le cotre à la longue-vue. Il la baisse. Il ne donne aucun ordre. Sur la falaise, Avarn regarde le port, une rangée de Veilleurs derrière lui.' },
+    { qui: 'Avarn', texte: 'Laissez-les partir. La mer nous les ramènera.', cote: 'droite' },
+    { qui: NA, texte: 'La Tenace sort du port, voiles gonflées. Sur le pont, la cloche pulse. Pour la première fois, les lignes cyan forment des mots :' },
+    { qui: NA, texte: '« LA PREMIÈRE MER FUT CRÉÉE POUR CACHER LA SECONDE. »' },
+    { qui: NA, texte: 'Fin de la saison 1.' }
+  ],
   // Souvenirs d'Elya (fragments de mémoire du niveau 1) : textes du projet vidéo (LIAISON 22/12), à garder tels quels.
   'souvenir:c1_quai-rune1': [
     { qui: 'Souvenir d\'Elya', texte: 'Elya recoud l\'accroc de ma veste, assise sur le ponton. « Encore un trésor ? Rapporte-moi plutôt ta peau en entier, Kaïren. »' }

@@ -53,7 +53,7 @@ test('chargement : écran titre, nom et version', async p => {
   verifier(bo[0] >= 0 && bo[0] < bo[1] && bo[2], 'boussole « E. Sol » absente avant « Six ans, Elya » : ' + bo);
   verifier(await p.evaluate(() => !(COA.SCENES.intro || []).some(l => l.qui === 'Mère Orla')), 'Orla doit parler sur le quai, pas dans l\'intro');
   verifier(v[1] === 'title', 'le jeu ne démarre pas sur le titre : ' + v[1]);
-  verifier(v[2] === 39, 'chapitres 1, 7 et 8 (3 niveaux + 1 arène), chapitres 2 à 6, 9 à 12 (3 niveaux chacun) attendus : ' + v[2]);
+  verifier(v[2] === 40, 'chapitres 1, 7 et 8 (3 niveaux + 1 arène), chapitre 11 (4 niveaux), chapitres 2 à 6, 9, 10 et 12 (3 niveaux chacun) attendus : ' + v[2]);
   verifier(v[3] === 'La Cloche des Oubliés', 'titre de page : ' + v[3]);
   verifier(v[4] === 64, 'Kaïren doit être en cellule 64 px : ' + v[4]);
 });
@@ -257,6 +257,17 @@ test('personnages : Lysa et Brann jouables après leurs chapitres, choix avant l
   await p.evaluate(() => { COA.PG.perso = 'kairen'; COA.PG.niv = {}; });
 });
 
+test('chapitre 11 : les Balises, joué avec Brann, la passe s\'ouvre une fois les balises étouffées', async p => {
+  await lancer(p, 'c11_balises');
+  const r = await p.evaluate(() => { const j = COA.jeu; const n = j.balises.length, id = COA.persoActif().id; j.clearLevel(); const ferme = j.etat === 'play';
+    j.balises.forEach(b => { j.pl.x = b.x - j.pl.w / 2; j.pl.y = b.y - j.pl.h; j.ondeDeChoc(j.pl); });
+    const reste = COA.balisesRestantes(j); j.clearLevel(); return { n, id, ferme, reste, etat: j.etat }; });
+  verifier(r.id === 'brann' && r.n === 4, 'Brann et 4 balises attendus : ' + JSON.stringify(r));
+  verifier(r.ferme && r.reste === 0 && r.etat !== 'play', 'passe fermée puis ouverte : ' + JSON.stringify(r));
+  await p.evaluate(() => { COA.jeu._persoChoisi = true; COA.jeu.startLevel('c11_recifs'); COA.jeu._persoChoisi = false; });
+  verifier(await p.evaluate(() => COA.persoActif().id) === 'kairen', 'hors des Balises, on revient au personnage choisi');
+});
+
 test('pouvoirs : rien aux niveaux 1 et 2 (cloche muette), Onde de choc et Marche d\'onde au niveau 3', async p => {
   const sansCloche = async cle => {
     await lancer(p, cle); await attendre(300);
@@ -410,7 +421,7 @@ test('carte du monde : Kaïren marche d\'un niveau à l\'autre, puis on joue', a
   await p.evaluate(() => { for (const c of ['c1_quai', 'c1_plage']) COA.PG.niv[c] = { fait: true, best: 100 }; });
   await p.click('#goSelect'); await attendre(400);
   let e = await p.evaluate(() => COA.carteMondeEtat());
-  verifier(e.sel === 2 && e.nds.length === 39, 'étape de départ fausse : ' + e.sel + ' / ' + e.nds.length);
+  verifier(e.sel === 2 && e.nds.length === 40, 'étape de départ fausse : ' + e.sel + ' / ' + e.nds.length);
   await p.keyboard.press('ArrowLeft'); await attendre(100);
   e = await p.evaluate(() => COA.carteMondeEtat());
   verifier(e.sel === 1 && e.marche, 'Kaïren ne marche pas vers l\'étape d\'avant');

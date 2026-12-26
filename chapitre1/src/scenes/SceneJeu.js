@@ -465,7 +465,7 @@
         const c = this.cps[i];
         if (k.x + k.w / 2 > c.x - 8 && Math.abs(k.y + k.h - c.y) < 90) {
           this.cpIdx = i; c.on = true; if (COA.diff().soin) k.hp = COA.maxHp(); COA.SFX.cp(); this.burst(c.x, c.y - 20, 24, C.CY, 150);
-          COA.ui.toast('Point de sauvegarde · Kaïren reprend des forces'); COA.ui.majHUD();
+          COA.ui.toast('Point de sauvegarde · ' + ((COA.persoActif && COA.persoActif().nom) || 'Kaïren') + ' reprend des forces'); COA.ui.majHUD();
         }
       }
       const A = this.autel;

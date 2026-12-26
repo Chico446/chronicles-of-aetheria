@@ -979,7 +979,14 @@ COA.SCENES = {
     { qui: 'Brann', texte: 'Je ne te demande pas de me pardonner. Je te demande de tenir ta barre.', cote: 'droite' }
   ],
   'c11_recifs:apres': [
-    { qui: NA, texte: 'Lysa et deux pêcheurs tendent une voile entre deux rochers. Le courant noir se plie, tourne. Brann, sur le récif, plante son ancre près d’une balise. Le Poids : il l’enfonce dans la roche et l’étouffe, sans l’arracher. Le bourdonnement baisse d’un cran.' }
+    { qui: NA, texte: 'Lysa et deux pêcheurs tendent une voile entre deux rochers. Le courant noir se plie, tourne.' }
+  ],
+  'c11_balises:avant': [
+    { qui: NA, texte: 'Brann part vers les récifs. Sur la roche, à intervalles réguliers, les pieux de bronze gravés bourdonnent.' },
+    { qui: NA, texte: 'Brann, sur le récif, plante son ancre près d\'une balise. Le Poids : il l\'enfonce dans la roche et l\'étouffe, sans l\'arracher.' }
+  ],
+  'c11_balises:apres': [
+    { qui: NA, texte: 'Le bourdonnement baisse d\'un cran.' }
   ],
   'c11_tour:avant': [
     { qui: NA, texte: 'Kaïren grimpe la tour de garde. D’en haut, il verra la baie comme une carte vivante.' }

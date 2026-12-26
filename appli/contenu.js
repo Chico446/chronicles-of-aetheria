@@ -113,7 +113,27 @@ window.EPISODES = [{
   etapes: [
     { id: 'c10_saline', type: 'niveau', cle: 'c10_saline', titre: 'La Saline de Salvaire', image: 'images/c10_saline.jpg', secrets: ['c10_saline-rune1', 'c10_saline-rune2'] },
     { id: 'c10_archives', type: 'niveau', cle: 'c10_archives', titre: 'Les Archives scellées', image: 'images/c10_archives.jpg', secrets: ['c10_archives-rune1', 'c10_archives-rune2'] },
-    { id: 'c10_alarme', type: 'niveau', cle: 'c10_alarme', titre: 'L\'Alarme', image: 'images/c10_alarme.jpg', secrets: [] },
+    { id: 'c10_alarme', type: 'niveau', cle: 'c10_alarme', titre: 'L\'Alarme', image: 'images/c10_alarme.jpg', secrets: [] }
+  ],
+  note: 'L\'épisode n\'existe pas encore en vidéo : le jeu raconte l\'histoire.'
+}, {
+  // Chapitre 11 : pas encore de vidéo, le jeu raconte tout
+  id: 's1e11',
+  titre: 'La Marée noire',
+  etapes: [
+    { id: 'c11_baie', type: 'niveau', cle: 'c11_baie', titre: 'La Baie de Corne-Rouge', image: 'images/c11_baie.jpg', secrets: ['c11_baie-rune1', 'c11_baie-rune2'] },
+    { id: 'c11_recifs', type: 'niveau', cle: 'c11_recifs', titre: 'Les Récifs', image: 'images/c11_recifs.jpg', secrets: ['c11_recifs-rune1', 'c11_recifs-rune2'] },
+    { id: 'c11_tour', type: 'niveau', cle: 'c11_tour', titre: 'La Tour de garde', image: 'images/c11_tour.jpg', secrets: [] }
+  ],
+  note: 'L\'épisode n\'existe pas encore en vidéo : le jeu raconte l\'histoire.'
+}, {
+  // Chapitre 12 : pas encore de vidéo, le jeu raconte tout
+  id: 's1e12',
+  titre: 'La Route d\'Elya',
+  etapes: [
+    { id: 'c12_chaussee', type: 'niveau', cle: 'c12_chaussee', titre: 'La Chaussée', image: 'images/c12_chaussee.jpg', secrets: ['c12_chaussee-rune1', 'c12_chaussee-rune2'] },
+    { id: 'c12_observatoire', type: 'niveau', cle: 'c12_observatoire', titre: 'L\'Observatoire', image: 'images/c12_observatoire.jpg', secrets: ['c12_observatoire-rune1', 'c12_observatoire-rune2', 'c12_observatoire-rune3'] },
+    { id: 'c12_rosace', type: 'niveau', cle: 'c12_rosace', titre: 'La Rosace', image: 'images/c12_rosace.jpg', secrets: [] },
     { id: 'saison2', type: 'saison', titre: 'Annonce de la saison 2', fichier: 'episode/annonce-saison2.mp4', duree: '0:30', image: 'images/boss.jpg', raconte: [],
       avenir: true, note: 'Vidéo de 30 s, à la fin de la saison 1' }
   ],

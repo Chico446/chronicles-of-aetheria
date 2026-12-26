@@ -250,6 +250,53 @@ MAREES = {
                    couches=[('etageres', (70, 54, 42)), ('etageres', (104, 80, 60))], particules='poussiere', brume=None,
                    astre=None,
                    fragile='dalle', mobile='nacelle', rebond='bulle', tombe='goutte', zone='courant'),
+    # Chapitre 11 (S1E11 « La Marée noire ») : la baie de Corne-Rouge, ciel gris sans nuages, deux tours de garde à l'entrée,
+    # falaises, nappes d'eau noire qui glissent à contre-courant.
+    'corne_rouge': dict(id='corne_rouge', nom='La Baie de Corne-Rouge', ton='Baie fermée par des récifs · ciel gris sans nuages, tours de garde, eau noire',
+                   meca='Courant noir qui pousse vers le large + barques qui dérivent.',
+                   interieur=False, sol=(92, 70, 62), motif='pierre', acc=(99, 217, 234),
+                   dessus='herbe', dessus_c=((84, 92, 74), (116, 120, 96), (150, 152, 120)),
+                   pendant='algues', pendant_c=(46, 62, 56), plat='bois', plat_c=((104, 76, 54), (66, 48, 34), (146, 112, 82)),
+                   danger='liquide', danger_c=((14, 16, 22), (30, 34, 44), (90, 110, 130)), deco=['cailloux', 'coquillage', 'cailloux'],
+                   lueur_deco=(255, 200, 120), ciel=((96, 100, 108), (150, 150, 150)),
+                   couches=[('collines', (88, 90, 96)), ('fort_blanc', (66, 64, 70))], particules='poussiere', brume=(140, 142, 146),
+                   astre=None,
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # Les récifs et la tour de garde (séq. 3-6) : récifs noirs, balises de bronze qui bourdonnent, eau noire partout.
+    'recifs_noirs': dict(id='recifs_noirs', nom='Les Récifs de Corne-Rouge', ton='Récifs sous un jour sombre · balises de bronze, eau noire à contre-courant',
+                   meca='Courants noirs + rochers qui cèdent.',
+                   interieur=False, sol=(50, 50, 58), motif='pierre', acc=(196, 150, 80),
+                   dessus='herbe', dessus_c=((60, 70, 66), (86, 96, 88), (120, 128, 112)),
+                   pendant='algues', pendant_c=(36, 54, 48), plat='bois', plat_c=((104, 76, 54), (66, 48, 34), (146, 112, 82)),
+                   danger='liquide', danger_c=((10, 12, 18), (24, 28, 38), (80, 100, 124)), deco=['cailloux', 'coquillage', 'lanterne'],
+                   lueur_deco=(214, 170, 90), ciel=((70, 74, 84), (120, 122, 128)),
+                   couches=[('cap_ruine', (78, 80, 90)), ('collines', (40, 42, 48))], particules='poussiere', brume=(110, 114, 122),
+                   astre=None,
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # Chapitre 12 (S1E12 « La Route d'Elya ») : la Pointe-aux-Marées, rocher relié à la côte par une chaussée que la marée recouvre,
+    # au sommet une coupole de cuivre vert ; matin clair.
+    'pointe_marees': dict(id='pointe_marees', nom='La Pointe-aux-Marées', ton='Matin · chaussée à marée basse, rocher isolé, coupole de cuivre vert',
+                   meca='Chaussée que la marée recouvre + rochers glissants.',
+                   interieur=False, sol=(84, 78, 72), motif='pierre', acc=(99, 217, 234),
+                   dessus='herbe', dessus_c=((96, 120, 84), (128, 150, 100), (170, 186, 130)),
+                   pendant='algues', pendant_c=(54, 84, 70), plat='bois', plat_c=((116, 86, 60), (74, 54, 38), (160, 124, 90)),
+                   danger='liquide', danger_c=((52, 96, 120), (80, 130, 150), (180, 220, 230)), deco=['cailloux', 'coquillage', 'coquillage'],
+                   lueur_deco=(255, 210, 150), ciel=((140, 180, 212), (246, 226, 196)),
+                   couches=[('collines', (120, 140, 150)), ('coupole', (70, 120, 104))], particules='poussiere', brume=(236, 230, 220),
+                   astre=(300, 110, 26, (255, 236, 200)),
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # L'observatoire (séq. 1-5) : salle ronde sous la coupole, lunettes, sextants, cartes de marée, symboles des Veilleurs,
+    # rosace de bronze au sol ; lumière cyan quand la note tient.
+    'observatoire': dict(id='observatoire', nom="L'Observatoire", ton='Salle ronde sous la coupole · instruments, cartes de marée, rosace de bronze',
+                   meca='Anneaux de bronze qui tournent + passerelles d\'instruments.',
+                   interieur=True, sol=(96, 84, 70), motif='briques', acc=(99, 217, 234),
+                   dessus='dalle', dessus_c=((150, 120, 76), (104, 82, 52), (196, 160, 104)),
+                   pendant='racines', pendant_c=(70, 110, 96), plat='bois', plat_c=((150, 110, 60), (100, 72, 40), (196, 150, 90)),
+                   danger='liquide', danger_c=((30, 60, 80), (50, 90, 110), (130, 200, 220)), deco=['lanterne', 'cailloux', 'lanterne'],
+                   lueur_deco=(150, 230, 240), ciel=((30, 46, 56), (60, 86, 92)),
+                   couches=[('rosace', (52, 84, 78)), ('rosace', (86, 120, 104))], particules='lucioles', brume=None,
+                   astre=None,
+                   fragile='dalle', mobile='nacelle', rebond='bulle', tombe='goutte', zone='courant'),
 }
 
 
@@ -464,6 +511,30 @@ def couche(th, kind, col, li):
                 x = ex + o; d.line([(x, 22), (x + 40, h)], fill=clair, width=3); d.line([(x + 18, 22), (x + 58, h)], fill=clair, width=3)
                 for k in range(1, 14): yy = 22 + k * (h - 22) // 14; dx = (yy - 22) * 40 // (h - 22); d.line([(x + dx, yy), (x + dx + 18, yy)], fill=clair, width=2)
             W(ech)
+    elif kind == 'coupole':                  # Pointe-aux-Marées (chapitre 12) : rocher isolé, coupole de cuivre vert, chaussée
+        for i in range(2):
+            cx = i * BW // 2 + r.randrange(150, 350)
+            def cp(o, cx=cx):
+                x = cx + o; rb = h - 40
+                d.polygon([(x - 150, h), (x - 90, rb - 60), (x + 90, rb - 70), (x + 150, h)], fill=col)          # rocher
+                d.rectangle([x - 60, rb - 130, x + 60, rb - 60], fill=col)                                    # tambour
+                d.pieslice([x - 66, rb - 196, x + 66, rb - 64], 180, 360, fill=tuple(min(255, c + 30) for c in col[:3]) + (255,))  # coupole
+                d.line([(x, rb - 196), (x, rb - 214)], fill=col, width=3)
+                for k in (-36, 0, 36): d.rectangle([x + k - 6, rb - 116, x + k + 6, rb - 92], fill=(214, 200, 150, 255) if li else col)
+            W(cp)
+        d.rectangle([0, h - 34, BW, h], fill=col)                                                                # chaussée
+    elif kind == 'rosace':                   # intérieur de l'observatoire (chapitre 12) : arcs de la coupole, rosace, losanges des Veilleurs
+        clair = tuple(min(255, c + 34) for c in col[:3]) + (255,)
+        for x0 in range(0, BW, 240):
+            def ar(o, x0=x0):
+                x = x0 + o; d.rectangle([x, 60, x + 16, h], fill=col); d.arc([x, -60, x + 240, 180], 180, 360, fill=col, width=12)
+                cx, cy = x + 120, 150
+                d.ellipse([cx - 46, cy - 46, cx + 46, cy + 46], outline=clair, width=3); d.ellipse([cx - 26, cy - 26, cx + 26, cy + 26], outline=clair, width=2)
+                for a in range(0, 360, 45):
+                    t = math.radians(a); d.line([(cx, cy), (cx + 46 * math.cos(t), cy + 46 * math.sin(t))], fill=clair, width=1)
+                d.polygon([(cx, cy - 10), (cx + 7, cy), (cx, cy + 10), (cx - 7, cy)], fill=clair)        # losange des Veilleurs
+                d.line([(x + 40, h - 120), (x + 90, h - 200)], fill=clair, width=5); d.ellipse([x + 84, h - 210, x + 100, h - 194], fill=clair)  # lunette
+            W(ar)
     elif kind == 'hangar':                   # entrepôt du vieux port (chapitre 3) : poteaux, poutres, treuils et caisses empilées
         for x0 in range(0, BW, 180):
             W(lambda o, x0=x0: d.rectangle([x0 + o, 0, x0 + o + 14, h], fill=col))

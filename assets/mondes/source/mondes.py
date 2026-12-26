@@ -181,6 +181,29 @@ MAREES = {
                    couches=[('port_loin', (70, 76, 100)), ('port', (44, 48, 66))], particules='lucioles', brume=None,
                    astre=(300, 90, 22, (236, 240, 255)),
                    fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # Chapitre 8 (S1E08 « Le Marchand de souvenirs ») : le Marché des Lanternes, une cinquantaine de barques reliées par des
+    # passerelles de planches, étals sous des toiles, lanternes de couleur, fioles sonores ; il change de place chaque nuit.
+    'lanternes': dict(id='lanternes', nom='Le Marché des Lanternes', ton='Marché flottant la nuit · barques reliées, toiles, lanternes de couleur, fioles qui chantent',
+                   meca='Barques qui tanguent (plates-formes mobiles) + passerelles de planches qui cèdent.',
+                   interieur=False, sol=(112, 80, 54), motif='briques', acc=(120, 200, 255),
+                   dessus='dalle', dessus_c=((150, 112, 76), (96, 68, 46), (186, 146, 104)),
+                   pendant='algues', pendant_c=(40, 66, 64), plat='bois', plat_c=((128, 92, 62), (82, 58, 40), (176, 134, 92)),
+                   danger='liquide', danger_c=((10, 16, 34), (26, 36, 64), (120, 150, 210)), deco=['lanterne', 'lanterne', 'coquillage'],
+                   lueur_deco=(255, 170, 120), ciel=((12, 14, 36), (50, 40, 80)),
+                   couches=[('barques_lanternes', (54, 50, 88)), ('barques_lanternes', (34, 30, 58))], particules='lucioles', brume=None,
+                   astre=None,
+                   fragile='dalle', mobile='radeau', rebond='bulle', tombe='goutte', zone='courant'),
+    # La cale du Courtier (séq. 4-5) : des milliers de fioles reliées par des tubes de verre, sous la plus grande barque.
+    'cale_courtier': dict(id='cale_courtier', nom='La Cale du Courtier', ton='Cale de bois sous la grande barque · étagères de fioles, tubes de verre, eau noire qui tourne',
+                   meca='Fioles qui tombent des étagères + planches qui cèdent sur l\'eau noire.',
+                   interieur=True, sol=(92, 64, 46), motif='briques', acc=(120, 200, 255),
+                   dessus='dalle', dessus_c=((124, 90, 64), (78, 54, 38), (160, 122, 88)),
+                   pendant='racines', pendant_c=(60, 46, 36), plat='bois', plat_c=((120, 86, 58), (76, 54, 38), (164, 124, 86)),
+                   danger='liquide', danger_c=((8, 10, 20), (22, 26, 44), (100, 140, 200)), deco=['lanterne', 'cailloux', 'lanterne'],
+                   lueur_deco=(140, 200, 255), ciel=((20, 16, 20), (44, 34, 34)),
+                   couches=[('piliers', (44, 34, 30)), ('hangar', (60, 46, 40))], particules='bulles', brume=None,
+                   astre=None,
+                   fragile='dalle', mobile='nacelle', rebond='bulle', tombe='goutte', zone='courant'),
 }
 
 
@@ -477,6 +500,26 @@ def couche(th, kind, col, li):
                     mx = x + ew * (0.35 + 0.3 * k); d.line([(mx, sol - 40), (mx + inc * 3, sol - 170 + k * 30)], fill=col, width=5)
                     d.line([(mx - 30 + inc, sol - 120 + k * 30), (mx + 34 + inc * 2, sol - 128 + k * 30)], fill=col, width=3)
             W(ep)
+    elif kind == 'barques_lanternes':
+        # Marché des Lanternes (S1E08) : barques reliées par des passerelles, étals sous des toiles, lanternes de couleur
+        sol = base + 30; d.rectangle([0, sol, BW, h], fill=col)
+        teintes = [(255, 120, 90), (255, 200, 90), (120, 220, 160), (110, 170, 255), (220, 120, 230)]
+        n = 9 - li * 2; pas = BW // n
+        for i in range(n):
+            bx = i * pas + r.randrange(0, pas // 3); bw = r.randrange(int(pas * .55), int(pas * .8)); tente = r.random() < .7
+            lan = [(r.randrange(bw), r.choice(teintes)) for _ in range(3 + li)]
+            def ba(o, bx=bx, bw=bw, tente=tente, lan=lan):
+                x = bx + o
+                d.polygon([(x, sol - 24), (x + bw, sol - 24), (x + bw - 14, sol + 4), (x + 14, sol + 4)], fill=col)
+                if tente:
+                    d.polygon([(x + 12, sol - 24), (x + bw // 2, sol - 90 - li * 16), (x + bw - 12, sol - 24)], fill=col)
+                else:
+                    d.line([(x + bw // 2, sol - 18), (x + bw // 2, sol - 90)], fill=col, width=4)
+                d.line([(x + bw, sol - 16), (x + pas - bw + bw, sol - 14)], fill=col, width=3)      # passerelle vers la suivante
+                for lx, c in lan:                                                                    # fil de lanternes
+                    yy = sol - 30 - li * 6 - int(6 * math.sin(lx / 18))
+                    d.ellipse([x + lx - 3, yy - 4, x + lx + 3, yy + 4], fill=(*c, 255))
+            W(ba)
     elif kind == 'cap_ruine':
         # rochers noirs en dents de scie, tour du phare effondrée sur le plus haut (couche du fond seulement)
         pts = []

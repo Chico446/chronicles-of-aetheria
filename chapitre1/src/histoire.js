@@ -712,6 +712,84 @@ COA.SCENES = {
     { qui: NI, texte: 'Vu quoi ? Il n\'y avait rien.', cote: 'droite' },
     { qui: NA, texte: 'En mer, Lysa travaille dans son carnet. Derrière le dessin de Nima, une ombre miniature est apparue à l\'encre. Personne ne l\'a dessinée.' }
   ],
+  /* ---------- Chapitre 8 « Le Marchand de souvenirs » (S1E08) : répliques du script dialogué (Claude Doc du 20/12), mot pour mot ;
+     didascalies du narrateur condensées. Propositions à valider côté vidéo : Marché des Lanternes, fioles sonores, Aube, le Siphon. ---------- */
+  'c8_marche:avant': [
+    { qui: NA, texte: 'Tout ce qui se perd finit par se vendre quelque part.' },
+    { qui: NA, texte: 'Le groupe navigue sur un petit voilier loué. Le soleil se couche. D’un coup, au loin, des dizaines de lanternes de couleur s’allument sur l’eau.' },
+    { qui: 'Brann', texte: 'Le Marché des Lanternes. Je croyais qu’il n’existait plus.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Il n’est sur aucune carte.', cote: 'droite' },
+    { qui: 'Brann', texte: 'C’est le principe.', cote: 'droite' }
+  ],
+  'c8_marche:apres': [
+    { qui: NA, texte: 'Une cinquantaine de barques attachées entre elles par des passerelles de planches. On y vend des objets ordinaires mais chargés d’émotion : une bague de fiançailles, une poupée, une lettre jamais envoyée. Et surtout, des fioles sonores alignées par centaines, où tourbillonnent des lueurs.' },
+    { qui: NA, texte: 'Un client approche une fiole de son oreille. Il ferme les yeux et sourit.' },
+    { qui: 'Client', texte: 'La mer à Port-Aurore, le matin de mes noces… Je la prends.', cote: 'droite' },
+    { qui: NI, texte: 'Ça sent les gens, ici. Beaucoup de gens qui ne sont pas là.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Je cherche une carte ancienne. Quelqu’un vend forcément des cartes, ici.', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren ne l’écoute plus. Il regarde les fioles. Elles chantent toutes un peu.' },
+    { qui: NA, texte: 'Au centre du marché, la plus grande barque, couverte de velours. Le Courtier, élégant, gants de soie, monocle teinté, trône derrière un comptoir de fioles rangées par couleur.' },
+    { qui: 'Le Courtier', texte: 'Kaïren Sol. Le porteur de la cloche. Tout le monde parle de toi, sur l’eau.', cote: 'droite' },
+    { qui: K, texte: 'C’est flatteur. Et un peu inquiétant.' },
+    { qui: 'Le Courtier', texte: 'On dit que la cloche t’a pris quelque chose. Une voix.', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren se raidit. Brann pose la main sur son épaule.' },
+    { qui: 'Le Courtier', texte: 'Je ne vends que des souvenirs authentiques. Récupérés auprès d’âmes consentantes, qui n’en ont plus besoin.', cote: 'droite' },
+    { qui: NA, texte: 'Il sort d’un tiroir une fiole à la lueur bleu pâle.' },
+    { qui: 'Le Courtier', texte: 'Une voix de jeune femme. Brèche-Lune, il y a environ six ans. Presque intacte. Elle appelle quelqu’un depuis un quai.', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren tend la main malgré lui.' },
+    { qui: K, texte: 'Qui… qui l’a donnée ?' },
+    { qui: 'Le Courtier', texte: 'Le nom du donneur ne fait pas partie de la vente. La discrétion, c’est ce qui rend mon commerce possible.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Ou ce qui le rend illégal.', cote: 'droite' },
+    { qui: 'Le Courtier', texte: 'Olt. On m’avait prévenu que vous étiez de mauvaise compagnie.', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren approche la fiole de son oreille. Une voix de femme, lointaine, rieuse, qui appelle : « … ren ! » Il ferme les yeux. Son visage se défait.' },
+    { qui: K, texte: 'Je ne sais pas si c’est elle. Je ne sais plus à quoi elle ressemblait.' },
+    { qui: 'Le Courtier', texte: 'C’est justement pour ça que je te la vends.', cote: 'droite' }
+  ],
+  'c8_etals:apres': [
+    { qui: NA, texte: 'Pendant ce temps, Lysa fouille les étals de cartes. Elle tombe sur un carton de contrats posés sous une caisse de fioles. Une jeune vendeuse, Aube, cheveux tressés, regard un peu vide, range des fioles à côté.' },
+    { qui: 'Lysa', texte: 'Ces contrats… Ils sont signés de personnes vivantes. « Cède le souvenir de sa première maison en remboursement d’une dette de quarante pièces. »', cote: 'droite' },
+    { qui: 'Aube', texte: 'C’est normal. Moi aussi, j’ai signé.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Qu’est-ce que vous avez vendu ?', cote: 'droite' },
+    { qui: 'Aube', texte: 'Je ne sais plus. C’est le principe.', cote: 'droite' },
+    { qui: NA, texte: 'Sur un contrat, deux signatures sont tracées de la même main. Le sceau est un faux grossier. Et dans la marge, un petit symbole géométrique, à moitié effacé.' },
+    { qui: NI, texte: 'Ces fioles-là ne viennent pas des morts. Elles sont encore tièdes. Elles appartiennent à quelqu’un qui vit.', cote: 'droite' },
+    { qui: NA, texte: 'Lysa ne l’entend pas, mais elle arrive à la même conclusion seule. Brann aperçoit le symbole dans la marge. Son visage se ferme.' },
+    { qui: 'Brann', texte: 'C’est un tampon de réquisition des Veilleurs. Ancien modèle.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Les Veilleurs achètent ici ?', cote: 'droite' },
+    { qui: 'Brann', texte: 'Ou ils fournissent.', cote: 'droite' }
+  ],
+  'c8_cale:avant': [
+    { qui: NA, texte: 'L’eau entre les barques se met à tourner. Lentement, puis vite. Un tourbillon d’eau noire se forme sous la barque du Courtier : le Siphon, un Noyé sans visage, une bouche d’eau qui aspire.' },
+    { qui: NA, texte: 'Les fioles se mettent à trembler sur les étals. L’une se brise. La lumière qui en sort est aspirée par le tourbillon. Puis dix. Puis cent. Un vieux marchand crie le prénom d’une femme qu’il n’a jamais connue.' },
+    { qui: 'Lysa', texte: 'Les souvenirs se mélangent ! Les gens attrapent ceux des autres !', cote: 'droite' },
+    { qui: 'Le Courtier', texte: 'Mon stock ! Faites quelque chose !', cote: 'droite' },
+    { qui: NA, texte: 'Brann plante son ancre dans la plus grosse barque. Le Poids : les barques voisines s’immobilisent, le marché arrête de tanguer.' },
+    { qui: 'Brann', texte: 'Lysa, le stockage ! D’où viennent toutes ces fioles ?', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Là ! La cale du Courtier ! Il y en a des milliers, reliées par des tubes de verre !', cote: 'droite' }
+  ],
+  'c8_cale:apres': [
+    { qui: NA, texte: 'Kaïren tient toujours la fiole bleue dans son poing. Elle vibre. Le tourbillon l’appelle. À côté de lui, Aube est tombée à genoux.' },
+    { qui: 'Aube', texte: 'Comment je m’appelle ? Je m’appelle… Je…', cote: 'droite' },
+    { qui: NI, texte: 'Kaïren ! Elle est en train de se défaire !', cote: 'droite' },
+    { qui: NA, texte: 'Kaïren regarde la fiole. Il regarde Aube. Une seconde, interminable. Il ouvre la main. La fiole tombe. Elle se brise sur les planches, et la voix bleue est aspirée dans le tourbillon. Il ne la regarde pas partir.' },
+    { qui: K, texte: 'Regarde-moi. Tu t’appelles Aube. Tu vends des fioles. Tu ranges les bleues à gauche, je t’ai vue faire.' },
+    { qui: 'Aube', texte: 'Aube… Les bleues à gauche.', cote: 'droite' }
+  ],
+  'c8_barque:apres': [
+    { qui: NA, texte: 'Lysa coupe les tubes de verre avec la pince de sa trousse, un par un, et ferme une grande vanne de cuivre. Les fioles cessent de s’ouvrir. Privé de nourriture, le tourbillon ralentit, puis s’effondre sur lui-même et redevient de l’eau.' },
+    { qui: NA, texte: 'Le marché est dévasté. Des lanternes flottent, éteintes. Aube est assise, une couverture sur les épaules. Elle se répète son nom à voix basse. La barque du Courtier s’éloigne déjà dans la brume, à la rame.' },
+    { qui: 'Brann', texte: 'Il s’en va.', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Qu’il s’en aille. J’ai ce qu’il me faut.', cote: 'droite' },
+    { qui: NA, texte: 'Elle montre une carte roulée, récupérée dans la cale, et les contrats. Le groupe repart. Kaïren est assis à l’arrière, seul. Il regarde sa main vide. Nima vient s’asseoir à côté de lui.' },
+    { qui: NI, texte: 'Tu aurais pu la garder. Personne ne t’aurait rien dit.', cote: 'droite' },
+    { qui: K, texte: 'Ce n’était pas elle. Même si c’était sa voix, ce n’était pas elle. C’était un morceau de quelqu’un, vendu par quelqu’un d’autre.' },
+    { qui: K, texte: 'Je veux la retrouver, elle. Pas l’acheter en pièces détachées.' },
+    { qui: NA, texte: 'Nima ne dit rien. Elle pose sa tête contre son épaule, sans poids. À l’avant, Brann demande à Lysa :' },
+    { qui: 'Brann', texte: 'Il t’a dit quelque chose ? Sur la fiole ?', cote: 'droite' },
+    { qui: 'Lysa', texte: 'Non. Et je ne lui demanderai pas.', cote: 'droite' },
+    { qui: NA, texte: 'Lysa déroule la carte du Courtier sur le pont. Kaïren pose la cloche à côté. Les lignes cyan se superposent au papier : un réseau de postes de veille, reliés par des traits fins, qui convergent tous vers le Port-Originel.' },
+    { qui: 'Brann', texte: 'Les anciens postes de veille. On m’a dit qu’ils avaient tous été démolis.', cote: 'droite' }
+  ],
   // Souvenirs d'Elya (fragments de mémoire du niveau 1) : textes du projet vidéo (LIAISON 22/12), à garder tels quels.
   'souvenir:c1_quai-rune1': [
     { qui: 'Souvenir d\'Elya', texte: 'Elya recoud l\'accroc de ma veste, assise sur le ponton. « Encore un trésor ? Rapporte-moi plutôt ta peau en entier, Kaïren. »' }

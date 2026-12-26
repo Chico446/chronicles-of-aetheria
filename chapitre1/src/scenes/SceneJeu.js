@@ -380,7 +380,7 @@
       for (let tx = x1; tx <= x2; tx++) for (let ty = y1; ty <= y2; ty++) {
         const v = at(tx, ty);
         if (v === 3 && k.y + k.h > ty * T + 14) { this.causeCoup = 'Piques'; this.hurt(k, k.x + k.w / 2 - k.face * 8, -420); b.setVelocity(k.vx, k.vy); }
-        if (v === 4) { const z = this.secrets.find(z => tx >= z.B.tx1 && tx <= z.B.tx2 && ty >= z.B.ty1 && ty <= z.B.ty2); if (z && !z.rev) { z.rev = true; COA.SFX.secret(); COA.ui.toast('Passage secret découvert !', true); } }
+        if (v === 4) { const z = this.secrets.find(z => tx >= z.B.tx1 && tx <= z.B.tx2 && ty >= z.B.ty1 && ty <= z.B.ty2); if (z && !z.rev && !z.solide) { z.rev = true; COA.SFX.secret(); COA.ui.toast('Passage secret découvert !', true); } }
       }
       if (k.dead) return;
       b.setVelocity(k.vx + (k.porteVx || 0), k.vy + (k.porteVy || 0));
@@ -629,7 +629,7 @@
       const visSecret = (COA.infoNiveau(this.niv.cle) || {}).secretVisuel;   // chapitre 1 : objets du port, ni fond sombre ni halo cyan
       for (const z of this.secrets) {
         const B = z.B;
-        if (inView(B.x, 200) && !visSecret) { pd.fillStyle = 'rgba(12,8,6,.9)'; pd.fillRect(B.x, B.y, B.w, B.h); Hl.ajoute(B.x + B.w / 2, B.y + B.h - 20, 70, C.CY, 0.12, D.DECOR_HALO); }
+        if (inView(B.x, 200) && !visSecret && COA.R.SECRETS_OBJETS) { pd.fillStyle = 'rgba(12,8,6,.9)'; pd.fillRect(B.x, B.y, B.w, B.h); Hl.ajoute(B.x + B.w / 2, B.y + B.h - 20, 70, C.CY, 0.12, D.DECOR_HALO); }
         z.img.setAlpha(z.a).setVisible(z.a > 0.01);
       }
 

@@ -192,7 +192,8 @@
         }
       }
       const B = { x: x1 * T, y: y1 * T, w: (x2 - x1 + 1) * T, h: (y2 - y1 + 1) * T, tx1: x1, tx2: x2, ty1: y1, ty2: y2, key: 'fauxmur-' + niv.cle + '-' + zones.length };
-      const vis = (COA.infoNiveau && (COA.infoNiveau(niv.cle) || {}).secretVisuel) || null;
+      // 26/12, okba : les caisses / barques trahissaient la cachette -> faux murs dessinés comme le terrain (src/scenes/secrets.js)
+      const vis = COA.R.SECRETS_OBJETS ? ((COA.infoNiveau && (COA.infoNiveau(niv.cle) || {}).secretVisuel) || null) : null;
       if (!scene.textures.exists(B.key)) {
         const c = toile(B.w * RS, B.h * RS), g = c.getContext('2d'), img = imgTuiles(scene);
         g.setTransform(RS, 0, 0, RS, -B.x * RS, -B.y * RS);

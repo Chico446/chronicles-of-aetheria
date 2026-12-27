@@ -1,7 +1,7 @@
 """Le Siphon (S1E08 « Le Marchand de souvenirs »), boss du chapitre 8.
-REF validée côté vidéo (siphon_ref_v1.png, sur le Mac d'okba) PAS ENCORE VUE côté jeu au 26/12 (Mac hors ligne).
-Dessiné d'après sa description : tourbillon d'eau noire d'environ 5 m, sans visage ni corps, lueur bleu glacé au fond ;
-script : « une bouche d'eau qui aspire », attiré par les fioles. À recaler sur la REF dès que le Mac est joignable.
+Recalé le 27/12 sur REF_VALIDEES/siphon/siphon_ref_v1.png : trombe d'eau noire-ardoise ~5 m, sans visage ni corps,
+crête d'écume claire, œil bleu glacé au cœur du tourbillon et lueur à la pointe, volutes violettes qui s'élèvent,
+planches et éclats de verre pris dans la spirale. Script : « une bouche d'eau qui aspire », attiré par les fioles.
 Feuille 128 px, pieds rangée 125 : 0-1 repos (il tourne), 2 annonce, 3 attaque (il s'ouvre et aspire),
 4 épuisé (affaissé, lueur à nu), 5 vaincu (redevenu de l'eau). Projectile « fiole » 16 px (4 images)."""
 import sys, os, math, random
@@ -9,7 +9,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from px import Spr
 from PIL import Image
 
-NO, NOd, NOm, NOl = (16, 20, 32), (8, 10, 18), (40, 54, 84), (96, 128, 176)
+NO, NOd, NOm, NOl = (34, 38, 50), (16, 18, 26), (70, 78, 96), (138, 150, 172)
+VIO, VIOc = (150, 128, 222), (206, 192, 250)
+BOIS, BOISd = (150, 104, 62), (98, 64, 38)
 EC = (200, 226, 250)
 GL, GLc, GLo = (90, 170, 235), (200, 240, 255), (50, 110, 170)
 RED, REDc = (255, 80, 70), (255, 190, 170)
@@ -38,6 +40,34 @@ def entonnoir(s, haut, larg_h, larg_b, ph, cx=64, vague=3.0):
     for k in range(-int(larg_h) + 4, int(larg_h) - 4, 6):
         s.px(cx + k + int(ph * 3) % 6, y0 + (0 if (k // 6) % 2 else 1), EC)
     s.ell(cx, F - 1, int(larg_b) + 14, 2, NOm); s.line(cx - larg_b - 12, F - 1, cx - larg_b - 4, F - 1, EC); s.line(cx + larg_b + 4, F - 1, cx + larg_b + 12, F - 1, EC)
+    # crête d'écume déchiquetée autour de la bouche
+    for k in range(-int(larg_h), int(larg_h) + 1, 3):
+        h = 1 + int(abs(math.sin(k * 0.7 + ph * 4)) * 3)
+        s.line(cx + k, y0 - h + 2, cx + k, y0 + 1, EC if (k // 3) % 3 else NOl)
+
+
+def debris(s, haut, larg_h, ph, cx=64, n=7):
+    """planches et éclats de verre pris dans la spirale (REF)"""
+    y0 = F - haut
+    for i in range(n):
+        t = ((i + 0.5) / n + ph * 0.07) % 1.0
+        t = 0.08 + t * 0.7
+        y = int(y0 + t * haut); w = larg_h * (1 - t) ** 1.25 + 9 * t
+        x = int(cx + math.sin(i * 2.3 + ph * 2) * w * 0.75)
+        if i % 3 == 2:
+            s.px(x, y, VERl); s.px(x + 1, y - 1, VER)
+        else:
+            d = 1 if i % 2 else -1
+            s.line(x - 3, y - d, x + 3, y + d, BOIS, 2); s.line(x - 3, y - d + 1, x + 3, y + d + 1, BOISd)
+
+
+def volutes(s, cx, y0, larg, ph):
+    """volutes violettes qui montent de la bouche (REF)"""
+    for j, dx in enumerate((-larg * 0.7, -larg * 0.25, larg * 0.3, larg * 0.75)):
+        x0 = cx + dx
+        for k in range(14):
+            y = y0 - 2 - k; x = x0 + math.sin(k * 0.5 + ph * 3 + j) * 3
+            s.px(int(x), int(y), VIOc if k % 5 == 0 else VIO, fx=True)
 
 
 def lueur(s, x, y, r, c=GL, cc=GLc):
@@ -60,13 +90,17 @@ def siphon(etat):
         return s.image()
     if etat == 'epuise':          # privé de fioles : il s'effondre sur lui-même
         entonnoir(s, 46, 34, 16, 0.7, vague=2)
+        debris(s, 46, 34, 0.7, n=4)
         s.outline(); lueur(s, 64, F - 12, 9)
         gouttes(s, r, 10, haut=60, larg=36)
         return s.image()
     ph = {'repos0': 0.0, 'repos1': 1.0, 'annonce': 0.5, 'attaque': 1.6}[etat]
     larg = 56 if etat == 'attaque' else 50
-    entonnoir(s, 116, larg, 9, ph)
+    entonnoir(s, 112, larg, 9, ph)
+    debris(s, 112, larg, ph)
     s.outline()
+    lueur(s, 64, F - 104, 5, GL, GLc)                       # œil du tourbillon, bleu glacé
+    volutes(s, 64, F - 112, larg, ph)
     an = etat == 'annonce'
     lueur(s, 64, F - 14, 6 if not an else 7, RED if an else GL, REDc if an else GLc)
     if etat == 'attaque':         # la bouche s'ouvre en haut : l'air est aspiré

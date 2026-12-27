@@ -57,6 +57,7 @@ def noye(ph=0, agrippe=False):
 
 # ============================ LE COLLECTEUR ============================
 BO, BOd, BOl, BOn = (124, 90, 60), (80, 56, 38), (168, 128, 88), (52, 36, 26)   # bois
+VIS = (192, 154, 108)                                                          # visage de la figure de proue (bois clair)
 CH, CHd = (128, 132, 138), (74, 76, 84)                                        # chaînes
 VO, VOd = (226, 216, 190), (168, 158, 134)                                     # voile
 VI = (141, 122, 215)                                                           # aura violette
@@ -140,19 +141,28 @@ def collecteur(etat):
     s.ell(64, 66 + dy, r + 2, r + 2, (70, 150, 220)); s.ell(64, 66 + dy, r, r, NOY); s.ell(63, 65 + dy, max(2, r // 2), max(2, r // 2), NOYc)
     # épaules : deux épaves
     navire(s, 14, 36 + dy, 40, -1, 2); navire(s, 74, 34 + dy, 42, 1, 2)
-    # tête : figure de proue fissurée, regard triste (vers la droite)
-    hx, hy = 70, 30 + dy
-    s.poly([(hx - 8, hy - 10), (hx + 2, hy - 13), (hx + 9, hy - 6), (hx + 9, hy + 8), (hx + 2, hy + 13), (hx - 6, hy + 10)], BOl)
-    s.poly([(hx - 10, hy - 12), (hx + 2, hy - 14), (hx - 2, hy - 8), (hx - 8, hy + 14), (hx - 12, hy + 4)], BO)   # chevelure de bois
-    s.line(hx - 4, hy - 9, hx - 7, hy + 12, BOd)
-    s.line(hx + 4, hy - 11, hx + 2, hy - 2, BOn)                                    # fissure
+    # tête : figure de proue triste (vidéo E01, images I58 / I65 / I69, vues le 27/12) : visage de bois clair
+    # vu de face, longue chevelure de bois séparée au milieu qui tombe sur les épaules, sourcils relevés
+    # au milieu, regard baissé, traces de larmes, bouche tombante ; posée au centre entre les deux épaves.
+    hx, hy = 64, 28 + dy
+    s.poly([(hx - 11, hy - 10), (hx - 4, hy - 15), (hx + 4, hy - 15), (hx + 11, hy - 10),
+            (hx + 13, hy + 18), (hx + 7, hy + 20), (hx - 7, hy + 20), (hx - 13, hy + 18)], BO)    # chevelure
+    for x in (hx - 10, hx - 7, hx + 7, hx + 10): s.line(x, hy - 6, x + (1 if x > hx else -1), hy + 18, BOd)
+    s.line(hx, hy - 14, hx, hy - 9, BOd)                                                          # raie au milieu
+    s.poly([(hx - 6, hy - 9), (hx + 6, hy - 9), (hx + 7, hy + 4), (hx + 4, hy + 11), (hx - 4, hy + 11), (hx - 7, hy + 4)], VIS)   # visage
+    s.line(hx - 6, hy - 9, hx - 1, hy - 12, BO); s.line(hx + 6, hy - 9, hx + 1, hy - 12, BO)        # mèches sur le front
+    s.line(hx - 6, hy - 1, hx - 2, hy - 3, BOd); s.line(hx + 6, hy - 1, hx + 2, hy - 3, BOd)       # sourcils tristes
     col = RED if (an or at) else (200, 230, 255)
     if ouvert:
-        s.line(hx, hy - 1, hx + 3, hy - 1, BOn); s.line(hx + 5, hy - 1, hx + 8, hy - 1, BOn)
+        s.line(hx - 5, hy + 1, hx - 2, hy + 1, BOn); s.line(hx + 2, hy + 1, hx + 5, hy + 1, BOn)
     else:
-        s.line(hx, hy - 3, hx + 3, hy - 2, BOd); s.line(hx + 5, hy - 2, hx + 8, hy - 3, BOd)   # sourcils tristes
-        s.px(hx + 1, hy - 1, col); s.px(hx + 2, hy - 1, col); s.px(hx + 6, hy - 1, col); s.px(hx + 7, hy - 1, col)
-    s.line(hx + 2, hy + 7, hx + 7, hy + 6, BOd)
+        s.line(hx - 5, hy + 1, hx - 2, hy + 1, BOn); s.line(hx + 2, hy + 1, hx + 5, hy + 1, BOn)   # paupières lourdes
+        s.px(hx - 4, hy + 2, col); s.px(hx - 3, hy + 2, col); s.px(hx + 3, hy + 2, col); s.px(hx + 4, hy + 2, col)
+    s.line(hx - 4, hy + 3, hx - 4, hy + 8, BOd); s.line(hx + 4, hy + 3, hx + 5, hy + 8, BOd)       # traces de larmes
+    s.line(hx, hy + 2, hx, hy + 5, BO)                                                            # nez
+    s.line(hx - 2, hy + 8, hx + 2, hy + 8, BOn); s.px(hx - 3, hy + 9, BOn); s.px(hx + 3, hy + 9, BOn)   # bouche tombante
+    s.line(hx + 3, hy - 8, hx + 1, hy - 2, BOn)                                                   # fissure
+    s.poly([(hx - 14, hy + 15), (hx - 4, hy + 13), (hx, hy + 17), (hx + 4, hy + 13), (hx + 14, hy + 15), (hx + 10, hy + 20), (hx - 10, hy + 20)], VO)   # voile nouée au cou
     # bras avant
     if at:   # balayage : bras tendu vers l'avant au ras du sol, chaîne qui fouette
         s.line(90, 52 + dy, 106, 80, BO, 7); s.line(106, 80, 120, 104, BO, 6)
@@ -170,7 +180,7 @@ def collecteur(etat):
     for x, y in ((34, 44), (94, 42), (30, 70), (98, 66), (36, 96), (92, 96), (64, 20)):
         s.px(x, y + dy, VI, fx=True); s.px(x + 1, y + dy + 2, VI, fx=True)
     if ouvert: s.ell(64, 66 + dy, 3, 3, (255, 255, 255), fx=True)
-    if an: s.ell(hx + 4, hy - 1, 1, 1, (255, 200, 200), fx=True)
+    if an: s.ell(hx - 3, hy + 2, 1, 1, (255, 200, 200), fx=True); s.ell(hx + 4, hy + 2, 1, 1, (255, 200, 200), fx=True)
     return s.image()
 
 
@@ -213,21 +223,34 @@ def homme_de_main(ph=0):
 # Veilleur de garde (S1E10, poste de Salvaire) : REF des Veilleurs pas vue côté jeu au 26/12 ; d'après le canon reçu du projet
 # vidéo : long manteau bleu marine à liserés dorés, ceinture de cuir brun, insigne en LOSANGE (jamais une étoile), tête nue.
 VG_M, VG_Md, VG_Or = (38, 48, 84), (24, 30, 56), (206, 168, 84)
-VG_C, VG_S, VG_Ch = (110, 74, 44), (222, 178, 140), (60, 44, 34)
+VG_C, VG_S, VG_Ch = (96, 62, 40), (222, 178, 140), (60, 44, 34)
+VG_A, VG_Ad, VG_Al = (132, 138, 148), (86, 92, 102), (186, 192, 200)     # acier : casque, épaulières, brassards
+VG_N = (28, 28, 34)                                                     # pantalon noir
 
 
 def veilleur_garde(ph=0):
+    """Veilleur de garde (S1E10), d'après REF_VALIDEES/veilleurs/veilleurs_ref_v1.png (vue le 27/12) :
+    long manteau bleu marine à liserés dorés, épaulières et brassards d'acier, casque d'acier rond,
+    insigne en LOSANGE sur la poitrine, ceinture de cuir à sacoche, pantalon noir, bottes brunes."""
     s = Spr(48, 48); P = 45; b = [0, 1, 0, 1][ph]; pas = [0, 3, 0, -3][ph]
-    s.line(22, P - 10, 21 - pas, P - 1, VG_Md, 3); s.line(26, P - 10, 27 + pas, P - 1, VG_M, 3)
-    s.rect(18 - pas, P - 2, 23 - pas, P, VG_C); s.rect(25 + pas, P - 2, 30 + pas, P, VG_C)                # bottes brunes
-    s.poly([(18, P - 28 + b), (31, P - 28 + b), (33, P - 7), (16, P - 7)], VG_M)                           # long manteau
-    s.line(17, P - 8, 32, P - 8, VG_Or); s.line(24, P - 27 + b, 24, P - 8, VG_Or)                          # liserés dorés
-    s.rect(17, P - 17 + b, 32, P - 16 + b, VG_C)                                                            # ceinture de cuir
-    for dy, w in ((-2, 0), (-1, 1), (0, 2), (1, 1), (2, 0)): s.line(28 - w, P - 23 + b + dy, 28 + w, P - 23 + b + dy, (240, 236, 220))        # insigne en losange
-    s.rect(21, P - 34 + b, 29, P - 28 + b, VG_S); s.rect(20, P - 36 + b, 29, P - 34 + b, VG_Ch)              # visage, cheveux courts
+    s.line(22, P - 10, 21 - pas, P - 4, VG_N, 3); s.line(26, P - 10, 27 + pas, P - 4, VG_N, 3)
+    s.rect(18 - pas, P - 5, 23 - pas, P, VG_C); s.rect(25 + pas, P - 5, 30 + pas, P, VG_C)                # hautes bottes brunes
+    s.poly([(18, P - 28 + b), (31, P - 28 + b), (33, P - 8), (16, P - 8)], VG_M)                           # long manteau
+    s.line(16, P - 8, 33, P - 8, VG_Or); s.line(25, P - 27 + b, 25, P - 9, VG_Or)                          # liserés dorés
+    s.line(20, P - 12, 22, P - 10, VG_Or); s.line(28, P - 12, 30, P - 10, VG_Or)                          # motif doré du bas
+    s.rect(17, P - 17 + b, 32, P - 16 + b, VG_C); s.rect(19, P - 16 + b, 22, P - 13 + b, VG_C)            # ceinture, sacoche
+    s.px(25, P - 17 + b, VG_Al)
+    for dy, w in ((-2, 0), (-1, 1), (0, 2), (1, 1), (2, 0)):                                              # insigne en LOSANGE (contour doré)
+        s.px(29 - w, P - 23 + b + dy, VG_Or); s.px(29 + w, P - 23 + b + dy, VG_Or)
+    s.rect(22, P - 34 + b, 29, P - 28 + b, VG_S); s.rect(22, P - 30 + b, 23, P - 28 + b, VG_Ch)           # visage
     s.px(27, P - 32 + b, (30, 24, 24))
+    s.rect(20, P - 37 + b, 30, P - 34 + b, VG_A); s.line(19, P - 33 + b, 31, P - 33 + b, VG_Ad)           # casque d'acier à bord
+    s.line(21, P - 37 + b, 29, P - 37 + b, VG_Al); s.px(25, P - 35 + b, VG_Or)
     a = [0, 1, 0, -1][ph]
-    s.line(19, P - 26 + b, 16, P - 16 + a, VG_Md, 3); s.line(30, P - 26 + b, 34, P - 18 - a, VG_M, 3)        # bras
+    s.line(19, P - 26 + b, 16, P - 16 + a, VG_Md, 3); s.line(17, P - 20 + a, 16, P - 16 + a, VG_Ad, 3)   # bras, brassards
+    s.line(30, P - 26 + b, 34, P - 18 - a, VG_M, 3); s.line(33, P - 21 - a, 34, P - 18 - a, VG_A, 3)
+    s.rect(17, P - 29 + b, 21, P - 26 + b, VG_Ad); s.rect(28, P - 29 + b, 32, P - 26 + b, VG_A)          # épaulières
+    s.line(28, P - 29 + b, 32, P - 29 + b, VG_Al)
     s.line(36, P - 34 - a, 33, P - 4 - a, (120, 96, 64), 2); s.px(36, P - 35 - a, VG_Or)                     # bâton de garde
     s.outline()
     return s.image()

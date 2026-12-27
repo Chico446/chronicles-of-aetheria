@@ -136,7 +136,7 @@ COA.SCENES = {
     { qui: K, texte: 'Attends. Sa voix. Elle avait quelle voix ?' },
     { qui: K, texte: 'Je l\'entendais encore il y a une minute. Je l\'entendais depuis six ans…' },
     { qui: NI, texte: 'La cloche prend toujours quelque chose. Je suis désolée.', cote: 'droite' },
-    { qui: NA, texte: 'La cloche, posée dans le sable, vibre seule. Ses ondes dessinent dans l\'air des lignes cyan lumineuses : des côtes, des courants, des îles qu\'aucune carte ne montre. Au centre, un point qui pulse.' },
+    { qui: NA, texte: 'La cloche, posée dans le sable, vibre seule. Ses ondes dessinent dans l\'air des lignes cyan lumineuses : des côtes, des courants, des îles qu\'aucune carte ne montre. Au centre, un point qui pulse.', vignette: () => COA.vignette && COA.vignette('cloche-sable') },
     { qui: NI, texte: 'Ce signe… je le connais.', cote: 'droite' },
     { qui: K, texte: 'C\'est quoi ?' },
     { qui: NI, texte: 'Je ne sais pas. Je ne sais plus.', cote: 'droite' },
@@ -145,7 +145,7 @@ COA.SCENES = {
     { qui: DA, texte: 'Nulle part où un vivant devrait aller. Ce lieu pourrait détruire bien plus qu\'un port. Rends-moi cette cloche, et oublie tout ça.', cote: 'droite' },
     { qui: K, texte: 'Oublier, j\'ai déjà commencé. Sans vous demander votre avis.' },
     { qui: K, texte: 'Si ce port sait quelque chose sur ma sœur, j\'irai.' },
-    { qui: 'Voix inconnue', texte: 'La cloche a choisi son héritier.', cote: 'droite' }
+    { qui: 'Voix inconnue', texte: 'La cloche a choisi son héritier.', cote: 'droite', vignette: () => COA.vignette && COA.vignette('abysses') }
   ],
   /* ---------- Chapitre 2 « Le Prix du Retour » (S1E02) : répliques du script dialogué (Claude Doc du 20/12), mot pour mot.
      Les didascalies deviennent des lignes du narrateur. Aucune image de l'épisode n'existe encore. ---------- */
@@ -1111,7 +1111,10 @@ COA.SCENES = {
   ]
 };
 // Portraits pixel art (src/art/portraits.js, d'après REF_VALIDEES) ajoutés aux répliques de chaque personnage
-const PORTRAIT = { 'Mère Orla': 'orla', 'Tilo': 'tilo', [DA]: 'dargan', 'Elya': 'elya', 'Souvenir d\'Elya': 'elya', [K]: 'kairen', [NI]: 'nima' };
+const PORTRAIT = { 'Mère Orla': 'orla', 'Tilo': 'tilo', [DA]: 'dargan', 'Elya': 'elya', 'Souvenir d\'Elya': 'elya', [K]: 'kairen', [NI]: 'nima',
+  'Lysa': 'lysa', 'Brann': 'brann', 'Avarn': 'avarn', 'Le Courtier': 'courtier', 'Ilse': 'ilse', 'Héral': 'heral', 'Tobb': 'tobb', 'Aube': 'aube',
+  'Kessel': 'kessel', 'Le Gardien': 'gardien', 'Fennick': 'fennick', 'Mère Hanne': 'hanne', 'Mila': 'mila', 'Doran': 'doran', 'Ysa': 'ysa',
+  'La Berceuse': 'berceuse', 'Veilleur': 'veilleur' };
 for (const cle in COA.SCENES) for (const L of COA.SCENES[cle]) {
   const p = PORTRAIT[L.qui]; if (p && COA.PORTRAITS && COA.PORTRAITS[p] && !L.image) L.image = COA.PORTRAITS[p];
 }

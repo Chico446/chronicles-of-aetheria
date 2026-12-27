@@ -77,7 +77,12 @@
       // autel de bois couvert de coquillages
       R(14, 40, 36, 12, '#3a2a1c'); R(14, 40, 36, 2, '#5a4430'); R(18, 52, 4, 6, '#2a1d14'); R(42, 52, 4, 6, '#2a1d14');
       for (const [x, y, c] of [[16, 38, '#e8c8b8'], [24, 39, '#d9a89a'], [40, 38, '#efe2cf'], [46, 39, '#d9a89a'], [20, 44, '#cbb49c'], [36, 45, '#e8c8b8']]) { R(x, y, 3, 2, c); R(x + 1, y - 1, 1, 1, c); }
-      // cloche noir-bronze comme dans la vidéo (I19-I20) : anneau ouvert, cerveau arrondi, robe droite, pince évasée
+      corpsCloche(g, R, allumee, 0, 0);
+    });
+  }
+  // cloche noir-bronze comme dans la vidéo (I19-I20) : anneau ouvert, cerveau arrondi, robe droite, pince évasée
+  function corpsCloche(g, R0, allumee, ox, oy) {
+      const R = (x, y, w, h, c) => R0(x + ox, y + oy, w, h, c);
       const M = '#2c2628', m = '#5e4630', c2 = '#3a3032';
       R(29, 5, 6, 2, m); R(27, 7, 2, 5, m); R(35, 7, 2, 5, m); R(29, 11, 6, 2, M);   // anneau
       const demi = y => y < 17 ? [5, 7, 8, 9, 9][y - 12] : y < 29 ? 9 + Math.round((y - 17) * .2) : 11 + Math.round((y - 29) * (y - 29) * .12);
@@ -94,19 +99,55 @@
         g.strokeStyle = 'rgba(99,217,234,.25)'; g.beginPath(); g.ellipse(32, 56, 30, 6, 0, 0, 6.28); g.stroke();
         const halo = g.createRadialGradient(32, 26, 2, 32, 26, 26); halo.addColorStop(0, 'rgba(99,217,234,.35)'); halo.addColorStop(1, 'rgba(99,217,234,0)'); g.fillStyle = halo; g.fillRect(0, 0, 64, 64);
       }
+  }
+  // Fin de l'épisode 1 (séquence 6 validée, image I79) : la cloche posée dans le sable au soleil couchant, le port
+  // au loin, des fils cyan qui montent d'elle et dessinent des îles inventées autour d'un point qui pulse
+  // (jamais de continents réels).
+  function clocheSable() {
+    return toile((g, R) => {
+      const ciel = g.createLinearGradient(0, 0, 0, 40); ciel.addColorStop(0, '#c99a72'); ciel.addColorStop(1, '#f2cf94'); g.fillStyle = ciel; g.fillRect(0, 0, 64, 40);
+      R(0, 30, 64, 3, '#8a6a58'); for (const [x, h] of [[2, 4], [7, 6], [12, 5], [50, 5], [56, 7], [60, 4]]) R(x, 30 - h, 4, h, '#7a5a4a');   // maisons
+      R(10, 22, 1, 9, '#5a4436'); R(58, 22, 1, 9, '#5a4436');                                                     // mâts
+      R(0, 33, 64, 4, '#d8b88a'); R(0, 33, 64, 1, '#f6dcae');                                                     // eau calme
+      R(0, 37, 64, 27, '#cda774'); for (const [x, y, w] of [[2, 48, 12], [44, 56, 16], [6, 60, 10]]) { R(x, y, w, 2, '#6a4a30'); R(x, y, w, 1, '#8a6440'); }   // planches
+      R(36, 50, 14, 2, '#9ec4c4');                                                                                // flaque
+      // îles inventées en lignes cyan, point central qui pulse
+      g.strokeStyle = 'rgba(160,240,250,.75)'; g.lineWidth = 1;
+      for (const [x, y, rx, ry] of [[14, 10, 6, 3], [30, 6, 5, 2], [46, 12, 7, 3], [22, 18, 4, 2], [40, 20, 3, 2]]) { g.beginPath(); g.ellipse(x, y, rx, ry, .3, 0, 6.28); g.stroke(); }
+      R(31, 13, 3, 3, '#e8fcff'); R(30, 14, 5, 1, 'rgba(160,240,250,.8)'); R(32, 12, 1, 5, 'rgba(160,240,250,.8)');
+      for (const [x0, x1] of [[29, 22], [33, 40], [31, 31]]) { g.beginPath(); g.moveTo(x0, 30); g.quadraticCurveTo((x0 + x1) / 2 + 3, 20, x1, 16); g.stroke(); }
+      corpsCloche(g, (x, y, w, h, c) => R(Math.round(x / 2) + 16, Math.round(y / 2) + 34, Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 2)), c), false, 0, 0);
+      for (const [x, y] of [[31, 44], [32, 46], [33, 48], [30, 47]]) R(x, y, 1, 1, '#9ff4ff');
+    });
+  }
+  // Dernier plan de l'épisode 1 (image I84) : sous la mer, des épaves suspendues dans le bleu profond et une
+  // silhouette seule, quand la voix inconnue parle.
+  function abysses() {
+    return toile((g, R) => {
+      const fond = g.createLinearGradient(0, 0, 0, 64); fond.addColorStop(0, '#2f6f8c'); fond.addColorStop(1, '#071a2a'); g.fillStyle = fond; g.fillRect(0, 0, 64, 64);
+      g.fillStyle = 'rgba(190,240,255,.10)'; for (const x of [18, 30, 44]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 4, 0); g.lineTo(x + 14, 64); g.lineTo(x + 6, 64); g.fill(); }
+      const epave = (x, y, w, sens) => {
+        R(x, y, w, 5, '#3c4a50'); R(x + 1, y + (sens > 0 ? 4 : 0), w - 2, 1, '#5c6a6e'); for (let k = 3; k < w - 2; k += 4) R(x + k, y + 2, 1, 1, '#16242a');
+        R(x + (w >> 1), y + (sens > 0 ? 5 : -8), 1, 8, '#2c383e'); R(x + (w >> 2), y + (sens > 0 ? 5 : -6), 1, 6, '#2c383e');
+      };
+      epave(2, 6, 22, 1); epave(40, 2, 20, 1); epave(44, 26, 16, 1); epave(0, 34, 14, 1); epave(36, 50, 24, -1); epave(4, 54, 18, -1);
+      R(30, 30, 3, 3, '#050d14'); R(29, 33, 5, 7, '#050d14'); R(29, 40, 2, 5, '#050d14'); R(32, 40, 2, 5, '#050d14');   // silhouette
+      for (const [x, y] of [[24, 20], [38, 14], [26, 40], [40, 44], [20, 30]]) R(x, y, 1, 1, 'rgba(220,250,255,.6)');
     });
   }
   COA.vignette = function (nom) {
     if (cache[nom]) return cache[nom];
     if (nom === 'cloche-eteinte') return (cache[nom] = cloche(false));
     if (nom === 'cloche-allumee') return (cache[nom] = cloche(true));
-    if (nom === 'collecteur') {   // image « annonce » du sprite du boss, sur le port à sec au ciel gris
+    if (nom === 'cloche-sable') return (cache[nom] = clocheSable());
+    if (nom === 'abysses') return (cache[nom] = abysses());
+    if (nom === 'collecteur') {   // image de repos du sprite du boss (visage de figure de proue triste, I58/I65), sur le port à sec au ciel gris
       const d = (COA.MONDES_PX && COA.MONDES_PX.breche && COA.MONDES_PX.breche.ennemis.collecteur) || null; if (!d) return null;
       const im = new Image(); im.src = d.png; if (!im.complete) return null;
       const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
       const ciel = g.createLinearGradient(0, 0, 0, 128); ciel.addColorStop(0, '#6c7a84'); ciel.addColorStop(1, '#b8aa96'); g.fillStyle = ciel; g.fillRect(0, 0, 128, 128);
       g.fillStyle = '#8a7a5c'; g.fillRect(0, 110, 128, 18); g.fillStyle = '#6f6248'; g.fillRect(0, 110, 128, 2);
-      const i = (d.anims.annonce || [0])[0]; g.drawImage(im, i * 128, 0, 128, 128, 0, 0, 128, 128);
+      const i = (d.anims.repos || [0])[0]; g.drawImage(im, i * 128, 0, 128, 128, 0, 0, 128, 128);
       return (cache[nom] = c.toDataURL());
     }
     return null;

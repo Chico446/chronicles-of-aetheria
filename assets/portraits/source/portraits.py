@@ -1,4 +1,4 @@
-"""Portraits de dialogue du chapitre 1 en pixel art (36 x 36, affichés x2 dans la bulle de scène).
+"""Portraits de dialogue de la saison 1 en pixel art (36 x 36, affichés x2 dans la bulle de scène).
 Source : visages neutres (colonne de droite) des planches REF_VALIDEES du projet vidéo (lecture seule).
 Usage : python3 portraits.py <dossier REF_VALIDEES> <sortie src/art/portraits.js>"""
 import sys, os, io, base64, json
@@ -15,6 +15,24 @@ VISAGES = {
     # REF principales (portrait en pied sur décor de port) : visage recadré, ciel retiré par couleur
     'kairen': ('kairen/kairen_ref_principale_v1.jpeg', (296, 84, 474, 262)),
     'nima':   ('nima/nima_ref_principale_v1.jpeg',     (296, 214, 494, 412)),   # cheveux bleu argent = couleur du ciel : découpe en ovale
+    # ajoutés le 27/12 (Mac joignable) : personnages de la saison 1 qui parlent dans les chapitres 2 à 12
+    'lysa':     ('lysa/lysa_ref_v1.png',                 (1085, 20, 1275, 210)),
+    'brann':    ('brann/brann_ref_v1.png',               (1070, 15, 1280, 225)),
+    'avarn':    ('avarn/avarn_ref_v1.png',               (1080, 20, 1270, 210)),
+    'courtier': ('courtier/courtier_ref_v1.png',         (1065, 20, 1260, 215)),
+    'ilse':     ('ilse/ilse_ref_v1.png',                 (1060, 20, 1250, 210)),
+    'heral':    ('heral/heral_ref_v1.png',               (1075, 20, 1265, 210)),
+    'tobb':     ('tobb/tobb_ref_v1.png',                 (1070, 15, 1280, 225)),
+    'aube':     ('aube/aube_ref_v1.png',                 (1080, 20, 1270, 210)),
+    'kessel':   ('kessel/kessel_ref_v1.jpg',             (812, 10, 937, 135)),
+    'gardien':  ('gardien_phare/gardien_phare_ref_v1.jpg', (790, 20, 960, 190)),
+    'fennick':  ('fennick/fennick_ref_v1.jpg',           (818, 8, 948, 138)),
+    'hanne':    ('hanne/hanne_ref_v1.jpg',               (818, 15, 950, 147)),
+    'mila':     ('mila_doran_ysa/mila_doran_ysa_ref_v1.png', (255, 45, 385, 175)),
+    'doran':    ('mila_doran_ysa/mila_doran_ysa_ref_v1.png', (580, 25, 740, 185)),
+    'ysa':      ('mila_doran_ysa/mila_doran_ysa_ref_v1.png', (935, 25, 1085, 175)),
+    'berceuse': ('berceuse/berceuse_ref_v1.png',         (1090, 15, 1285, 210)),
+    'veilleur': ('veilleurs/veilleurs_ref_v1.png',       (1085, 20, 1265, 200)),   # le jeune Veilleur
 }
 FOND = (11, 30, 41)          # fond des cadres (bleu nuit des bulles de scène)
 BORD = (99, 217, 234)        # liseré cyan de la cloche

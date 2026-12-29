@@ -92,7 +92,12 @@ test('chapitre 2 : coquillages-échos, rencontres et scènes du script E02', asy
     /Et lui aussi, il nous voit/.test((COA.SCENES['c2_maree:apres'] || []).map(l => l.texte).join(' '))]);
   verifier(sc[0] === 4, 'rencontres de la séquence 1 de l\'E02 : ' + sc[0]);
   verifier(!sc[1].length, 'scènes manquantes : ' + sc[1].join(', '));
-  verifier(sc[2], 'dernière réplique de l\'E02 absente');
+  verifier(sc[2], 'dernière réplique de l\'E02 absente');  // début de l'E02 validé : mains bandées au chapitre 2 seulement (rangée « bandages » de la planche)
+  const fr = async () => p.evaluate(() => COA.jeu.sprKairo && +COA.jeu.sprKairo.frame.name);
+  const B = await p.evaluate(() => COA.KAIRO_SPRITES.bandages);
+  verifier(B === 26 && await fr() >= B, 'chapitre 2 : Kaïren doit avoir les mains bandées (image ' + await fr() + ')');
+  await lancer(p, 'c3_toits'); await attendre(300);
+  verifier(await fr() < 13, 'chapitre 3 : Kaïren ne doit plus porter les bandages du chapitre 2 (image ' + await fr() + ')');
 });
 
 test('chapitre 3 : sans Résonance, hommes de main et scènes du script E03', async p => {

@@ -39,6 +39,8 @@ PAL = {
     'm': (120, 88, 52),     # bronze (anse, bord)
     'N': (201, 160, 76),    # boussole d'Elya (laiton)
     'n': (122, 88, 40),
+    'U': (238, 234, 224),   # bandages blancs (chapitre 2, début de l'E02 validé)
+    'u': (184, 178, 166),
     'Y': (99, 217, 234),    # fissures cyan
     'y': (40, 150, 180),    # cyan ombre
     'F': (210, 250, 255),   # effets (sans contour)
@@ -188,11 +190,21 @@ def torse(s, cx, top, lean=0):
     s.px(c - 8, top + 13, 'm')
 
 
+BANDAGES = False   # vrai : mains bandées de blanc au lieu des gants (chapitre 2, début de l'E02 validé le 29/12)
+
+
 def bras(s, ep, co, ma, gant=True):
     """Épaule -> coude (manche de veste) -> main ; manche retroussée ivoire au coude."""
     s.line(ep[0], ep[1], co[0], co[1], 'G', 3)
     s.rect(co[0] - 1, co[1] - 1, co[0] + 1, co[1] + 1, 'I')
     s.line(co[0], co[1], ma[0], ma[1], 'S', 2)
+    if BANDAGES:   # bande blanche du poignet à la main, deux tours marqués
+        p = (co[0] + (ma[0] - co[0]) * 0.3, co[1] + (ma[1] - co[1]) * 0.3)
+        s.line(int(round(p[0])), int(round(p[1])), ma[0], ma[1], 'U', 2)
+        s.rect(ma[0] - 1, ma[1] - 1, ma[0] + 1, ma[1] + 1, 'U')
+        s.px(ma[0] - 1, ma[1], 'u'); s.px(int(round(p[0])), int(round(p[1])), 'u')
+        s.px(ma[0] + 1, ma[1] + 1, 'U')
+        return
     s.rect(ma[0] - 1, ma[1] - 1, ma[0] + 1, ma[1] + 1, 'D' if gant else 'S')
     s.px(ma[0] + 1, ma[1] + 1, 'S')
 
@@ -251,9 +263,9 @@ def kairen(u=(0, 0), lean=0, jB=((29, 47), (27, 54), (27, 62)), jA=((35, 47), (3
     return s.image()
 
 
-def images(sans_cloche=False):
-    global SANS_CLOCHE
-    SANS_CLOCHE = sans_cloche
+def images(sans_cloche=False, bandages=False):
+    global SANS_CLOCHE, BANDAGES
+    SANS_CLOCHE = sans_cloche; BANDAGES = bandages
     F = []
     # 0-1 repos (respiration), cloche pendue à la main avant
     F.append(kairen())
@@ -300,10 +312,11 @@ NOMS = ['repos 1', 'repos 2', 'course 1', 'course 2', 'course 3', 'course 4', 's
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '.'
-    F = images(); F2 = images(sans_cloche=True)
-    sh = Image.new('RGBA', (T * len(F), T * 2))
+    F = images(); F2 = images(sans_cloche=True); F3 = images(bandages=True)
+    sh = Image.new('RGBA', (T * len(F), T * 3))
     for i, im in enumerate(F): sh.alpha_composite(im, (T * i, 0))
     for i, im in enumerate(F2): sh.alpha_composite(im, (T * i, T))
+    for i, im in enumerate(F3): sh.alpha_composite(im, (T * i, T * 2))
     sh.save(os.path.join(out, 'kairen_sheet_64.png'))
     ap = Image.new('RGBA', sh.size, (24, 40, 52, 255)); ap.alpha_composite(sh)
     ap.resize((sh.width * 4, sh.height * 4), Image.NEAREST).save(os.path.join(out, 'kairen_sheet_apercu.png'))

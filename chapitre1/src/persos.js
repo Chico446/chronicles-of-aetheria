@@ -28,6 +28,7 @@
   COA.pouvoir = (cle, p) => { const P = COA.persoPour(cle); if (P.id === 'lysa') return p === 'coup'; if (P.id === 'brann') return p === 'coup' || p === 'onde'; return pouvoir0(cle, p); };
   const dmg0 = COA.dmgBase; COA.dmgBase = () => dmg0() + (COA.persoActif().degats || 0);
   const sansCloche0 = COA.sansCloche; COA.sansCloche = sc => kairen() && sansCloche0(sc);
+  const bandages0 = COA.bandages; COA.bandages = sc => kairen() && bandages0(sc);
 
   // Planche du personnage (même découpage que Kaïren) ; les tenues (foulard) ne concernent que Kaïren
   const texKairo0 = COA.texKairo;

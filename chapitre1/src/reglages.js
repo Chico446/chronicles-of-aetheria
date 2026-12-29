@@ -136,10 +136,10 @@ COA.NIVEAUX = [
   { cle: 'c1_arene', nom: 'Le Fond du port', monde: 'breche_sec', arene: 'Le Collecteur' },
   // Chapitre 2 « Le Prix du Retour » (S1E02) : pas de boss (l'épisode n'a pas de combat). Découverte (quais au lendemain,
   // rencontres de la séquence 1), nouvelle mécanique (coquillages-échos de la falaise), moment fort (la marée du soir).
-  { cle: 'c2_quais', n: 4, nom: 'Les Quais endommagés', monde: 'breche', secretVisuel: 'caisses',
+  { cle: 'c2_quais', n: 4, nom: 'Les Quais endommagés', bandages: true, monde: 'breche', secretVisuel: 'caisses',
     rencontres: [{ x: 26, scene: 'c2_quais:marchande' }, { x: 100, scene: 'c2_quais:mere' }, { x: 170, scene: 'c2_quais:tilo' }, { x: 240, scene: 'c2_quais:orla' }] },
-  { cle: 'c2_falaise', n: 5, nom: 'Le Sentier de la falaise', monde: 'falaise', secretVisuel: 'caisses' },
-  { cle: 'c2_maree', n: 6, nom: 'La Marée du soir', monde: 'breche_soir', finPonton: true },
+  { cle: 'c2_falaise', n: 5, nom: 'Le Sentier de la falaise', bandages: true, monde: 'falaise', secretVisuel: 'caisses' },
+  { cle: 'c2_maree', n: 6, nom: 'La Marée du soir', bandages: true, monde: 'breche_soir', finPonton: true },
   // Chapitre 3 « Les Cartes qui saignent » (S1E03) : tout l'épisode sans Résonance (script : « poulie, compas, lanterne »,
   // diversion « à mains nues, sans cloche ») : aucun pouvoir, saut simple. Pas de boss.
   { cle: 'c3_toits', n: 7, nom: 'Les Toits sous la pluie', monde: 'pluie', pouvoirs: [], secretVisuel: 'caisses' },
@@ -191,6 +191,8 @@ COA.NIVEAUX = [
   { cle: 'c12_rosace', n: 37, nom: 'La Rosace', monde: 'observatoire' }
 ];
 /* Les 22 niveaux de la bêta 0.12 (Aetheria) restent dans niveaux/ et assets/ comme réserve de mécaniques. */
+// Kaïren aux mains bandées (début de l'E02 validé le 29/12, selon le projet vidéo) : dans un niveau marqué bandages (chapitre 2 seulement)
+COA.bandages = sc => !!(sc && sc.niv && (COA.infoNiveau(sc.niv.cle) || {}).bandages);
 // Kaïren sans la cloche (avant l'épave) : dans un niveau marqué sansCloche ; sur la carte, tant que ce niveau n'est pas fait
 COA.sansCloche = sc => {
   if (sc && sc.niv) return !!(COA.infoNiveau(sc.niv.cle) || {}).sansCloche;

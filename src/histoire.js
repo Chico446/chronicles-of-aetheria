@@ -602,7 +602,7 @@ COA.SCENES = {
     { qui: 'Lysa', texte: 'Cette fois, je les vois. Je les vois vraiment.', cote: 'droite' },
     { qui: NI, texte: 'Ils ne sont pas méchants. Ils font leur travail. Ils ne savent pas que c\'est fini.', cote: 'droite' },
     { qui: NA, texte: 'L\'un des échos se tourne vers la porte du fond. Il regarde Brann. Les autres aussi, un à un. Kaïren, par réflexe, porte la main à sa cloche.' },
-    { qui: 'Brann', texte: 'Ne fais pas ça.', cote: 'droite' },
+    { qui: 'Brann', texte: 'Non. Ne fais pas ça.', cote: 'droite' },
     { qui: NA, texte: 'Trop tard : le simple geste a fait vibrer la cloche. Un tintement minuscule. Les échos paniquent. Le bâtiment entier tremble.' },
     { qui: NI, texte: 'Ils revivent la fermeture ! Ils croient que la porte se referme encore !', cote: 'droite' },
     { qui: NA, texte: 'Le plancher, au centre, s\'affaisse. Dessous : de l\'eau noire. La grande poutre du toit tombe. Brann lance son ancre au sol : la poutre s\'immobilise à un mètre de leurs têtes.' },

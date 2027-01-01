@@ -92,7 +92,10 @@ test('chapitre 2 : coquillages-échos, rencontres et scènes du script E02', asy
     /Et lui aussi, il nous voit/.test((COA.SCENES['c2_maree:apres'] || []).map(l => l.texte).join(' '))]);
   verifier(sc[0] === 4, 'rencontres de la séquence 1 de l\'E02 : ' + sc[0]);
   verifier(!sc[1].length, 'scènes manquantes : ' + sc[1].join(', '));
-  verifier(sc[2], 'dernière réplique de l\'E02 absente');  // début de l'E02 validé : mains bandées au chapitre 2 seulement (rangée « bandages » de la planche)
+  verifier(sc[2], 'dernière réplique de l\'E02 absente');  // gros plans du début de l'E02 validé (coffre, porte, abri des échos, plaque, anneau de la cloche)
+  const vg = await p.evaluate(() => ['c2_quais:apres', 'c2_falaise:apres'].flatMap(c => COA.SCENES[c].filter(l => l.vignette).map(l => l.vignette())).filter(u => /^data:image/.test(u || '')).length);
+  verifier(vg === 6, 'gros plans du chapitre 2 : ' + vg + ' sur 6');
+  // début de l'E02 validé : mains bandées au chapitre 2 seulement (rangée « bandages » de la planche)
   const fr = async () => p.evaluate(() => COA.jeu.sprKairo && +COA.jeu.sprKairo.frame.name);
   const B = await p.evaluate(() => COA.KAIRO_SPRITES.bandages);
   verifier(B === 26 && await fr() >= B, 'chapitre 2 : Kaïren doit avoir les mains bandées (image ' + await fr() + ')');

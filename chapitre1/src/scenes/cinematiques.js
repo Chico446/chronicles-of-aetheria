@@ -261,3 +261,106 @@
     return avant ? avant(nom) : null;
   };
 })();
+
+/* Gros plans de la fin du chapitre 2, d'après l'E02 validé en entier (6:50 à 10:00, selon le projet vidéo, 01/01) :
+   atelier d'Orla, bout du quai la nuit, sacoche qui s'éclaire, petite carte cyan, Dargan sur le rempart, cap vide
+   et phare allumé dans le reflet seulement. Vue lointaine du cap : le décor du chapitre 4 n'est pas touché. */
+(function () {
+  const cache = {}, avant = COA.vignette;
+  function toile(fn) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); }; fn(g, R); return c.toDataURL(); }
+  const degrade = (g, y0, y1, c0, c1) => { const d = g.createLinearGradient(0, y0, 0, y1); d.addColorStop(0, c0); d.addColorStop(1, c1); g.fillStyle = d; g.fillRect(0, y0, 64, y1 - y0); };
+  const halo = (g, x, y, r, c) => { const h = g.createRadialGradient(x, y, 0, x, y, r); h.addColorStop(0, c); h.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = h; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
+  function cloche(R, x, y, allumee) {   // petite cloche noir-bronze (10 px), fissures cyan
+    R(x + 3, y, 4, 1, '#5e4630'); R(x + 2, y + 1, 6, 3, '#2c2628'); R(x + 1, y + 4, 8, 4, '#2c2628'); R(x, y + 8, 10, 2, '#2c2628'); R(x, y + 9, 10, 1, '#5e4630');
+    if (allumee) { R(x + 4, y + 3, 1, 2, '#c8f6ff'); R(x + 5, y + 5, 1, 2, '#c8f6ff'); R(x + 3, y + 6, 1, 1, '#9ff4ff'); }
+  }
+  const quaiNuit = (g, R) => {   // ciel de nuit, port, quai de planches, eau sombre
+    degrade(g, 0, 40, '#0c1a30', '#2a3a5a'); for (const [x, y] of [[6, 5], [20, 9], [41, 4], [55, 12], [30, 15], [12, 18]]) R(x, y, 1, 1, '#e8f0ff');
+    degrade(g, 40, 64, '#1a2e48', '#0a1424');
+  };
+
+  function atelierOrla() {   // crépuscule : établi, boîtes de clous, lanterne chaude, ferraille aux murs, porte ouverte sur le port
+    return toile((g, R) => {
+      R(0, 0, 64, 64, '#3a2a22'); for (let y = 6; y < 44; y += 9) R(0, y, 64, 1, '#2e221c');
+      degrade(g, 6, 40, '#e89a5a', '#5a6a8a'); R(0, 0, 44, 64, '#3a2a22'); R(44, 6, 16, 34, 'rgba(0,0,0,0)');   // porte ouverte (à droite)
+      R(44, 30, 16, 10, '#3e5a78'); R(44, 29, 16, 1, '#f0c080'); R(48, 22, 3, 8, '#6a5040'); R(54, 24, 2, 6, '#6a5040');   // port au crépuscule
+      R(43, 5, 1, 36, '#5a3e2a'); R(60, 5, 1, 36, '#5a3e2a'); R(43, 5, 18, 1, '#5a3e2a');
+      for (const [x, y, w, h] of [[3, 6, 8, 3], [14, 9, 3, 9], [20, 5, 10, 2], [6, 14, 5, 5], [30, 10, 6, 4], [24, 16, 2, 8]]) R(x, y, w, h, '#6a6a70');   // ferraille aux murs
+      for (const [x, y] of [[4, 7], [15, 12], [31, 11]]) R(x, y, 1, 1, '#a0a0a8');
+      halo(g, 34, 28, 16, 'rgba(255,190,100,.55)'); R(33, 24, 3, 1, '#2e2420'); R(32, 25, 5, 5, '#f0b050'); R(33, 26, 3, 3, '#fff0b0');   // lanterne
+      R(0, 40, 44, 4, '#7a5434'); R(0, 40, 44, 1, '#a07448'); R(4, 44, 2, 20, '#5a3c24'); R(36, 44, 2, 20, '#5a3c24');   // établi
+      for (const x of [6, 14, 22]) { R(x, 36, 6, 4, '#8a6440'); R(x + 1, 37, 4, 2, '#8a8a90'); }          // boîtes de clous
+      R(0, 56, 64, 8, '#2a1e18');
+    });
+  }
+
+  function boutQuai() {   // nuit : Kaïren assis au bout du quai, cloche sur les genoux ; Nima à côté, son reflet dans l'eau
+    return toile((g, R) => {
+      quaiNuit(g, R);
+      R(0, 38, 40, 4, '#5a4430'); R(0, 38, 40, 1, '#7a5e40'); for (const x of [6, 20, 34]) R(x, 42, 2, 22, '#3a2c20');   // quai
+      R(22, 28, 6, 8, '#2e5a62'); R(22, 24, 6, 5, '#e8aa82'); R(21, 22, 8, 3, '#1c1418'); R(22, 28, 6, 2, '#ba2e28');   // Kaïren assis
+      R(27, 36, 8, 2, '#36303a'); R(33, 38, 2, 6, '#36303a'); cloche(R, 23, 30, false);                  // jambes pendantes, cloche sur les genoux
+      halo(g, 36, 24, 9, 'rgba(200,230,255,.35)'); R(34, 20, 5, 4, '#c8dcf8'); R(34, 24, 5, 8, '#e8f0ff'); R(35, 21, 3, 2, '#f4e8e0');   // Nima
+      g.globalAlpha = .45; R(34, 50, 5, 8, '#e8f0ff'); R(34, 58, 5, 4, '#c8dcf8'); g.globalAlpha = 1;      // son reflet dans l'eau
+      for (const y of [52, 55, 59]) R(31, y, 11, 1, 'rgba(160,200,240,.25)');
+    });
+  }
+
+  function sacoche() {   // la lumière cyan sort de la sacoche, sans qu'il ait frappé
+    return toile((g, R) => {
+      R(0, 0, 64, 64, '#0e1a2a'); halo(g, 32, 30, 28, 'rgba(99,217,234,.45)');
+      g.strokeStyle = '#5a3a22'; g.lineWidth = 3; g.beginPath(); g.moveTo(16, 34); g.lineTo(6, 0); g.moveTo(48, 34); g.lineTo(58, 0); g.stroke();   // bandoulière
+      g.fillStyle = '#7a5232'; g.beginPath(); g.moveTo(14, 34); g.lineTo(50, 34); g.lineTo(48, 56); g.quadraticCurveTo(32, 60, 16, 56); g.fill();   // sacoche de cuir
+      for (const [x0, x1] of [[22, 12], [32, 32], [42, 54]]) { g.strokeStyle = 'rgba(160,240,255,.85)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, 30); g.lineTo(x1, 6); g.stroke(); }   // lumière qui s'échappe
+      R(16, 31, 32, 3, '#c8f6ff');                                                                         // par l'ouverture
+      g.fillStyle = '#8a5e3a'; g.beginPath(); g.moveTo(14, 34); g.lineTo(50, 34); g.lineTo(46, 44); g.quadraticCurveTo(32, 48, 18, 44); g.fill();   // rabat entrouvert
+      R(30, 42, 4, 5, '#c8a060'); R(31, 43, 2, 3, '#5a3a22');                                              // boucle
+    });
+  }
+
+  function carteCyan() {   // petite carte en traits cyan au-dessus de la cloche : une ligne file au nord et s'arrête sur un cap, une tour
+    return toile((g, R) => {
+      quaiNuit(g, R); R(0, 50, 64, 4, '#5a4430'); R(0, 50, 64, 1, '#7a5e40');
+      cloche(R, 27, 40, true); halo(g, 32, 44, 10, 'rgba(99,217,234,.35)');
+      g.strokeStyle = 'rgba(160,240,255,.85)'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(8, 34); g.bezierCurveTo(16, 24, 22, 30, 30, 22); g.bezierCurveTo(38, 16, 44, 22, 52, 10); g.stroke();   // côte
+      g.beginPath(); g.ellipse(18, 30, 3, 2, 0, 0, 6.28); g.stroke(); g.beginPath(); g.ellipse(40, 28, 2, 1.5, 0, 0, 6.28); g.stroke();
+      R(31, 30, 2, 2, '#e8fcff');                                                                         // symbole qui clignote
+      g.setLineDash([2, 2]); g.beginPath(); g.moveTo(32, 30); g.lineTo(52, 12); g.stroke(); g.setLineDash([]);   // ligne vers le nord
+      R(52, 6, 2, 5, '#c8f6ff'); R(51, 5, 4, 1, '#c8f6ff');                                              // petite tour sur le cap
+    });
+  }
+
+  function rempart() {   // Dargan sur le rempart de la caserne, torche au mur, lueur cyan au bout du quai, au loin
+    return toile((g, R) => {
+      degrade(g, 0, 40, '#0c1a30', '#24324e'); degrade(g, 40, 50, '#1a2e48', '#0e1c30');
+      R(6, 44, 20, 2, '#3a2c20'); halo(g, 10, 44, 7, 'rgba(99,217,234,.7)'); R(9, 43, 2, 2, '#c8f6ff');  // bout du quai, lueur cyan
+      R(0, 50, 64, 14, '#5a5a62'); for (let x = 0; x < 64; x += 8) R(x, 46, 5, 4, '#5a5a62'); R(0, 50, 64, 1, '#7a7a82');   // créneaux
+      R(56, 30, 2, 8, '#4a3a2a'); halo(g, 57, 28, 10, 'rgba(255,170,80,.6)'); R(56, 26, 2, 3, '#ffd070');   // torche au mur
+      R(40, 24, 8, 22, '#24305a'); R(40, 24, 8, 1, '#c8a860'); R(44, 25, 1, 21, '#c8a860');               // Dargan, de dos : manteau bleu marine, liserés dorés
+      R(41, 17, 6, 7, '#d8b090'); R(41, 16, 6, 3, '#3a2a22');                                             // tête, cheveux sombres
+      R(37, 28, 3, 6, '#f0ece4');                                                                          // bras gauche en écharpe blanche (vu de dos : à gauche)
+    });
+  }
+
+  function cap(reflet) {   // cap Hérisson vu de loin : rochers vides à l'horizon ; le phare allumé n'existe que dans le reflet, à l'envers
+    return toile((g, R) => {
+      degrade(g, 0, 32, '#0c1a30', '#2e3e5e'); for (const [x, y] of [[8, 6], [24, 3], [50, 8], [38, 12]]) R(x, y, 1, 1, '#e8f0ff');
+      degrade(g, 32, 64, '#1e3450', '#0a1424'); R(0, 32, 64, 1, '#5a7a9a');
+      g.fillStyle = '#141c28'; g.beginPath(); g.moveTo(30, 32); g.lineTo(38, 24); g.lineTo(44, 26); g.lineTo(50, 22); g.lineTo(60, 32); g.fill();   // rochers du cap, vides
+      g.fillStyle = 'rgba(20,28,40,.7)'; g.beginPath(); g.moveTo(30, 33); g.lineTo(38, 41); g.lineTo(44, 39); g.lineTo(50, 43); g.lineTo(60, 33); g.fill();   // leur reflet
+      if (reflet) {   // dans le reflet seulement : le phare entier, à l'envers, lanterne allumée, faisceau vers le fond
+        R(45, 43, 5, 12, '#e0d8c8'); R(45, 47, 5, 2, '#a83a2e'); R(44, 55, 7, 3, '#3a3a44'); R(45, 58, 5, 2, '#ffe890');
+        halo(g, 47, 59, 8, 'rgba(255,232,150,.6)');
+        g.fillStyle = 'rgba(255,232,150,.25)'; g.beginPath(); g.moveTo(45, 60); g.lineTo(50, 60); g.lineTo(58, 64); g.lineTo(38, 64); g.fill();
+      }
+      for (const y of [36, 40, 46, 52]) R(4, y, 20, 1, 'rgba(160,200,240,.12)');
+    });
+  }
+
+  const DESSINS = { 'atelier-orla': atelierOrla, 'bout-quai': boutQuai, sacoche, 'carte-cyan': carteCyan, rempart, 'cap-vide': () => cap(false), 'cap-reflet': () => cap(true) };
+  COA.vignette = function (nom) {
+    if (DESSINS[nom]) return cache[nom] || (cache[nom] = DESSINS[nom]());
+    return avant ? avant(nom) : null;
+  };
+})();

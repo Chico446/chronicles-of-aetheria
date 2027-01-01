@@ -43,6 +43,8 @@
     coin: () => { const now = performance.now(); if (now - coinT < 40) return; coinT = now; tone(1320, 0.07, 'sine', 0.12); setTimeout(() => tone(1760, 0.09, 'sine', 0.1), 50); },
     hurt: () => tone(240, 0.28, 'sawtooth', 0.18, 70),
     secret: () => seq([523, 659, 784, 1047], 90, 0.2, 'triangle', 0.14),
+    // comptine de Nima (validée dans l'E02, reprise dans l'E07) : ré5, fa5, mi5, fredonnée doucement
+    comptine: () => seq([587.33, 698.46, 659.26], 520, 0.55, 'sine', 0.13),
     cp: () => { tone(660, 0.2, 'triangle', 0.14); setTimeout(() => tone(990, 0.26, 'triangle', 0.12), 120); },
     clear: () => seq([523, 659, 784, 1047, 1319], 110, 0.24, 'triangle', 0.14),
     kill: () => { noise(0.22, 0.3, 600); tone(300, 0.2, 'square', 0.1, 60); },

@@ -39,6 +39,7 @@
     const pt = el.querySelector('.portrait'); pt.style.backgroundImage = L.image ? 'url("' + L.image + '")' : ''; pt.classList.toggle('hide', !L.image);
     const vg = el.querySelector('.vignette'), vsrc = typeof L.vignette === 'function' ? L.vignette() : L.vignette;   // gros plan (insert) au-dessus de la bulle
     if (vsrc) vg.src = vsrc; vg.classList.toggle('hide', !vsrc);
+    if (L.son && COA.SFX && COA.SFX[L.son]) COA.SFX[L.son]();   // petit son joué avec la ligne (ex. la comptine de Nima)
     enCours.txt = String(L.texte || ''); enCours.n = 0;
     clearInterval(enCours.tic);
     enCours.tic = setInterval(() => { enCours.n += 2; el.querySelector('.texte').textContent = enCours.txt.slice(0, enCours.n); if (enCours.n >= enCours.txt.length) clearInterval(enCours.tic); }, 28);

@@ -93,8 +93,11 @@ test('chapitre 2 : coquillages-échos, rencontres et scènes du script E02', asy
   verifier(sc[0] === 4, 'rencontres de la séquence 1 de l\'E02 : ' + sc[0]);
   verifier(!sc[1].length, 'scènes manquantes : ' + sc[1].join(', '));
   verifier(sc[2], 'dernière réplique de l\'E02 absente');  // gros plans du début de l'E02 validé (coffre, porte, abri des échos, plaque, anneau de la cloche)
-  const vg = await p.evaluate(() => ['c2_quais:apres', 'c2_falaise:apres'].flatMap(c => COA.SCENES[c].filter(l => l.vignette).map(l => l.vignette())).filter(u => /^data:image/.test(u || '')).length);
-  verifier(vg === 6, 'gros plans du chapitre 2 : ' + vg + ' sur 6');
+  const vg = await p.evaluate(() => ['c2_quais:apres', 'c2_falaise:apres', 'c2_maree:apres'].flatMap(c => COA.SCENES[c].filter(l => l.vignette).map(l => l.vignette())).filter(u => /^data:image/.test(u || '')).length);
+  verifier(vg === 13, 'gros plans du chapitre 2 : ' + vg + ' sur 13');
+  // comptine de Nima (ré5, fa5, mi5) : jouée au chapitre 2 et reprise au chapitre 7
+  const cp = await p.evaluate(() => [typeof COA.SFX.comptine, ['c2_maree:apres', 'c7_port:apres'].map(c => COA.SCENES[c].filter(l => l.son === 'comptine').length).join(',')]);
+  verifier(cp[0] === 'function' && cp[1] === '1,1', 'comptine de Nima : ' + cp.join(' / '));
   // début de l'E02 validé : mains bandées au chapitre 2 seulement (rangée « bandages » de la planche)
   const fr = async () => p.evaluate(() => COA.jeu.sprKairo && +COA.jeu.sprKairo.frame.name);
   const B = await p.evaluate(() => COA.KAIRO_SPRITES.bandages);

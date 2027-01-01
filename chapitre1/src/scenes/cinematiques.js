@@ -153,3 +153,111 @@
     return null;
   };
 })();
+
+/* Gros plans du chapitre 2, d'après le début de l'épisode 2 validé (0:00 à 6:50, selon le projet vidéo, 01/01) :
+   chantier et coffre des Veilleurs (séquence 3), porte ronde sous la falaise, abri des échos, plaque gravée et
+   anneau de la cloche (séquence 4). Dessins du jeu (aucune image de l'épisode), 64 px, dessinés une fois. */
+(function () {
+  const cache = {}, avant = COA.vignette;
+  function toile(fn) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); }; R.g = g; fn(g, R); return c.toDataURL(); }
+  const degrade = (g, y0, y1, c0, c1) => { const d = g.createLinearGradient(0, y0, 0, y1); d.addColorStop(0, c0); d.addColorStop(1, c1); g.fillStyle = d; g.fillRect(0, y0, 64, y1 - y0); };
+
+  // Cube de plomb gris riveté, losanges emboîtés gravés, fermoir et poignées de fer, sur une charrette à deux roues
+  function coffre(R, x, y, s) {   // s = taille du cube en pixels
+    R(x + 2, y + s, s - 4, 3, '#6a4a2e'); R(x - 2, y + s + 1, s + 4, 2, '#8a6440');                       // plateau de la charrette
+    R(x + s, y + s + 2, 8, 1, '#6a4a2e');                                                                 // brancard
+    const rx = x + (s >> 1), ry = y + s + 5, r = Math.max(3, s >> 2);                                     // roue (de profil : une seule visible)
+    const gg = R.g; gg.strokeStyle = '#3e2a18'; gg.lineWidth = 1.5; gg.beginPath(); gg.arc(rx, ry, r, 0, 6.28); gg.stroke();
+    gg.lineWidth = 1; gg.beginPath(); gg.moveTo(rx - r, ry); gg.lineTo(rx + r, ry); gg.moveTo(rx, ry - r); gg.lineTo(rx, ry + r); gg.stroke();
+    R(rx - 1, ry - 1, 2, 2, '#2a1c10');
+    R(x, y, s, s, '#7c8288'); R(x, y, s, 1, '#a4aab0'); R(x, y + s - 1, s, 1, '#50565c'); R(x + s - 1, y, 1, s, '#5c6268');   // plomb
+    for (let i = 1; i < s - 1; i += 3) { R(x + i, y + 1, 1, 1, '#c0c6cc'); R(x + i, y + s - 2, 1, 1, '#c0c6cc'); R(x + 1, y + i, 1, 1, '#c0c6cc'); R(x + s - 2, y + i, 1, 1, '#c0c6cc'); }   // rivets
+    const cx = x + (s >> 1), cy = y + (s >> 1);
+    for (const k of [s * .36, s * .22]) { const d = Math.round(k); for (let t = 0; t <= d; t++) { R(cx - d + t, cy - t, 1, 1, '#4c5258'); R(cx + d - t, cy - t, 1, 1, '#4c5258'); R(cx - d + t, cy + t, 1, 1, '#4c5258'); R(cx + d - t, cy + t, 1, 1, '#4c5258'); } }   // losanges emboîtés
+    R(cx - 1, y + 2, 3, 3, '#2e3236'); R(cx, y + 3, 1, 2, '#8a9096');                                    // fermoir
+    R(x - 2, cy - 1, 2, 3, '#2e3236'); R(x + s, cy - 1, 2, 3, '#2e3236');                                 // poignées
+  }
+
+  function chantier() {   // de jour : coques sur étais, copeaux, grue, port derrière ; la charrette et son coffre
+    return toile((g, R) => {
+      degrade(g, 0, 30, '#9cc4d8', '#dcecf0');
+      R(0, 26, 64, 6, '#5e8ea4'); R(0, 26, 64, 1, '#cfe6ee');                                             // port
+      for (const [x, h] of [[4, 5], [10, 7], [52, 6], [58, 8]]) { R(x, 26 - h, 4, h, '#b8a48c'); R(x, 26 - h, 4, 1, '#8a4a3a'); }
+      R(44, 4, 2, 24, '#5a4430'); R(34, 4, 14, 2, '#5a4430'); R(36, 6, 1, 8, '#2e2a28'); R(35, 14, 3, 2, '#3a3432');   // grue
+      R(0, 32, 64, 32, '#b89a70'); for (let i = 0; i < 26; i++) R((i * 23) % 62, 36 + (i * 11) % 26, 2, 1, i % 2 ? '#e4cc9c' : '#d8b880');   // copeaux
+      for (const x of [8, 18, 28]) { R(x, 38, 2, 10, '#6a4a2e'); R(x - 2, 47, 6, 1, '#5a3c24'); }        // étais
+      g.fillStyle = '#7a5434'; g.beginPath(); g.moveTo(1, 24); g.lineTo(37, 24); g.quadraticCurveTo(34, 38, 19, 40); g.quadraticCurveTo(4, 38, 1, 24); g.fill();   // coque sur étais
+      R(1, 24, 36, 2, '#9a6e44'); for (const y of [29, 33]) R(4, y, 30, 1, '#5a3c24');                    // bordés
+      R(18, 12, 1, 12, '#5a4430');                                                                          // mât démonté
+      coffre(R, 42, 38, 12);
+    });
+  }
+
+  function coffreNima() {   // gros plan : le coffre, et la main de Nima qui se retire, comme brûlée
+    return toile((g, R) => {
+      degrade(g, 0, 64, '#b8b0a0', '#8a7a62');
+      R(0, 52, 64, 12, '#a08a66');
+      coffre(R, 14, 14, 30);
+      g.fillStyle = 'rgba(210,236,255,.75)';                                                               // main de Nima, translucide
+      g.beginPath(); g.ellipse(52, 22, 5, 4, -.5, 0, 6.28); g.fill(); R(55, 24, 9, 3, 'rgba(210,236,255,.6)');
+      for (const [x, y] of [[47, 18], [46, 21], [48, 25]]) R(x, y, 2, 1, 'rgba(210,236,255,.8)');
+      g.strokeStyle = 'rgba(120,220,255,.8)'; g.lineWidth = 1;                                             // petites étincelles froides
+      for (const [x, y] of [[44, 16], [43, 24], [46, 28]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3, y - 1); g.stroke(); }
+    });
+  }
+
+  function porte() {   // sentier sous la falaise, lumière dorée : rideau d'algues, porte ronde en fer rouillé
+    return toile((g, R) => {
+      degrade(g, 0, 64, '#8a6a4a', '#4a3a2e');
+      for (let i = 0; i < 40; i++) R((i * 17) % 64, (i * 29) % 56, 3, 2, i % 3 ? '#6a5240' : '#9a7a58');   // roche
+      const d = g.createLinearGradient(0, 0, 64, 64); d.addColorStop(0, 'rgba(255,214,130,.45)'); d.addColorStop(1, 'rgba(255,214,130,0)'); g.fillStyle = d; g.fillRect(0, 0, 64, 64);
+      g.fillStyle = '#5a3a24'; g.beginPath(); g.arc(34, 32, 15, 0, 6.28); g.fill();                        // porte ronde
+      g.fillStyle = '#8a4e2a'; g.beginPath(); g.arc(34, 32, 13, 0, 6.28); g.fill();
+      for (let a = 0; a < 6.28; a += .5) R(Math.round(34 + Math.cos(a) * 14), Math.round(32 + Math.sin(a) * 14), 1, 1, '#c07a44');   // rivets rouillés
+      R(22, 31, 24, 2, '#6a3a20'); R(33, 20, 2, 24, '#6a3a20'); R(40, 31, 3, 3, '#2e1e14');                 // traverses, poignée
+      for (let x = 10; x < 36; x += 2) { const h = 30 + ((x * 7) % 16); R(x, 0, 2, h, x % 4 ? '#3e6a3a' : '#5a8a48'); R(x, h, 1, 2, '#2e4e2a'); }   // rideau d'algues : cache la moitié de la porte
+      R(0, 56, 64, 8, '#b89a6a'); R(0, 56, 64, 1, '#e8cc90');                                              // sentier
+    });
+  }
+
+  function abri(onde) {   // salle ronde, spirale de coquillages et de plaques, longue-vue face à une fente sur la mer, rayon de soleil
+    return toile((g, R) => {
+      R(0, 0, 64, 64, '#3a3028'); g.fillStyle = '#5a4a3a'; g.beginPath(); g.ellipse(32, 30, 30, 26, 0, 0, 6.28); g.fill();
+      R(52, 10, 5, 22, '#7ab4c8'); R(52, 24, 5, 8, '#4a8aa4'); R(52, 10, 5, 1, '#e8f4f0');                 // fente ouverte sur la mer
+      g.fillStyle = 'rgba(255,230,160,.22)'; g.beginPath(); g.moveTo(52, 10); g.lineTo(57, 10); g.lineTo(30, 60); g.lineTo(14, 60); g.fill();   // rayon de soleil
+      for (let t = 1.2, i = 0; t < 21; t += 3.2 / (2 + t), i++) {                                          // spirale de coquillages et de plaques
+        const r = t * 1.15, x = Math.round(26 + Math.cos(t) * r), y = Math.round(29 + Math.sin(t) * r * .85);
+        R(x, y, 2, 2, i % 4 === 3 ? '#a8b0b4' : '#e8d8c0'); R(x, y + 1, 2, 1, i % 4 === 3 ? '#70787c' : '#b8a488');
+      }
+      R(0, 54, 64, 10, '#4a3c30'); R(0, 54, 64, 1, '#6a5846');                                              // sol
+      R(44, 40, 1, 14, '#8a6a3a'); R(40, 53, 9, 1, '#8a6a3a'); R(42, 46, 1, 8, '#8a6a3a'); R(47, 46, 1, 8, '#8a6a3a');   // trépied
+      g.strokeStyle = '#d8a84a'; g.lineWidth = 2; g.beginPath(); g.moveTo(39, 41); g.lineTo(51, 35); g.stroke();       // longue-vue en laiton
+      R(50, 34, 2, 2, '#f0d080');
+      if (onde) {   // la cloche touchée du doigt : un anneau cyan fin traverse la salle
+        g.strokeStyle = 'rgba(160,240,255,.9)'; g.lineWidth = 1; g.beginPath(); g.ellipse(26, 34, 22, 16, 0, 0, 6.28); g.stroke();
+        g.strokeStyle = 'rgba(99,217,234,.35)'; g.beginPath(); g.ellipse(26, 34, 25, 19, 0, 0, 6.28); g.stroke();
+        R(24, 40, 4, 4, '#2c2628'); R(25, 38, 2, 2, '#5e4630'); R(25, 41, 1, 1, '#c8f6ff');                 // la cloche, au centre
+      }
+    });
+  }
+
+  function plaque() {   // plaque de laiton gravée : étoile à quatre branches au centre, courants marins autour
+    return toile((g, R) => {
+      R(0, 0, 64, 64, '#4a3c30');
+      R(8, 8, 48, 48, '#a47a34'); R(9, 9, 46, 46, '#c8983e'); R(9, 9, 46, 1, '#e8c070'); R(9, 54, 46, 1, '#7a5a24');
+      for (const [x, y] of [[11, 11], [51, 11], [11, 51], [51, 51]]) R(x, y, 2, 2, '#6a4a1c');             // rivets
+      g.strokeStyle = '#7a5620'; g.lineWidth = 1;
+      for (const r of [17, 13]) { g.beginPath(); for (let t = 0; t < 6.28; t += .1) { const rr = r + Math.sin(t * 5) * 1.5, x = 32 + Math.cos(t) * rr, y = 32 + Math.sin(t) * rr; t ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }   // courants
+      for (const [a, b] of [[14, 20], [46, 44]]) { g.beginPath(); g.arc(a, b, 3, 0, 4.5); g.stroke(); }
+      g.fillStyle = '#6a4818'; g.beginPath();                                                              // étoile à quatre branches
+      g.moveTo(32, 22); g.lineTo(34, 30); g.lineTo(42, 32); g.lineTo(34, 34); g.lineTo(32, 42); g.lineTo(30, 34); g.lineTo(22, 32); g.lineTo(30, 30); g.closePath(); g.fill();
+      R(31, 31, 2, 2, '#e8c070');
+    });
+  }
+
+  const DESSINS = { chantier, 'coffre-nima': coffreNima, porte, abri: () => abri(false), 'abri-onde': () => abri(true), plaque };
+  COA.vignette = function (nom) {
+    if (DESSINS[nom]) return cache[nom] || (cache[nom] = DESSINS[nom]());
+    return avant ? avant(nom) : null;
+  };
+})();

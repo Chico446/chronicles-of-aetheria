@@ -148,7 +148,7 @@ COA.SCENES = {
     { qui: 'Voix inconnue', texte: 'La cloche a choisi son héritier.', cote: 'droite', vignette: () => COA.vignette && COA.vignette('abysses') }
   ],
   /* ---------- Chapitre 2 « Le Prix du Retour » (S1E02) : répliques du script dialogué (Claude Doc du 20/12), mot pour mot.
-     Les didascalies deviennent des lignes du narrateur. Aucune image de l'épisode n'existe encore. ---------- */
+     Les didascalies deviennent des lignes du narrateur. Gros plans (vignettes) d'après le début de l'E02 validé (0:00 à 6:50, 01/01). ---------- */
   'c2_quais:avant': [
     { qui: NA, texte: 'La cloche a sauvé Brèche-Lune. Elle a aussi pris quelque chose en échange.' },
     { qui: NA, texte: 'Le port au lendemain. Des coques couchées sur le flanc, des planches arrachées, des habitants qui réparent. Le soleil est normal, la mer aussi. C\'est presque pire.' }
@@ -190,7 +190,7 @@ COA.SCENES = {
     { qui: NI, texte: 'Ce n\'est pas parti tout seul. La cloche l\'a pris. Quand tu as frappé trop fort.', cote: 'droite' },
     { qui: K, texte: 'Alors elle va me le rendre.' },
     { qui: NI, texte: 'Elle ne rend pas, Kaïren. Elle prend.', cote: 'droite' },
-    { qui: NA, texte: 'Le lendemain, au chantier naval. Kaïren aide à redresser une coque. Le commandant Dargan arrive, le bras en écharpe, suivi d\'un jeune Veilleur qui pousse un chariot. Sur le chariot : un coffre en plomb, couvert de symboles géométriques.' },
+    { qui: NA, texte: 'Le lendemain, au chantier naval. Kaïren aide à redresser une coque. Le commandant Dargan arrive, le bras en écharpe, suivi d\'un jeune Veilleur qui pousse un chariot. Sur le chariot : un coffre en plomb, couvert de symboles géométriques.', vignette: () => COA.vignette && COA.vignette('chantier') },
     { qui: DA, texte: 'Je ne viens pas te l\'arracher. Je viens te proposer quelque chose.', cote: 'droite' },
     { qui: K, texte: 'Vous avez fait des progrès en politesse.' },
     { qui: DA, texte: 'Ce coffre étouffe les Reliques. Tu y mets la cloche, elle se tait, plus rien ne remonte. Personne ne te surveille, personne ne te reproche rien. Tu redeviens un récupérateur qui doit trois pièces à tout le monde.', cote: 'droite' },
@@ -200,7 +200,7 @@ COA.SCENES = {
     { qui: NA, texte: 'Dargan lui lance un regard. Le jeune Veilleur baisse les yeux.' },
     { qui: K, texte: 'Les autres ? Combien vous en avez, de coffres comme ça ?' },
     { qui: DA, texte: 'Assez pour que Brèche-Lune dorme tranquille.', cote: 'droite' },
-    { qui: NA, texte: 'Nima tourne autour du coffre. Elle tend la main vers les symboles, puis la retire, comme brûlée.' },
+    { qui: NA, texte: 'Nima tourne autour du coffre. Elle tend la main vers les symboles, puis la retire, comme brûlée.', vignette: () => COA.vignette && COA.vignette('coffre-nima') },
     { qui: NI, texte: 'C\'est froid, là-dedans. Comme une cave où on enferme des voix.', cote: 'droite' },
     { qui: K, texte: 'Hier, cette chose m\'a parlé avec la voix de ma sœur. Et vous voulez la mettre dans une boîte.' },
     { qui: DA, texte: 'Hier, cette chose t\'a pris la voix de ta sœur. Réfléchis à qui te rend service.', cote: 'droite' },
@@ -212,16 +212,16 @@ COA.SCENES = {
     { qui: NA, texte: 'Fin d\'après-midi. Nima guide Kaïren le long d\'un sentier oublié, au pied de la falaise.' }
   ],
   'c2_falaise:apres': [
-    { qui: NA, texte: 'Une porte rouillée dans la roche, à moitié cachée par des algues.' },
+    { qui: NA, texte: 'Une porte rouillée dans la roche, à moitié cachée par des algues.', vignette: () => COA.vignette && COA.vignette('porte') },
     { qui: NI, texte: 'Ici, les sons restent. Je les entends depuis longtemps.', cote: 'droite' },
-    { qui: NA, texte: 'Une salle circulaire creusée dans la roche. Aux murs, des centaines de coquillages et de plaques métalliques fixés en spirale. Une vieille longue-vue tournée vers la mer. Poussière, silence.' },
+    { qui: NA, texte: 'Une salle circulaire creusée dans la roche. Aux murs, des centaines de coquillages et de plaques métalliques fixés en spirale. Une vieille longue-vue tournée vers la mer. Poussière, silence.', vignette: () => COA.vignette && COA.vignette('abri') },
     { qui: NA, texte: 'Kaïren frappe dans ses mains. Les coquillages répètent le son, plusieurs secondes plus tard, en désordre.' },
     { qui: K, texte: 'C\'est quoi, cet endroit ?' },
     { qui: NI, texte: 'Un endroit où quelqu\'un écoutait la mer. Avant.', cote: 'droite' },
-    { qui: NA, texte: 'Sur une plaque, un symbole gravé : le même que celui de la carte apparue au pilote. Kaïren s\'approche.' },
+    { qui: NA, texte: 'Sur une plaque, un symbole gravé : le même que celui de la carte apparue au pilote. Kaïren s\'approche.', vignette: () => COA.vignette && COA.vignette('plaque') },
     { qui: K, texte: 'Juste un petit coup. Pour comprendre.' },
     { qui: NI, texte: 'Kaïren…', cote: 'droite' },
-    { qui: NA, texte: 'Il effleure la cloche du doigt. Une onde minuscule part dans la salle. Les plaques vibrent, les coquillages chantent tous ensemble. C\'est beau.' },
+    { qui: NA, texte: 'Il effleure la cloche du doigt. Une onde minuscule part dans la salle. Les plaques vibrent, les coquillages chantent tous ensemble. C\'est beau.', vignette: () => COA.vignette && COA.vignette('abri-onde') },
     { qui: NA, texte: 'Puis Kaïren vacille. Il se rattrape au mur.' },
     { qui: K, texte: 'C\'est rien. J\'ai juste… Qu\'est-ce que j\'ai mangé ce matin ?' },
     { qui: NI, texte: 'Une pomme. La marchande te l\'a donnée.', cote: 'droite' },
